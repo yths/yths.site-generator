@@ -1,0 +1,62 @@
+[project]
+name = "yths-site-generator"
+version = "0.1.0"
+description = "A static site generator: a folder of Markdown files to fast, valid HTML pages"
+readme = "README.md"
+authors = [
+    { name = "Yannik Schelske", email = "home@yths.de" }
+]
+requires-python = ">=3.14"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["static site generator", "markdown", "html"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Internet :: WWW/HTTP :: Site Management",
+    "Typing :: Typed",
+]
+dependencies = [
+    "click>=8.5.1",
+    "mistune>=3.4.0",
+]
+
+[project.scripts]
+yths-site-generator = "yths_site_generator.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "PTH", "RUF"]
+# The en dash separates the page title from the site title.
+allowed-confusables = ["–"]
+
+[tool.ruff.lint.isort]
+# The helpers of the tests are modules in tests/, not packages.
+known-local-folder = ["conftest", "htmlcheck"]
+
+[tool.mypy]
+python_version = "3.14"
+files = ["src/yths_site_generator", "tests"]
+mypy_path = "src"
+strict = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
