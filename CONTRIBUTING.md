@@ -1,0 +1,69 @@
+# Contributing
+
+## Checks
+
+Run these commands before each commit. The CI runs the same commands.
+
+```bash
+uv run ruff format --check .
+uv run ruff check .
+uv run mypy
+uv run pytest
+```
+
+## Rules
+
+1. **No design decision in the content style.** The generator does not choose a colour, a font, a width or
+   a spacing for the content. A colour or a font comes from the theme. A rule in `css.py` uses a token only
+   for its meaning in `docs/palette-semantics.md` of yths.dot-files. The spanner navigation is a fixed
+   design: its sizes are part of it, but its colours are theme tokens and its font is the theme font. The
+   same is true of the essay layout.
+2. **No hidden defaults.** A decision that the user makes is a parameter in `config.py`. `config.py`
+   proposes a value, and the user confirms it.
+3. **Valid HTML or no HTML.** Each element has its meaning: `header`, `nav`, `main`, `article`, `figure`.
+   Markdown cannot add raw HTML, except a top-level `<aside>` block: a margin note with Markdown content. A page with a problem stops the build, and the build writes nothing.
+   Collect all problems before you stop, and name the file of each problem.
+4. **Nothing from other locations.** A page loads only files of the site, with relative links. Do not add
+   a CDN or a remote font.
+5. **JavaScript is an addition.** Each page works without JavaScript. A script is inline and small. The
+   scripts are the mode button and the phone behaviour of the spanner navigation.
+6. **One request for a page.** The style sheet is in the page. Images have a width and a height.
+7. **No dependency on a theme.** Only the token names, their sequence and the file format come from
+   yths.dot-files. `vocabulary.TOKENS` and `helper/palette_tokens.py` in that repository are the same tuple.
+   A test compares the two if that repository is next to this one.
+
+## Text
+
+Write documentation, messages and commit messages in ASD-STE100 Simplified Technical English where
+possible: short sentences, active voice, simple present tense, one meaning for each word.
+
+## Commits
+
+Use [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `docs:`, `test:`,
+`refactor:`, `ci:`, `chore:`. Write the subject in the imperative mood.
+
+## Layout
+
+```
+src/yths_site_generator/
+  cli.py          the command line: read the configuration, ask questions, write files
+  config.py       the parameters that the user sets, and the configuration file
+  errors.py       BuildError: a problem that the user can correct
+  vocabulary.py   the token names of yths.dot-files
+  theme.py        read and check a theme bundle
+  css.py          the style sheet: the tokens as custom properties, and the rules that use them
+  content.py      find the pages, the sections and the other files
+  model.py        Page, Asset, Section and Rendered
+  markdown.py     Markdown to HTML (mistune), front matter, links, images, margin notes, the check of
+                  the outline, and the marks of the title, the parts and the margin notes
+  images.py       the size of an image from its header
+  links.py        relative links between the files of the site
+  navigation.py   the tree of the site, and the two navigations: spanner and list
+  layout.py       the layout of the content: essay and plain
+  html.py         the frame of a page: head, scripts, style sheet, header
+  build.py        the sequence of the steps, and the step that writes the files
+tests/            the tests, and htmlcheck.py: a strict check of the HTML structure
+example/          a complete site, which the tests build
+```
+
+To add a build step: write a function from `State` to `State` in `build.py`, and add it to `STEPS`.

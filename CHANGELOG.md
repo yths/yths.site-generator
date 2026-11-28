@@ -1,0 +1,27 @@
+# Changelog
+
+This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- The `build` command: a folder of Markdown files becomes a static site with the same structure.
+- The `init` command: it asks for each parameter and writes `site.toml` and `content/index.md`.
+- A configuration file, `site.toml`, with all parameters and no hidden defaults.
+- The colours and the font from a theme bundle in the format of yths.dot-files.
+- Pages with an inline style sheet, no JavaScript and only relative links.
+- Checks of the outline and of the links. A build with a problem writes nothing.
+- The width and the height of PNG, GIF, JPEG and WebP images.
+- The spanner navigation, the default: a map of the sections and subsections, with the pages of the
+  current subsection as a row of ticks. On a phone, the map opens from the current path and the ticks
+  become a slider. The parameters `navigation`, `label_browse`, `label_previous` and `label_next` are new.
+- The essay layout, the default: the thesis, a map of the parts with reading times, numbered parts with
+  margin notes, highlighted key sentences, and the previous and the next page. The parameters `layout`,
+  `label_short_version`, `label_contents`, `label_key`, `label_reading_time`, `label_seconds`,
+  `label_minutes` and `label_position` are new.
+- Front matter with the keys `thesis`, `author` and `date`.
+- `==text==` for a highlighted sentence, and a top-level `<aside>` block for a margin note.
+- An optional mode button that switches between the light mode and the dark mode. The browser keeps the
+  choice for all pages. The parameters `mode_toggle` and `mode_toggle_label` are new.
