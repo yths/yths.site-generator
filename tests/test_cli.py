@@ -1,0 +1,72 @@
+import shutil
+from pathlib import Path
+
+import pytest
+from click.testing import CliRunner
+
+from yths_site_generator.cli import main
+from yths_site_generator.config import load
+
+from conftest import EXAMPLE
+
+
+@pytest.fixture
+def site(tmp_path: Path) -> Path:
+    shutil.copytree(EXAMPLE, tmp_path / "site")
+    return tmp_path / "site"
+
+
+def test_init_proposed(tmp_path: Path) -> None:
+    config = tmp_path / "my-site" / "site.toml"
+    config.parent.mkdir()
+    result = CliRunner().invoke(main, ["init", "--config", str(config), "--proposed"])
+    assert result.exit_code == 0, result.output
+    assert load(config).title == "my-site"
+    assert (tmp_path / "my-site" / "content" / "index.md").read_text(encoding="utf-8") == "# my-site\n"
+    assert "Put a theme bundle in" in result.output
+    again = CliRunner().invoke(main, ["init", "--config", str(config), "--proposed"])
+    assert again.exit_code != 0 and "--force" in again.output
+
+
+def test_init_asks(tmp_path: Path) -> None:
+    config = tmp_path / "site.toml"
+    answers = "My site\nde\n\n\nserif\nlist\nStöbern\nZurück\nWeiter\nplain\n" + "\n" * 7 + "n\nDunkel\n"
+    result = CliRunner().invoke(main, ["init", "--config", str(config)], input=answers)
+    assert result.exit_code == 0, result.output
+    loaded = load(config)
+    assert (loaded.title, loaded.language, loaded.font_fallback) == ("My site", "de", "serif")
+    assert (loaded.navigation, loaded.label_browse, loaded.label_next) == ("list", "Stöbern", "Weiter")
+    assert loaded.layout == "plain"
+    assert (loaded.mode_toggle, loaded.mode_toggle_label) == (False, "Dunkel")
+
+
+def test_build(site: Path) -> None:
+    out = site.parent / "out"
+    result = CliRunner().invoke(main, ["build", "--config", str(site / "site.toml"), "--out", str(out)])
+    assert result.exit_code == 0, result.output
+    assert (out / "notes" / "second.html").is_file() and (out / "images" / "square.png").is_file()
+    again = CliRunner().invoke(main, ["build", "--config", str(site / "site.toml"), "--out", str(out)])
+    assert again.exit_code != 0 and "is not empty" in again.output
+    forced = CliRunner().invoke(main, ["build", "--config", str(site / "site.toml"), "--out", str(out), "--force"])
+    assert forced.exit_code == 0, forced.output
+
+
+@pytest.mark.parametrize("out", [".", "..", "content", "theme", "content/sub"])
+def test_build_does_not_replace_the_sources(site: Path, out: str) -> None:
+    args = ["build", "--config", str(site / "site.toml"), "--out", str(site / out), "--force"]
+    result = CliRunner().invoke(main, args)
+    assert result.exit_code != 0 and "contains the site sources" in result.output
+    assert (site / "content" / "index.md").is_file()
+
+
+def test_build_with_a_problem_writes_nothing(site: Path) -> None:
+    (site / "content" / "bad.md").write_text("no heading\n", encoding="utf-8")
+    out = site.parent / "out"
+    result = CliRunner().invoke(main, ["build", "--config", str(site / "site.toml"), "--out", str(out)])
+    assert result.exit_code != 0 and "bad.md" in result.output
+    assert not out.exists()
+
+
+def test_build_without_configuration(tmp_path: Path) -> None:
+    result = CliRunner().invoke(main, ["build", "--config", str(tmp_path / "site.toml")])
+    assert result.exit_code != 0 and "init" in result.output

@@ -1,0 +1,174 @@
+from collections.abc import Callable
+from pathlib import Path, PurePosixPath
+
+import pytest
+
+from yths_site_generator import build
+from yths_site_generator.config import SiteConfig, load
+from yths_site_generator.navigation import TICK_LIMIT, Location, Node, Tree, locate
+
+from htmlcheck import check
+
+type MakeSite = Callable[[dict[str, str]], Path]
+
+P = PurePosixPath
+
+# A site with each level: sections, subsections, items, and a page below the tree.
+FILES = {
+    "index.md": "# Home\n",
+    "01-top.md": "# Top page\n",
+    "02-guide/index.md": "# Guide\n",
+    "02-guide/01-start.md": "# Start\n",
+    "02-guide/02-topics/index.md": "# Topics\n",
+    "02-guide/02-topics/01-one.md": "# One\n",
+    "02-guide/02-topics/02-two.md": "# Two\n",
+    "02-guide/02-topics/03-three.md": "# Three\n",
+    "02-guide/02-topics/deep/page.md": "# Deep\n",
+}
+
+
+def build_site(config_path: Path, **change: object) -> build.Site:
+    config = load(config_path)
+    if change:
+        config = SiteConfig.from_mapping({**config.to_dict(), **change})
+    return build.run(config, config_path.parent)
+
+
+@pytest.fixture
+def site(make_site: MakeSite) -> build.Site:
+    return build_site(make_site(FILES))
+
+
+def page(site: build.Site, path: str) -> str:
+    """The navigation of one page, without the style sheet and the scripts."""
+    text = site.pages[P(path)]
+    return text[text.index('<nav class="sn"') : text.index("</nav>")]
+
+
+TREE = Tree(
+    "Site",
+    P("index.html"),
+    (
+        Node("Top", P("top.html")),
+        Node(
+            "Guide",
+            P("guide/index.html"),
+            P("guide"),
+            (
+                Node("Start", P("guide/start.html")),
+                Node(
+                    "Topics",
+                    P("guide/topics/index.html"),
+                    P("guide/topics"),
+                    (Node("One", P("guide/topics/one.html")),),
+                ),
+            ),
+        ),
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        ("index.html", Location()),
+        ("top.html", Location(0)),
+        ("guide/index.html", Location(1)),
+        ("guide/start.html", Location(1, 0)),
+        ("guide/topics/index.html", Location(1, 1)),
+        ("guide/topics/one.html", Location(1, 1, 0)),
+        ("guide/topics/deep/page.html", Location(1, 1)),
+        ("other/page.html", Location()),
+    ],
+)
+def test_locate(path: str, expected: Location) -> None:
+    assert locate(TREE, P(path)) == expected
+
+
+def test_the_tree_has_three_levels(site: build.Site) -> None:
+    topics = page(site, "guide/topics/index.html")
+    assert topics.count('class="sn-tick"') == 3 and "Deep" not in topics
+
+
+def test_each_page_is_valid(site: build.Site) -> None:
+    for output, text in site.pages.items():
+        assert check(text).problems == [], output
+
+
+def test_the_map_is_the_same_on_each_page(site: build.Site) -> None:
+    for text in site.pages.values():
+        assert text.count('<div class="sn-col') == 2
+        assert ">Top page</a>" in text and ">Guide</a>" in text and ">Start</span>" in text and ">Topics</span>" in text
+
+
+def test_home(site: build.Site) -> None:
+    home = page(site, "index.html")
+    assert '<a class="sn-root" href="index.html" title="Test" aria-current="page">' in home
+    assert "is-open" not in home and "is-on" not in home
+    # The row of the scrubber stays, so the page does not move.
+    assert '<div class="sn-scrub sn-scrub--empty"></div>' in home
+    assert '<span class="sn-trunc">Browse</span>' in home
+
+
+def test_a_section_page(site: build.Site) -> None:
+    guide = page(site, "guide/index.html")
+    assert '<div class="sn-col is-open">' in guide
+    assert 'href="index.html" title="Guide" aria-current="page">Guide</a>' in guide
+    assert '<span class="sn-trunc">Guide</span>' in guide
+
+
+def test_a_subsection_page_shows_its_items(site: build.Site) -> None:
+    topics = page(site, "guide/topics/index.html")
+    assert '<a class="sn-sub is-on" href="index.html" title="Topics" aria-current="page">' in topics
+    assert ">Topics · 3</span>" in topics
+    assert topics.count('class="sn-tick"') == 3
+    assert '<span class="sn-step sn-step--prev is-off" aria-hidden="true">' in topics
+    assert '<a class="sn-step sn-step--next" rel="next" href="one.html" title="One" aria-label="Next: One">' in topics
+    assert '<span class="sn-trunc">Guide / Topics</span>' in topics
+
+
+def test_an_item_page(site: build.Site) -> None:
+    two = page(site, "guide/topics/two.html")
+    assert ">Topics · 2 / 3</span>" in two
+    assert '<a class="sn-tick is-on" href="two.html" title="Two" aria-label="Two" aria-current="page"></a>' in two
+    assert 'rel="prev" href="one.html"' in two and 'rel="next" href="three.html"' in two
+    assert 'value="2" aria-label="Topics" aria-valuetext="Two"' in two
+    assert '[["One", "one.html"], ["Two", "two.html"], ["Three", "three.html"]]' in two
+    last = page(site, "guide/topics/three.html")
+    assert '<span class="sn-step sn-step--next is-off" aria-hidden="true">' in last
+
+
+def test_a_page_below_the_tree_is_in_its_subsection(site: build.Site) -> None:
+    deep = page(site, "guide/topics/deep/page.html")
+    assert '<a class="sn-sub is-on" href="../index.html" title="Topics">' in deep
+    assert ">Topics · 3</span>" in deep and 'is-on" href="../one.html' not in deep
+
+
+def test_many_items_become_a_slider(make_site: MakeSite) -> None:
+    files = {"index.md": "# Home\n", "s/index.md": "# S\n", "s/c/index.md": "# C\n"}
+    files |= {f"s/c/{n:03}.md": f"# Item {n}\n" for n in range(TICK_LIMIT + 1)}
+    text = page(build_site(make_site(files)), "s/c/index.html")
+    assert 'class="sn-scrub sn-scrub--long"' in text and "sn-tick" not in text
+    assert f'max="{TICK_LIMIT + 1}"' in text
+
+
+def test_labels_follow_the_configuration(make_site: MakeSite) -> None:
+    site = build_site(make_site(FILES), label_browse="Stöbern", label_previous="Zurück", label_next="Weiter")
+    assert '<span class="sn-trunc">Stöbern</span>' in page(site, "index.html")
+    two = page(site, "guide/topics/two.html")
+    assert 'aria-label="Zurück: One"' in two and 'aria-label="Weiter: Three"' in two
+
+
+def test_titles_are_escaped(make_site: MakeSite) -> None:
+    files = {"index.md": "# Home\n", "s/index.md": "# S\n", "s/c/index.md": "# C\n", "s/c/a.md": "# A </script> & B\n"}
+    full = build_site(make_site(files)).pages[P("s/c/a.html")]
+    text = full[full.index('<nav class="sn"') : full.index("</nav>")]
+    assert "</script> & B" not in text and "A &lt;/script&gt; &amp; B" in text
+    assert '"A \\u003c/script> & B"' in text
+    assert check(full).problems == []
+
+
+def test_the_style_uses_the_theme(site: build.Site) -> None:
+    text = site.pages[P("index.html")]
+    assert "--sn-ink:var(--foreground)" in text and "--sn-accent:var(--highlight)" in text
+    assert "font-family:var(--font)" in text and "#" not in text.split(".sn{", 1)[1].split("}", 1)[0]

@@ -1,0 +1,23 @@
+# yths-site-generator configuration.
+# Each value is a decision that you make. The generator does not make it.
+
+title = "Example"
+language = "en"
+content = "content"
+theme = "theme"
+font_fallback = "monospace"
+font_files = []
+navigation = "spanner"
+label_browse = "Browse"
+label_previous = "Previous"
+label_next = "Next"
+layout = "essay"
+label_short_version = "The short version"
+label_contents = "On this page"
+label_key = "Highlighted sentences carry the argument. Read only those for the short version."
+label_reading_time = "{minutes} min read"
+label_seconds = "{seconds} sec"
+label_minutes = "{minutes} min"
+label_position = "{index} of {count}"
+mode_toggle = true
+mode_toggle_label = "Dark mode"
