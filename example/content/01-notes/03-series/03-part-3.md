@@ -1,12 +1,13 @@
 ---
 thesis: If the structure is visible, the interface can be quiet.
-date: 28 November 2026
+author: A. Writer
+date: 16 November 2026
 ---
 
 # A rule is the smallest map
 
-This page shows the essay layout: the thesis, the map of the parts, numbered
-parts with highlighted key sentences and a margin note, and the next page.
+This page shows the essay layout: the thesis, the map of the parts, numbered parts with highlighted key
+sentences and margin notes, and the next page.
 
 ## The line before the label
 
@@ -29,3 +30,5 @@ The opposite is also true. When structure is hidden behind a button, every other
 3. Reserve space for what may appear, so that arriving is never a jolt.
 
 None of this is new. That is rather the point: ==a reader who has seen a table, a timetable or a ruled notebook already knows how to use it.==
+
+<aside>**This site.** The map at the top of each page follows the three habits. Each rule spans its children, the current place is a colour, and the space for the ticks is always there.</aside>

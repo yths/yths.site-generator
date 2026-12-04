@@ -1,0 +1,8 @@
+A checklist for a new page
+
+[ ] The page has one "# " heading, and it is the first heading.
+[ ] Each "## " heading starts a part of the argument.
+[ ] Each part has one highlighted sentence: ==like this==.
+[ ] The front matter gives the thesis in one sentence.
+[ ] Each image has an alternative text.
+[ ] Each link points to a Markdown file or a folder, not to an HTML file.

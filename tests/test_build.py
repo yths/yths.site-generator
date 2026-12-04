@@ -5,7 +5,7 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from yths_site_generator import build
+from yths_site_generator import build, navigation
 from yths_site_generator.config import FontFile, SiteConfig, load
 from yths_site_generator.errors import BuildError
 
@@ -28,9 +28,11 @@ def run(config_path: Path, **change: object) -> build.Site:
 
 
 def test_the_structure_of_the_example(example: build.Site) -> None:
-    assert sorted(map(str, example.pages)) == [
+    pages = sorted(str(page) for page in example.pages if page.parent.name != "glossary")
+    assert pages == [
         "about-this-site/index.html",
         "index.html",
+        "notes/figures.html",
         "notes/first.html",
         "notes/index.html",
         "notes/second.html",
@@ -40,8 +42,42 @@ def test_the_structure_of_the_example(example: build.Site) -> None:
         "notes/series/part-3.html",
         "notes/series/part-4.html",
         "notes/series/part-5.html",
+        "notes/series/sources/further-reading.html",
+        "notes/series/sources/index.html",
+        "notes/series/sources/notes-on-the-images.html",
+        "projects/index.html",
+        "projects/tools/index.html",
+        "projects/tools/site-generator.html",
+        "projects/tools/spanner-navigation.html",
+        "projects/tools/theme-format.html",
+        "reference/index.html",
+        "reference/settings.html",
     ]
-    assert list(map(str, example.files)) == ["images/square.png"]
+    # The glossary has its index page and more pages than the navigation shows as ticks.
+    glossary = [page for page in example.pages if page.parent.name == "glossary"]
+    assert len(glossary) > navigation.TICK_LIMIT + 1
+    # A draft is not on the site.
+    assert not any("draft" in str(page) for page in example.pages)
+    assert sorted(map(str, example.files)) == [
+        "downloads/checklist.txt",
+        "images/contrast.png",
+        "images/dots.gif",
+        "images/dusk.jpg",
+        "images/layout-shift.png",
+        "images/measure.png",
+        "images/paper.webp",
+        "images/projects/generator-hero.jpg",
+        "images/projects/palette-dark.png",
+        "images/projects/palette-light.png",
+        "images/projects/phone-dark.jpg",
+        "images/projects/phone-essay.jpg",
+        "images/projects/phone-map.jpg",
+        "images/projects/spanner-after.jpg",
+        "images/projects/spanner-before.png",
+        "images/projects/spanner-hero.jpg",
+        "images/site-map.png",
+        "images/square.png",
+    ]
 
 
 def test_each_page_is_valid(example: build.Site) -> None:
@@ -61,7 +97,7 @@ def test_each_relative_link_has_a_target(example: build.Site) -> None:
 
 def test_no_page_loads_from_another_location(example: build.Site) -> None:
     for text in example.pages.values():
-        assert "//" not in "".join(check(text).urls)
+        assert "//" not in "".join(check(text).loads)
         # Each script is inline: one in the head, one at the end of the body.
         assert text.count("<script>") == 2 and "<script src" not in text
         assert not re.search(r"url\((?!\"(\.\./)*fonts/)", text)
@@ -81,10 +117,15 @@ def test_navigation_and_current_page(example: build.Site) -> None:
 
 def test_images_and_figures(example: build.Site) -> None:
     home = example.pages[PurePosixPath("index.html")]
-    assert '<figure>\n<img src="images/square.png" alt="A grey square" width="64" height="64"' in home
-    assert "<figcaption>A figure: an image with a title, alone in a paragraph</figcaption>" in home
+    assert '<figure>\n<img src="images/site-map.png" alt="The navigation as a diagram' in home
+    assert "<figcaption>The map at the top of each page. Each rule spans the rules below it.</figcaption>" in home
     inline = example.pages[PurePosixPath("notes/second.html")]
     assert '<img src="../images/square.png" alt="a grey square" width="64" height="64" loading="lazy"' in inline
+    figures = example.pages[PurePosixPath("notes/figures.html")]
+    for name, width, height in [("dusk.jpg", 1600, 900), ("paper.webp", 1200, 600), ("dots.gif", 600, 300)]:
+        assert re.search(
+            rf'<img src="../images/{re.escape(name)}" alt="[^"]+" width="{width}" height="{height}"', figures
+        )
 
 
 def test_raw_html_is_text(example: build.Site) -> None:
