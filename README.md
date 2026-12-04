@@ -276,6 +276,12 @@ The button is pressed when the page shows the dark mode. The browser keeps the c
 site. To follow the system again, select the mode of the system. Without JavaScript, the button does not
 show.
 
+Some browsers can make each page dark by force. If such a browser tells the page that it prefers a dark
+colour scheme, the site shows its own dark mode, and the light mode that the visitor selects with the
+button stays light. If the browser tells the page that it prefers a light colour scheme, the browser
+changes the colours of the light mode, and a page cannot prevent that. The light mode and the dark mode
+then look almost the same. Set the browser to prefer a dark colour scheme.
+
 ## Theme
 
 The theme is a folder with two files in the format of yths.dot-files.

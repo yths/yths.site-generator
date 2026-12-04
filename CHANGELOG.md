@@ -40,3 +40,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
   stays 44 px high. Each rule of the navigation stays between the edges of the content.
 - Below the spanner navigation, a page with the plain layout starts on the edges of the navigation, and
   the navigation has the same position as on each other page.
+
+### Fixed
+
+- In a browser that makes each page dark by force and that prefers a dark colour scheme, the light mode
+  that the visitor selects with the mode button stays light. Before, the browser made it dark again.

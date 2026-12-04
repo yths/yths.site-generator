@@ -91,5 +91,7 @@ def test_a_selected_mode_replaces_the_system_mode(bundle: Path) -> None:
     css = stylesheet(loaded, "serif", (), "", True)
     assert f"@media (prefers-color-scheme:dark){{:root:not([data-mode=light]){{--background:{dark}" in css
     assert f":root[data-mode=dark]{{--background:{dark}" in css
-    assert "html[data-mode=light]{color-scheme:light}" in css
+    # "only light": a browser that makes pages dark by force does not change the mode that the visitor selects.
+    assert "html[data-mode=light]{color-scheme:light;color-scheme:only light}" in css
+    assert "html[data-mode=dark]{color-scheme:dark}" in css
     assert "data-mode" not in stylesheet(loaded, "serif", (), "", False)

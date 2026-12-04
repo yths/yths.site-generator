@@ -38,8 +38,13 @@ img{max-width:100%;height:auto}"""
 
 #: The rules for a mode that the visitor selects. ``color-scheme`` also sets the
 #: colours of the controls and of the scroll bars of the browser.
+#:
+#: Some browsers can make each page dark by force. Such a browser changes the colours of a page that
+#: is ``light``, but not of a page that is ``only light``. Thus the light mode that the visitor selects
+#: is ``only light``: without it, the button changes the dark mode into a light mode that the browser
+#: makes dark again. A browser that does not know ``only`` uses the declaration before it.
 MODE_RULES = """\
-html[data-mode=light]{color-scheme:light}
+html[data-mode=light]{color-scheme:light;color-scheme:only light}
 html[data-mode=dark]{color-scheme:dark}"""
 
 
