@@ -48,6 +48,7 @@ setting, so a site in another language can give them in that language.
 | `label_minutes` | `"{minutes} min"` |
 | `label_position` | `"{index} of {count}"` |
 | `mode_toggle_label` | `"Dark mode"` |
+| `mode_toggle_label_light` | `"Light mode"` |
 
 A label with a name in braces, such as `{minutes}`, must contain that name: the generator puts the number
 there. ==A wrong label stops the build, so a typo never reaches the reader.==

@@ -272,9 +272,10 @@ A plain list of the sections, after the site name.
 ## Mode button
 
 With `mode_toggle = true`, the header has a button that switches between the light mode and the dark mode.
-The button is pressed when the page shows the dark mode. The browser keeps the choice for all pages of the
-site. To follow the system again, select the mode of the system. Without JavaScript, the button does not
-show.
+The button shows the mode that it selects: `mode_toggle_label` while the page shows the light mode, and
+`mode_toggle_label_light` while the page shows the dark mode. The browser keeps the choice for all pages of
+the site. To follow the system again, select the mode of the system. Without JavaScript, the button does
+not show.
 
 Some browsers can make each page dark by force. If such a browser tells the page that it prefers a dark
 colour scheme, the site shows its own dark mode, and the light mode that the visitor selects with the
@@ -363,7 +364,8 @@ necessary: if one is missing, `build` stops and names it.
 | `label_get_subtitle` | `"Where it lives"` | The subtitle of the closing block in the map of the parts. |
 | `label_closing` | `"The project itself lives outside this site."` | The sentence of the closing block, if the page has no `closing`. |
 | `mode_toggle` | `true` | Show the mode button. |
-| `mode_toggle_label` | `"Dark mode"` | The text of the mode button. |
+| `mode_toggle_label` | `"Dark mode"` | The text of the mode button while the page shows the light mode. |
+| `mode_toggle_label_light` | `"Light mode"` | The text of the mode button while the page shows the dark mode. |
 
 ## If a build stops
 

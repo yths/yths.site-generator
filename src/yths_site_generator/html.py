@@ -30,13 +30,15 @@ MODE_HEAD = (
     'if(m==="light"||m==="dark")document.documentElement.dataset.mode=m}catch{}'
 )
 
-#: At the end of the body: show the button and connect it. A choice equal to the system mode removes
-#: the stored mode, thus the page follows the system again. The theme colour of the browser follows.
+#: At the end of the body: show the button and connect it. The button shows the mode that it selects:
+#: its text in the page names the dark mode, and its attribute ``data-light`` names the light mode. A
+#: choice equal to the system mode removes the stored mode, thus the page follows the system again. The
+#: theme colour of the browser follows.
 MODE_BODY = (
     '(()=>{const r=document.documentElement,b=document.getElementById("mode-toggle"),'
-    'q=matchMedia("(prefers-color-scheme: dark)"),'
+    'q=matchMedia("(prefers-color-scheme: dark)"),t=[b.textContent,b.dataset.light],'
     'dark=()=>r.dataset.mode?r.dataset.mode==="dark":q.matches,'
-    'show=()=>{b.setAttribute("aria-pressed",String(dark()));'
+    "show=()=>{b.textContent=t[+dark()];"
     'const c=getComputedStyle(r).getPropertyValue("--background").trim();'
     'for(const t of document.querySelectorAll("meta[name=theme-color]"))t.content=c};'
     'b.addEventListener("click",()=>{const m=dark()?"light":"dark";'
@@ -52,9 +54,9 @@ PRELOAD = (400, "normal")
 def _toggle(config: SiteConfig) -> str:
     if not config.mode_toggle:
         return ""
-    label = escape(config.mode_toggle_label)
+    dark, light = escape(config.mode_toggle_label), escape(config.mode_toggle_label_light)
     css_class = ' class="sn-mode"' if config.navigation == "spanner" else ""
-    return f'<button type="button" id="mode-toggle"{css_class} aria-pressed="false" hidden>{label}</button>\n'
+    return f'<button type="button" id="mode-toggle"{css_class} data-light="{light}" hidden>{dark}</button>\n'
 
 
 def _preloads(page: PurePosixPath, fonts: Sequence[FontFile]) -> str:

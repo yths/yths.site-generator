@@ -27,8 +27,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
   `label_promise`, `label_get`, `label_get_subtitle` and `label_closing` are new.
 - Front matter with the keys `thesis`, `author` and `date`, and `layout` to select the layout of one page.
 - `==text==` for a highlighted sentence, and a top-level `<aside>` block for a margin note.
-- An optional mode button that switches between the light mode and the dark mode. The browser keeps the
-  choice for all pages. The parameters `mode_toggle` and `mode_toggle_label` are new.
+- An optional mode button that switches between the light mode and the dark mode. The button shows the
+  mode that it selects. The browser keeps the choice for all pages. The parameters `mode_toggle`,
+  `mode_toggle_label` and `mode_toggle_label_light` are new.
 
 ### Changed
 

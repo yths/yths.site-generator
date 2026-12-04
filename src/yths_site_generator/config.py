@@ -276,8 +276,14 @@ PARAMETERS: tuple[Parameter, ...] = (
     Parameter(
         "mode_toggle_label",
         "Dark mode",
-        "Text of the mode button, in the language of the content",
-        "The button is pressed when the page shows the dark mode.",
+        "Text of the mode button while the page shows the light mode, in the language of the content",
+        "The button shows the mode that it selects. This text names the dark mode.",
+    ),
+    Parameter(
+        "mode_toggle_label_light",
+        "Light mode",
+        "Text of the mode button while the page shows the dark mode, in the language of the content",
+        "The button shows the mode that it selects. This text names the light mode.",
     ),
 )
 
@@ -312,6 +318,7 @@ class SiteConfig:
     label_closing: str
     mode_toggle: bool
     mode_toggle_label: str
+    mode_toggle_label_light: str
 
     def __post_init__(self) -> None:
         for field in fields(self):

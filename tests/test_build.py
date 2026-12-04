@@ -229,9 +229,13 @@ def test_write(example: build.Site, tmp_path: Path) -> None:
 def test_the_mode_button(example: build.Site) -> None:
     page = example.pages[PurePosixPath("notes/first.html")]
     # Without JavaScript the button stays hidden, and the page follows the system mode.
+    # The button shows the mode that it selects. The script changes its text to the other label.
     assert (
-        '<button type="button" id="mode-toggle" class="sn-mode" aria-pressed="false" hidden>Dark mode</button>' in page
+        '<button type="button" id="mode-toggle" class="sn-mode" data-light="Light mode" hidden>Dark mode</button>'
+        in page
     )
+    assert "t=[b.textContent,b.dataset.light]" in page and "b.textContent=t[+dark()]" in page
+    assert "aria-pressed" not in page
     head, body = page.split("</head>")
     assert 'localStorage.getItem("mode")' in head and head.index("<script>") < head.index("<style>")
     assert 'getElementById("mode-toggle")' in body

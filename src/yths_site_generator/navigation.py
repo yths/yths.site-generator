@@ -261,7 +261,7 @@ font:inherit;color:var(--sn-muted)}}
 .sn-toggle svg{{flex:0 0 auto;transition:transform .2s}}
 .sn-toggle[aria-expanded="true"] svg{{transform:rotate(180deg)}}
 .sn-mode{{margin-left:auto;white-space:nowrap}}
-.sn-toggle:hover,.sn-mode:hover,.sn-mode[aria-pressed="true"]{{color:var(--sn-ink)}}
+.sn-toggle:hover,.sn-mode:hover{{color:var(--sn-ink)}}
 .sn-map{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(var(--sn-col-min),100%),auto));\
 gap:0 var(--gap-5)}}
 .sn-col{{display:flex;flex-direction:column;min-width:0}}

@@ -41,6 +41,7 @@ def test_unknown_parameters_are_rejected() -> None:
         {"mode_toggle": "yes"},
         {"mode_toggle": 1},
         {"mode_toggle_label": ""},
+        {"mode_toggle_label_light": ""},
         {"layout": "magazine"},
         {"label_reading_time": "min read"},
         {"label_reading_time": "{minute} min read"},

@@ -25,3 +25,4 @@ label_get_subtitle = "Where it lives"
 label_closing = "The project itself lives outside this site."
 mode_toggle = true
 mode_toggle_label = "Dark mode"
+mode_toggle_label_light = "Light mode"
