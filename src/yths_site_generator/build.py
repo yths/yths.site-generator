@@ -94,11 +94,12 @@ def render(state: State) -> State:
         resolver = markdown.Resolver(targets, page.source, page.output)
         text = (targets.content_root / page.source).read_text(encoding="utf-8")
         try:
-            result = markdown.render(text, resolver)
+            result = markdown.render(text, resolver, state.config.layout)
         except BuildError as error:
             problems.extend(error.problems)
             continue
-        rendered.append(Rendered(page.output, result.title, result.body, page.source, result.meta))
+        meta = (result.meta, result.layout, result.image_size)
+        rendered.append(Rendered(page.output, result.title, result.body, page.source, *meta))
     if problems:
         raise BuildError(problems)
     return replace(state, rendered=tuple(rendered))

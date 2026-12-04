@@ -57,3 +57,7 @@ class Rendered:
     source: PurePosixPath | None = None
     #: The values of the front matter.
     meta: dict[str, str] = field(default_factory=dict)
+    #: The layout of the page, or ``None`` for the layout of the configuration.
+    layout: str | None = None
+    #: The width and the height of the main image of a project page, if the file gives them.
+    image_size: tuple[int, int] | None = None

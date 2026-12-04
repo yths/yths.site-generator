@@ -26,8 +26,10 @@ GENERIC_FAMILIES = ("serif", "sans-serif", "monospace", "system-ui", "ui-serif",
 NAVIGATIONS = ("spanner", "list")
 
 #: The layouts of a page. ``essay`` shows the thesis, a map of the parts with reading times, numbered
-#: parts with margin notes, and the next page. ``plain`` shows the content as it is.
-LAYOUTS = ("essay", "plain")
+#: parts with margin notes, and the next page. ``project`` presents a project that lives elsewhere: the
+#: promise beside the main image, numbered parts with facts, image rows and quotes, and one link to the
+#: project. ``plain`` shows the content as it is.
+LAYOUTS = ("essay", "project", "plain")
 
 #: The values of the CSS property ``font-style`` that a font file can have.
 FONT_STYLES = ("normal", "italic", "oblique")
@@ -189,7 +191,9 @@ PARAMETERS: tuple[Parameter, ...] = (
         "essay",
         "Layout of a page",
         "essay shows the thesis, a map of the parts with their reading times, numbered parts (one for each "
-        "'## ' heading) with margin notes, and the next page. plain shows the content as it is.",
+        "'## ' heading) with margin notes, and the next page. project presents a project that lives elsewhere: "
+        "the promise beside the main image, numbered parts with facts, image rows and quotes, and one link to "
+        "the project. plain shows the content as it is. A page can select another layout in its front matter.",
         choices=LAYOUTS,
     ),
     Parameter(
@@ -202,7 +206,7 @@ PARAMETERS: tuple[Parameter, ...] = (
         "label_contents",
         "On this page",
         "Name of the map of the parts of a page, for screen readers",
-        "Only the essay layout uses this text.",
+        "The essay and the project layout use this text.",
     ),
     Parameter(
         "label_key",
@@ -214,7 +218,7 @@ PARAMETERS: tuple[Parameter, ...] = (
         "label_reading_time",
         "{minutes} min read",
         "Reading time of a page",
-        "Only the essay layout uses this text. {minutes} is the number of minutes.",
+        "The essay and the project layout use this text. {minutes} is the number of minutes.",
         placeholders=("minutes",),
     ),
     Parameter(
@@ -235,8 +239,32 @@ PARAMETERS: tuple[Parameter, ...] = (
         "label_position",
         "{index} of {count}",
         "Position of a page in its subsection",
-        "Only the essay layout uses this text. {index} is the position, {count} the number of pages.",
+        "The essay and the project layout use this text. {index} is the position, {count} the number of pages.",
         placeholders=("index", "count"),
+    ),
+    Parameter(
+        "label_promise",
+        "The promise",
+        "Heading of the promise of a project page, in the language of the content",
+        "Only the project layout uses this text.",
+    ),
+    Parameter(
+        "label_get",
+        "Get it",
+        "Heading of the closing block of a project page, with the link to the project",
+        "Only the project layout uses this text.",
+    ),
+    Parameter(
+        "label_get_subtitle",
+        "Where it lives",
+        "Subtitle of the closing block in the map of the parts of a project page",
+        "Only the project layout uses this text.",
+    ),
+    Parameter(
+        "label_closing",
+        "The project itself lives outside this site.",
+        "Sentence of the closing block of a project page, if its front matter has no 'closing'",
+        "Only the project layout uses this text.",
     ),
     Parameter(
         "mode_toggle",
@@ -278,6 +306,10 @@ class SiteConfig:
     label_seconds: str
     label_minutes: str
     label_position: str
+    label_promise: str
+    label_get: str
+    label_get_subtitle: str
+    label_closing: str
     mode_toggle: bool
     mode_toggle_label: str
 

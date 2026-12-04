@@ -16,7 +16,17 @@ The renderer also:
   Markdown. This is the only HTML that the Markdown can contain.
 
 A page can start with front matter between two lines ``---``. Each line is
-``key: value``, and the keys are those of :data:`FRONT_MATTER`.
+``key: value``. The key ``layout`` selects the layout of the page, and the
+other keys are those of the layout: :data:`FRONT_MATTER`.
+
+On a page with the ``project`` layout, the renderer also makes:
+
+- a list where each item starts with bold text a row of facts: a ``dl`` with
+  the bold text as the figure of each fact;
+- a paragraph with two or more images, and nothing else, an image row: each
+  image is a ``figure`` with its alternative text as its caption;
+- a quotation whose last paragraph starts with a dash a ``figure`` with the
+  quotation and that paragraph as its attribution.
 
 The HTML of a page marks its title (the ``h1``), the start of each part (a
 top-level ``h2``) and each margin note with :func:`marker`. A layout reads
@@ -39,11 +49,52 @@ from yths_site_generator import images
 from yths_site_generator.errors import BuildError
 
 _SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
+_FACT = re.compile(r"<strong>(.*?)</strong>\s*(.*)", re.DOTALL)
+_IMG = re.compile(r"<img\b[^>]*>")
+_ALT = re.compile(r'\balt="([^"]*)"')
+_LABEL = re.compile(r"([^.]{1,24}\.)\s+(.+)", re.DOTALL)
+_BY = re.compile(r"<p>(.*)</p>", re.DOTALL)
+_DASHES = ("—", "–", "--")
+_LINK_SCHEMES = frozenset({"http:", "https:", "mailto:"})
 _ASIDE = re.compile(r"<aside>(.*)</aside>\s*", re.DOTALL)
 _FRONT_LINE = re.compile(r"([a-z_]+):\s*(.*)")
 
-#: The keys of the front matter: the thesis of the page (one sentence), its author and its date.
-FRONT_MATTER = ("thesis", "author", "date")
+#: The keys of the front matter of each layout. ``layout`` is a key of each layout.
+FRONT_MATTER: dict[str, tuple[str, ...]] = {
+    # The thesis of the page (one sentence), its author and its date.
+    "essay": ("thesis", "author", "date"),
+    # The promise (one sentence), the kind of project, the date, the main image and its alternative text,
+    # the one main link to the project with a note on where it goes, an optional second link, and the
+    # sentence of the closing block.
+    "project": (
+        "promise",
+        "kind",
+        "date",
+        "image",
+        "image_alt",
+        "cta_label",
+        "cta_url",
+        "cta_note",
+        "secondary_label",
+        "secondary_url",
+        "closing",
+    ),
+    "plain": ("thesis", "author", "date"),
+}
+
+#: The keys that need another key: key → the keys that it needs.
+_NEEDS = {
+    "image": ("image_alt",),
+    "image_alt": ("image",),
+    "cta_url": ("cta_label",),
+    "cta_label": ("cta_url",),
+    "cta_note": ("cta_url",),
+    "secondary_url": ("secondary_label", "cta_url"),
+    "secondary_label": ("secondary_url",),
+    "closing": ("cta_url",),
+}
+
+_ALL_KEYS = frozenset({"layout"}.union(*FRONT_MATTER.values()))
 
 #: The kinds of marks in the HTML of a page.
 type Mark = Literal["h1", "h2", "aside"]
@@ -176,6 +227,42 @@ class SiteRenderer(mistune.HTMLRenderer):
     def linebreak(self) -> str:
         return "<br>\n"
 
+    def facts(self, text: str) -> str:
+        """A list where each item starts with bold text: a row of facts."""
+        return f'<dl class="pj-facts">\n{text}</dl>\n'
+
+    def fact(self, text: str) -> str:
+        match = _FACT.fullmatch(text.strip())
+        assert match is not None
+        return f"<div><dt>{match.group(2).strip()}</dt><dd>{match.group(1)}</dd></div>\n"
+
+    def shots(self, text: str, count: int) -> str:
+        """A paragraph of images: an image row. The alternative text of each image is its caption."""
+        figures = []
+        for img in _IMG.findall(text):
+            alt_match = _ALT.search(img)
+            alt = alt_match.group(1) if alt_match else ""
+            label = _LABEL.fullmatch(alt)
+            caption = f"<strong>{label.group(1)}</strong> {label.group(2)}" if label else alt
+            figures.append(f"<figure>\n{img}\n<figcaption>{caption}</figcaption>\n</figure>\n")
+        return f'<div class="pj-shots pj-shots-{min(4, count)}">\n{"".join(figures)}</div>\n'
+
+    def quote(self, text: str) -> str:
+        """A quotation with its attribution: the last paragraph, without its dash."""
+        start = text.rindex("<p>")
+        match = _BY.fullmatch(text[start:].strip())
+        assert match is not None
+        by = match.group(1).strip()
+        for dash in _DASHES:
+            if by.startswith(dash):
+                by = by[len(dash) :].strip()
+                break
+        quoted = text[:start]
+        return (
+            f'<figure class="pj-quote">\n<blockquote>\n{quoted}</blockquote>\n'
+            f"<figcaption>{by}</figcaption>\n</figure>\n"
+        )
+
     def thematic_break(self) -> str:
         return "<hr>\n"
 
@@ -186,8 +273,12 @@ class Document:
 
     title: str
     body: str
-    #: The values of the front matter.
+    #: The values of the front matter. The links and the image are paths of the site, relative to the page.
     meta: dict[str, str] = field(default_factory=dict)
+    #: The layout of the page: from the front matter, or the layout of the configuration.
+    layout: str = "essay"
+    #: The width and the height of the main image of a project page, if the file gives them.
+    image_size: tuple[int, int] | None = None
 
 
 def front_matter(text: str, path: Path) -> tuple[dict[str, str], str, list[str]]:
@@ -211,8 +302,8 @@ def front_matter(text: str, path: Path) -> tuple[dict[str, str], str, list[str]]
         key, value = match.group(1), match.group(2).strip()
         if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
             value = value[1:-1].strip()
-        if key not in FRONT_MATTER:
-            known = ", ".join(FRONT_MATTER)
+        if key not in _ALL_KEYS:
+            known = ", ".join(sorted(_ALL_KEYS))
             problems.append(f"{path}: the front matter key {key!r} is not known. Use {known}.")
         elif not value:
             problems.append(f"{path}: the front matter key {key!r} has no value")
@@ -230,11 +321,67 @@ def _mark_top_level(markdown: mistune.Markdown, state: Any) -> None:
             token["type"] = "margin_note"
 
 
-def _markdown(renderer: SiteRenderer) -> mistune.Markdown:
+def _inline(markdown: mistune.Markdown, state: Any, token: dict[str, Any]) -> list[dict[str, Any]]:
+    """The inline tokens of a block. mistune parses them when it renders: this parses them now, in the same way."""
+    if "text" in token:
+        token["children"] = markdown.inline(token.pop("text").strip(" \r\n\t\f"), state.env)
+    children: list[dict[str, Any]] = token.get("children", [])
+    return children
+
+
+def _starts_bold(markdown: mistune.Markdown, state: Any, item: dict[str, Any]) -> bool:
+    children = item.get("children", [])
+    if len(children) != 1 or children[0]["type"] not in ("block_text", "paragraph"):
+        return False
+    inline = _inline(markdown, state, children[0])
+    return bool(inline) and inline[0]["type"] == "strong"
+
+
+def _only_images(markdown: mistune.Markdown, state: Any, paragraph: dict[str, Any]) -> list[dict[str, Any]] | None:
+    images = []
+    for child in _inline(markdown, state, paragraph):
+        if child["type"] == "image":
+            images.append(child)
+        elif child["type"] not in ("softbreak", "linebreak") and not (
+            child["type"] == "text" and not child.get("raw", "").strip()
+        ):
+            return None
+    return images if len(images) >= 2 else None
+
+
+def _attributed(markdown: mistune.Markdown, state: Any, quote: dict[str, Any]) -> bool:
+    children = [child for child in quote.get("children", []) if child["type"] != "blank_line"]
+    if len(children) < 2 or children[-1]["type"] != "paragraph":
+        return False
+    inline = _inline(markdown, state, children[-1])
+    return bool(inline) and inline[0]["type"] == "text" and inline[0].get("raw", "").startswith(_DASHES)
+
+
+def _mark_project_blocks(markdown: mistune.Markdown, state: Any) -> None:
+    """Mark the top-level blocks that the project layout shows in its own way: facts, image rows, quotes."""
+    for token in state.tokens:
+        if (
+            token["type"] == "list"
+            and not token["attrs"]["ordered"]
+            and all(_starts_bold(markdown, state, item) for item in token["children"])
+        ):
+            token["type"], token["attrs"] = "facts", {}
+            for item in token["children"]:
+                item["type"] = "fact"
+                item["children"][0]["type"] = "block_text"
+        elif token["type"] == "paragraph" and (images := _only_images(markdown, state, token)) is not None:
+            token["type"], token["children"], token["attrs"] = "shots", images, {"count": len(images)}
+        elif token["type"] == "block_quote" and _attributed(markdown, state, token):
+            token["type"] = "quote"
+
+
+def _markdown(renderer: SiteRenderer, project: bool = False) -> mistune.Markdown:
     markdown = mistune.create_markdown(
         renderer=renderer, plugins=["table", "strikethrough", "footnotes", "url", "mark"]
     )
     markdown.before_render_hooks.append(_mark_top_level)
+    if project:
+        markdown.before_render_hooks.append(_mark_project_blocks)
     return markdown
 
 
@@ -257,15 +404,58 @@ def check_outline(path: Path, headings: list[Heading]) -> list[str]:
     return problems
 
 
-def render(text: str, resolver: Resolver) -> Document:
-    """Render one Markdown file. Raise :class:`BuildError` with each problem of the file."""
+def check_meta(meta: dict[str, str], layout: str, path: Path) -> list[str]:
+    """The problems of the front matter for ``layout``."""
+    problems = []
+    for key in meta:
+        if key != "layout" and key not in FRONT_MATTER[layout]:
+            known = ", ".join(("layout", *FRONT_MATTER[layout]))
+            problems.append(f"{path}: the front matter key {key!r} is not for the {layout} layout. Use {known}.")
+            continue
+        missing = [need for need in _NEEDS.get(key, ()) if need not in meta]
+        if missing:
+            problems.append(f"{path}: the front matter key {key!r} needs {', '.join(map(repr, missing))}")
+    return problems
+
+
+def _resolve_meta(meta: dict[str, str], resolver: Resolver) -> tuple[dict[str, str], tuple[int, int] | None]:
+    """The front matter with its links and its image as paths of the site, and the size of the image."""
+    meta = dict(meta)
+    size = None
+    for key in ("cta_url", "secondary_url"):
+        if key in meta:
+            scheme = _SCHEME.match(meta[key])
+            if scheme and scheme.group(0).lower() not in _LINK_SCHEMES:
+                path = resolver.targets.content_root / resolver.source
+                resolver.problems.append(
+                    f"{path}: the front matter key {key!r} must be a path, an http(s) or a mailto URL"
+                )
+            meta[key], _ = resolver.resolve(meta[key])
+    if "image" in meta:
+        meta["image"], content = resolver.resolve(meta["image"])
+        if content is not None and content.suffix.lower() in _IMAGE_EXTENSIONS:
+            size = images.size(resolver.targets.content_root / content)
+    return meta, size
+
+
+def render(text: str, resolver: Resolver, layout: str = "essay") -> Document:
+    """Render one Markdown file. ``layout`` is the layout of a page without ``layout`` in its front matter.
+
+    Raise :class:`BuildError` with each problem of the file.
+    """
     path = resolver.targets.content_root / resolver.source
     meta, text, problems = front_matter(text, path)
+    layout = meta.pop("layout", layout)
+    if layout not in FRONT_MATTER:
+        problems.append(f"{path}: the layout {layout!r} is not known. Use {', '.join(FRONT_MATTER)}.")
+        layout = "plain"
+    problems += check_meta(meta, layout, path)
+    meta, size = _resolve_meta(meta, resolver)
     renderer = SiteRenderer(resolver)
-    body = _markdown(renderer)(text)
+    body = _markdown(renderer, project=layout == "project")(text)
     assert isinstance(body, str)
     problems += check_outline(path, renderer.headings) + resolver.problems
     if problems:
         raise BuildError(problems)
     title = next(heading.text for heading in renderer.headings if heading.level == 1)
-    return Document(title=title, body=body, meta=meta)
+    return Document(title=title, body=body, meta=meta, layout=layout, image_size=size)

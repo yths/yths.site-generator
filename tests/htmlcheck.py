@@ -21,6 +21,8 @@ class Checker(HTMLParser):
         self.counts: dict[str, int] = {}
         self.headings: list[int] = []
         self.urls: list[str] = []
+        #: The URLs that the browser loads with the page: each ``src``, and the ``href`` of each ``link``.
+        self.loads: list[str] = []
         self.starts: list[tuple[str, dict[str, str | None]]] = []
         self.doctype = False
 
@@ -37,6 +39,8 @@ class Checker(HTMLParser):
         for name, value in attrs:
             if name in {"href", "src"} and value is not None:
                 self.urls.append(value)
+                if name == "src" or tag == "link":
+                    self.loads.append(value)
         if tag not in VOID:
             self.stack.append(tag)
 

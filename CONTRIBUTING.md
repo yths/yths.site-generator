@@ -17,7 +17,7 @@ uv run pytest
    a spacing for the content. A colour or a font comes from the theme. A rule in `css.py` uses a token only
    for its meaning in `docs/palette-semantics.md` of yths.dot-files. The spanner navigation is a fixed
    design: its sizes are part of it, but its colours are theme tokens and its font is the theme font. The
-   same is true of the essay layout.
+   same is true of the essay and the project layout.
 2. **No hidden defaults.** A decision that the user makes is a parameter in `config.py`. `config.py`
    proposes a value, and the user confirms it.
 3. **Valid HTML or no HTML.** Each element has its meaning: `header`, `nav`, `main`, `article`, `figure`.
@@ -59,7 +59,7 @@ src/yths_site_generator/
   images.py       the size of an image from its header
   links.py        relative links between the files of the site
   navigation.py   the tree of the site, and the two navigations: spanner and list
-  layout.py       the layout of the content: essay and plain
+  layout.py       the layout of the content: essay, project and plain
   html.py         the frame of a page: head, scripts, style sheet, header
   build.py        the sequence of the steps, and the step that writes the files
 tests/            the tests, and htmlcheck.py: a strict check of the HTML structure

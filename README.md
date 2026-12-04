@@ -117,11 +117,14 @@ date: 12 March 2027
 | `author` | The author, in the line above the title. |
 | `date` | The date as you write it, in the line above the title. |
 
-Each key is optional. Other keys stop the build. The title is always the `# ` heading.
+Each key is optional. The keys above are those of the essay layout. The key `layout` selects the layout
+of one page, for example `layout: project`, and the [project layout](#project) has keys of its own. A key
+that is not for the layout of the page stops the build. The title is always the `# ` heading.
 
 ## Page layout
 
-You select the layout of the pages with the setting `layout`.
+You select the layout of the pages with the setting `layout`. A page can select another layout with the
+key `layout` in its front matter.
 
 ### essay
 
@@ -135,19 +138,93 @@ text.
   the thesis. Each entry shows the reading time of its part, and its width follows the length of the part.
 - The text before the first `## ` heading is an introduction without a number.
 - A margin note shows beside the end of its part.
-- An ordered list is a ruled list with letters.
+- An ordered list is a ruled list with letters. A table has rules between its rows.
 - A page in a subsection ends with the previous page and the next page.
 
 Write one highlighted sentence for each part: a reader can read only the thesis and the highlighted
 sentences, and still get the argument. A page without a thesis and without highlights also works.
 
 On a screen narrower than 720 px, the numbers move above their headings, the margin notes move below their
-parts, and the map of the parts stacks. On paper, the map and the next page are not printed, and the
+parts, the map of the parts stacks, and a wide table scrolls sideways. On paper, the map and the next page are not printed, and the
 thesis has an outline.
 
 The essay layout uses the words of the settings `label_short_version`, `label_contents`, `label_key`,
 `label_reading_time`, `label_seconds`, `label_minutes` and `label_position`. Write them in the language
 of the content. The reading time is for 230 words per minute.
+
+### project
+
+For a page that presents a project that lives somewhere else: code, a product, an object. The essay
+explains an idea; the project page persuades the reader in four steps (the problem, the idea, the proof)
+and then sends them to the project with one main link.
+
+```markdown
+---
+layout: project
+promise: Show the whole site, quietly, on every page.
+kind: Case study
+date: 12 March 2027
+image: /images/hero.jpg
+image_alt: The menu on a phone
+cta_label: Get the code
+cta_url: https://example.org/project
+cta_note: Opens example.org/project
+secondary_label: Try the demo
+secondary_url: https://example.org/demo
+closing: The project itself lives outside this site.
+---
+
+# Spanner: a menu that hides nothing
+
+## The problem | Why it exists
+
+A paragraph with ==the point of this part==.
+
+## The proof | What can be checked
+
+- **0** dependencies
+- **3** levels
+
+> A sentence from someone who used it.
+>
+> — Name, role
+
+![Before. The old menu](/images/before.png)
+![After. The new menu](/images/after.png)
+```
+
+| Key | Effect |
+|---|---|
+| `promise` | The project in one sentence, in a block of the text colour under the title. |
+| `kind` | The kind of page, for example `Case study`, in the line above the title. |
+| `date` | The date as you write it, in the line above the title. |
+| `image`, `image_alt` | The main image and its alternative text. It stands beside the title, cropped to its height. |
+| `cta_label`, `cta_url` | The one main link: a button in the highlight colour, in a closing block at the end of the page. |
+| `cta_note` | A note under the button that says where it goes. |
+| `secondary_label`, `secondary_url` | A second, quieter link under the button. |
+| `closing` | The sentence of the closing block. Without it, the page uses the setting `label_closing`. |
+
+Each key is optional, but some need others: `image` and `image_alt` go together, as do `cta_label` and
+`cta_url`. `cta_note`, `secondary_url` and `closing` need `cta_url`. A link can be a path in the content
+folder (the build checks it), an `http`, `https` or `mailto` URL. A link that leaves the site gets an
+arrow.
+
+In the body of a project page:
+
+| Markdown | Effect |
+|---|---|
+| `## Title \| Subtitle` | A numbered part. The map of the parts shows the subtitle. |
+| A list where each item starts with bold text | A row of facts: the bold text as a large figure, the rest as its label. |
+| Two or more images in one paragraph, one on each line | An image row: two side by side at 4:3, three or four as squares. The alternative text of each image is its caption, and a first sentence such as `Before.` is bold. |
+| A quotation whose last paragraph starts with `—` | A quotation with that paragraph as its attribution. |
+
+The rest is as in the essay layout: highlighted sentences, margin notes, ruled lists, and the previous
+page and the next page. The map of the parts gives equal space to each part, and its last entry leads to
+the closing block. On a screen narrower than 720 px, the main image moves under the promise, and the facts
+and the image pairs stack. On paper, the two blocks have an outline.
+
+The project layout uses the words of the settings `label_promise`, `label_get`, `label_get_subtitle`,
+`label_closing`, `label_contents`, `label_reading_time` and `label_position`.
 
 ### plain
 
@@ -217,9 +294,10 @@ How the site uses the theme:
 |---|---|
 | `background`, `foreground` | The page and its text. |
 | `foreground_muted` | Quotations, captions, labels, reading times, margin notes, and the inactive entries of the navigation. |
-| `highlight` | The focus outline, the current location in the navigation, the thesis block and the highlighted sentences. Text on the highlight colour has the `background` colour. |
+| `highlight` | The focus outline, the current location in the navigation, the thesis block, the highlighted sentences and the main link of a project page. Text on the highlight colour has the `background` colour. |
+| `foreground` on `background` | The promise and the closing block of a project page: the colours of the page, inverted. |
 | `neutral` | Borders and dividers, and a step in the navigation that is not available. |
-| `surface`, `surface_variant` | The background of code, and the thin rules of the navigation and of the essay layout. |
+| `surface`, `surface_variant` | The background of code and of an image that loads, and the thin rules of the navigation and of the layouts. |
 | `font.family` | The font of each page. |
 | `font.size` | The text size, relative to the browser default of 16. A size of 14 is 87.5 %. Thus the font setting of the visitor still changes the size. |
 
@@ -256,7 +334,7 @@ necessary: if one is missing, `build` stops and names it.
 | `label_browse` | `"Browse"` | The text of the map button on a phone, on a page that is not in a section. |
 | `label_previous` | `"Previous"` | The word for the previous page. |
 | `label_next` | `"Next"` | The word for the next page. |
-| `layout` | `"essay"` | The page layout: `essay` or `plain`. |
+| `layout` | `"essay"` | The page layout: `essay`, `project` or `plain`. A page can select another one. |
 | `label_short_version` | `"The short version"` | The heading of the thesis. |
 | `label_contents` | `"On this page"` | The name of the map of the parts, for screen readers. |
 | `label_key` | `"Highlighted sentences carry the argument. Read only those for the short version."` | The explanation of the highlighted sentences. |
@@ -264,6 +342,10 @@ necessary: if one is missing, `build` stops and names it.
 | `label_seconds` | `"{seconds} sec"` | The reading time of a short part. It must contain `{seconds}`. |
 | `label_minutes` | `"{minutes} min"` | The reading time of a long part. It must contain `{minutes}`. |
 | `label_position` | `"{index} of {count}"` | The position of a page in its subsection. It must contain `{index}` and `{count}`. |
+| `label_promise` | `"The promise"` | The heading of the promise of a project page. |
+| `label_get` | `"Get it"` | The heading of the closing block of a project page. |
+| `label_get_subtitle` | `"Where it lives"` | The subtitle of the closing block in the map of the parts. |
+| `label_closing` | `"The project itself lives outside this site."` | The sentence of the closing block, if the page has no `closing`. |
 | `mode_toggle` | `true` | Show the mode button. |
 | `mode_toggle_label` | `"Dark mode"` | The text of the mode button. |
 
@@ -280,7 +362,9 @@ writes nothing. Correct the problems and build again.
 | `the link '...' has no target in the content folder` | Correct the path of the link or of the image, or add the file. |
 | `the site has ... already from ...` | Two files get the same name, for example `01-a.md` and `a.md`. Rename one. |
 | `... does not set: ...` | Add the named setting or palette token. |
-| `the front matter key '...' is not known` | Use only `thesis`, `author` and `date`. Write the title as the `# ` heading. |
+| `the front matter key '...' is not known` | Use only the keys of the layout. Write the title as the `# ` heading. |
+| `the front matter key '...' is not for the ... layout` | Use the keys of the layout of the page, or select another layout with `layout`. |
+| `the front matter key '...' needs '...'` | Add the named key, for example `image_alt` for `image`. |
 | `a margin note (<aside>) cannot contain a heading` | Remove the heading from the margin note. |
 | `... is not empty. Use --force to replace it.` | Use `--force`, or another `--out` folder. |
 

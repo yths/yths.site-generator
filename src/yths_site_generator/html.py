@@ -77,7 +77,7 @@ def document(rendered: Rendered, config: SiteConfig, theme: Theme, tree: navigat
     title = config.title if same else f"{rendered.title} – {config.title}"
     light, dark = theme.palette["light"]["background"], theme.palette["dark"]["background"]
     css = stylesheet(theme, config.font_fallback, config.font_files, root(page), config.mode_toggle)
-    css += navigation.stylesheet(config) + layout.stylesheet(config)
+    css += navigation.stylesheet(config) + layout.stylesheet(layout.layout_of(rendered, config))
     nav_head, nav_body = navigation.scripts(config)
     mode_head, mode_body = (MODE_HEAD, MODE_BODY) if config.mode_toggle else ("", "")
     return (
