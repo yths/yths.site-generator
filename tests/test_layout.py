@@ -1,3 +1,4 @@
+import re
 from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 
@@ -6,7 +7,7 @@ import pytest
 from yths_site_generator import build
 from yths_site_generator.config import SiteConfig, load
 from yths_site_generator.errors import BuildError
-from yths_site_generator.layout import page_minutes, part_seconds, split, words
+from yths_site_generator.layout import page_minutes, part_seconds, split, stylesheet, words
 from yths_site_generator.markdown import marker
 
 from htmlcheck import check
@@ -135,6 +136,16 @@ def test_crumbs_of_a_subsection_and_a_section(essay_site: build.Site) -> None:
     assert '<p class="es-meta">1 min read</p>' in article(essay_site, "s/index.html")
 
 
+def test_the_layouts_share_one_style() -> None:
+    essay, project = stylesheet("essay"), stylesheet("project")
+    shared = [rule for rule in essay.splitlines() if rule.replace("es-", "pj-").replace(".es", ".pj") in project]
+    # Each space and each rule of the two layouts is a step of the scale.
+    assert len(shared) > 50 and ".es-part{" in "".join(shared) and ".es-foot{" in "".join(shared)
+    for css in (essay, project):
+        assert not re.search(r"(margin|padding|gap|border)[a-z-]*:[^;}]*\d(px|vw)", css)
+    assert "pj-" not in essay and "es-" not in project and stylesheet("plain") == ""
+
+
 def test_the_plain_layout(make_site: MakeSite) -> None:
     site = build_site(make_site({"index.md": "# Home\n", "a.md": ESSAY, "02-b.md": "# B\n"}), layout="plain")
     html = article(site, "a.html")
@@ -143,6 +154,16 @@ def test_the_plain_layout(make_site: MakeSite) -> None:
     assert "<h2>First part</h2>" in html and "<mark>key sentence</mark>" in html
     assert "<aside>\n<p><strong>Term.</strong>" in html
     assert "\x00" not in html and check(site.pages[P("a.html")]).problems == []
+    # Below the spanner navigation, the content starts on the edges of the navigation.
+    style = site.pages[P("a.html")].split("</style>")[0]
+    assert "body{margin:0}" in style and "padding:var(--gap-2) var(--pad-x) 0" in style
+    assert "main>article{padding:var(--gap-block) var(--pad-x) var(--gap-part)}" in style
+
+
+def test_a_page_without_a_design_has_no_scale(make_site: MakeSite) -> None:
+    site = build_site(make_site({"index.md": "# Home\n"}), layout="plain", navigation="list")
+    page = site.pages[P("index.html")]
+    assert "--pad-x" not in page and "padding" not in page and "margin" not in page
 
 
 def test_labels_follow_the_configuration(make_site: MakeSite) -> None:

@@ -172,3 +172,14 @@ def test_the_style_uses_the_theme(site: build.Site) -> None:
     text = site.pages[P("index.html")]
     assert "--sn-ink:var(--foreground)" in text and "--sn-accent:var(--highlight)" in text
     assert "font-family:var(--font)" in text and "#" not in text.split(".sn{", 1)[1].split("}", 1)[0]
+
+
+def test_the_style_uses_the_scale(site: build.Site) -> None:
+    text = site.pages[P("index.html")]
+    style = text[text.index("<style>") : text.index("</style>")]
+    assert style.index(":root{--pad-x:") < style.index(".sn{") < style.index(".es{")
+    # The navigation and the content start on the same line.
+    assert "padding:var(--gap-2) var(--pad-x) 0" in style
+    # A section is as wide as its row of subsections needs, and not narrower than the minimum.
+    assert "grid-template-columns:repeat(auto-fit,minmax(min(var(--sn-col-min),100%),auto))" in style
+    assert "padding:var(--gap-block) var(--pad-x) var(--gap-part)" in style

@@ -29,3 +29,14 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 - `==text==` for a highlighted sentence, and a top-level `<aside>` block for a margin note.
 - An optional mode button that switches between the light mode and the dark mode. The browser keeps the
   choice for all pages. The parameters `mode_toggle` and `mode_toggle_label` are new.
+
+### Changed
+
+- The spanner navigation, the essay layout and the project layout use one scale of spaces and rules. The
+  navigation and the content start on the same line. The two layouts have the same spaces, the same rules
+  and the same caption of a figure (below a rule) for each element that they have in common.
+- The spanner navigation needs about half of its height: each row has one height and each text has one
+  size, and a section with a long row of subsections gets more of the width. On a touch screen, each row
+  stays 44 px high. Each rule of the navigation stays between the edges of the content.
+- Below the spanner navigation, a page with the plain layout starts on the edges of the navigation, and
+  the navigation has the same position as on each other page.

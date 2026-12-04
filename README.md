@@ -126,6 +126,10 @@ that is not for the layout of the page stops the build. The title is always the 
 You select the layout of the pages with the setting `layout`. A page can select another layout with the
 key `layout` in its front matter.
 
+The essay layout, the project layout and the spanner navigation use one scale of spaces and rules. Thus
+the navigation and the content start on the same line, and an element that two layouts have (a part, a
+list, a table, a caption, a margin note) has the same spaces and the same rules in each of them.
+
 ### essay
 
 The default. It gives each page three reading speeds: the thesis, the highlighted sentences, and the full
@@ -138,7 +142,8 @@ text.
   the thesis. Each entry shows the reading time of its part, and its width follows the length of the part.
 - The text before the first `## ` heading is an introduction without a number.
 - A margin note shows beside the end of its part.
-- An ordered list is a ruled list with letters. A table has rules between its rows.
+- An ordered list is a ruled list with letters. A table has rules between its rows. The caption of a
+  figure is below a rule.
 - A page in a subsection ends with the previous page and the next page.
 
 Write one highlighted sentence for each part: a reader can read only the thesis and the highlighted
@@ -228,7 +233,9 @@ The project layout uses the words of the settings `label_promise`, `label_get`, 
 
 ### plain
 
-The content as it is, without the additions of the essay layout.
+The content as it is, without the additions of the essay layout. Below the spanner navigation, the content
+starts on the edges of the navigation, with the space of the other layouts above and below it. With the
+list navigation, the page has no spaces of its own.
 
 ## Navigation
 
@@ -240,6 +247,9 @@ The default. It shows the map of the whole site, the same on each page:
 
 - The site name is on a rule that spans all sections. Each section is on a rule that spans its
   subsections. The rule of the current section is dark, and the current subsection is underlined.
+- A section with a long row of subsections gets more of the width, thus the row does not break while
+  there is space.
+- Each row has one height and each text has one size. On a touch screen, each row is 44 px high.
 - The pages of the current subsection are a row of ticks, with the previous page and the next page. The
   tick of the current page is a dot. With more than 60 pages, a slider replaces the ticks.
 - On a screen narrower than 720 px, the header shows the site name and the current path. Touch the path to

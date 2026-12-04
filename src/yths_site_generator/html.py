@@ -14,7 +14,7 @@ from html import escape
 from pathlib import PurePosixPath
 from urllib.parse import quote
 
-from yths_site_generator import layout, navigation
+from yths_site_generator import layout, navigation, scale
 from yths_site_generator.config import FontFile, SiteConfig
 from yths_site_generator.css import font_url, stylesheet
 from yths_site_generator.links import root
@@ -77,7 +77,10 @@ def document(rendered: Rendered, config: SiteConfig, theme: Theme, tree: navigat
     title = config.title if same else f"{rendered.title} – {config.title}"
     light, dark = theme.palette["light"]["background"], theme.palette["dark"]["background"]
     css = stylesheet(theme, config.font_fallback, config.font_files, root(page), config.mode_toggle)
-    css += navigation.stylesheet(config) + layout.stylesheet(layout.layout_of(rendered, config))
+    kind = layout.layout_of(rendered, config)
+    frame = navigation.stylesheet(config)
+    design = frame + layout.stylesheet(kind, framed=bool(frame))
+    css += (scale.CSS if design else "") + design
     nav_head, nav_body = navigation.scripts(config)
     mode_head, mode_body = (MODE_HEAD, MODE_BODY) if config.mode_toggle else ("", "")
     return (

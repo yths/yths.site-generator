@@ -4,7 +4,8 @@ The HTML of a page has marks for its title, its parts and its margin notes
 (:func:`yths_site_generator.markdown.marker`). A layout makes the ``article``
 of the page from it.
 
-``plain`` shows the content as it is.
+``plain`` shows the content as it is. Below a navigation with a design, it
+starts on the edges of that navigation; its content has no style.
 
 ``essay`` gives a page three reading speeds. The thesis comes first: one
 sentence from the front matter. The highlighted sentences (``==text==``)
@@ -30,7 +31,8 @@ thin rule separates the items of a part, and the left edge (numerals and
 headings) is where to look next.
 
 The colours are tokens of the theme and the font is the font of the theme.
-The sizes are relative to the font size of the theme.
+The two layouts share one style for all that they have in common, and the
+spaces and the rules are those of :mod:`yths_site_generator.scale`.
 """
 
 import math
@@ -43,7 +45,7 @@ from yths_site_generator.config import SiteConfig
 from yths_site_generator.links import href
 from yths_site_generator.markdown import marks, plain
 from yths_site_generator.model import Rendered
-from yths_site_generator.navigation import Node, Tree, locate
+from yths_site_generator.navigation import PHONE_WIDTH, Node, Tree, locate
 
 #: The silent reading speed of the reading times, in words per minute.
 WORDS_PER_MINUTE = 230
@@ -344,223 +346,195 @@ def article(rendered: Rendered, tree: Tree, config: SiteConfig) -> str:
     return plain_article(rendered)
 
 
-#: The style of the essay layout. Theme tokens: ``foreground`` is the ink of the text and of the thick
-#: rules; ``foreground_muted`` the labels, the reading times and the margin notes; ``surface_variant`` the
-#: thin rules; ``surface`` the background of code. ``highlight`` is the point: the block of the thesis and
-#: the key sentences, each with the text in ``background``. The two make the same pair of colours as the
-#: highlight on the background, thus they have its contrast.
-ESSAY_CSS = """\
+#: The style that the essay layout and the project layout share: the frame of the page, the line above the
+#: title, the title, the map of the parts, the parts and their content, the margin notes, and the previous
+#: and the next page. ``{p}`` is the prefix of the layout, and ``{b}`` selects the text of a part and of the
+#: introduction.
+#:
+#: Theme tokens: ``foreground`` is the ink of the text and of the rules that start or end something;
+#: ``foreground_muted`` the labels, the reading times, the captions and the margin notes;
+#: ``surface_variant`` the thin rules between the items of one thing; ``surface`` the background of code.
+#: ``highlight`` is the point: the key sentences, with the text in ``background``. The two make the same
+#: pair of colours as the highlight on the background, thus they have its contrast.
+#:
+#: The spaces and the rules are those of :mod:`yths_site_generator.scale`.
+SHARED_CSS = """\
 body{margin:0}
-.es{--es-ink:var(--foreground);--es-muted:var(--foreground_muted);--es-rule:var(--surface_variant);\
---es-hi:var(--highlight);--es-on-hi:var(--background);--es-pad-x:clamp(20px,4vw,56px);--es-measure:40rem;\
---es-num:8.25rem;display:flex;flex-direction:column;\
-padding:clamp(28px,4vw,56px) var(--es-pad-x) clamp(40px,6vw,72px);color:var(--es-ink);font-family:var(--font)}
-.es *,.es *::before,.es *::after{box-sizing:border-box}
-.es a{color:inherit}
-.es a:focus-visible{outline:2px solid var(--highlight);outline-offset:2px}
-.es-meta{margin:0;font-size:.8125rem;font-weight:500;color:var(--es-muted)}
-.es-title{margin:clamp(14px,2vw,24px) 0 0;max-width:11em;font-size:clamp(2.75rem,7.4vw,7rem);line-height:.98;\
-font-weight:500;letter-spacing:-.035em;text-wrap:balance;overflow-wrap:anywhere}
-.es-thesis{display:flex;flex-direction:column;gap:14px;margin-top:clamp(24px,3.4vw,44px);\
-padding:clamp(24px,3.4vw,44px) clamp(20px,3vw,40px);background:var(--es-hi);color:var(--es-on-hi)}
-.es-thesis h2{margin:0;font-size:.8125rem;font-weight:600}
-.es-thesis p{margin:0;max-width:18em;font-size:clamp(1.875rem,4.4vw,3.75rem);line-height:1.02;font-style:italic;\
-letter-spacing:-.025em;text-wrap:balance}
-.es-map{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:clamp(24px,3.4vw,44px)}
-.es-map a{flex-shrink:1;flex-basis:200px;display:flex;flex-direction:column;gap:4px;min-height:44px;\
-padding:10px 0 12px;border-top:4px solid var(--es-ink);text-decoration:none}
-.es-map a:hover .es-map-title{text-decoration:underline;text-underline-offset:3px}
-.es-map-title{font-size:.9375rem;font-weight:600}
-.es-map-time{font-size:.8125rem;color:var(--es-muted)}
-.es-key{margin:8px 0 0;display:flex;align-items:center;gap:10px;font-size:.8125rem;color:var(--es-muted)}
-.es-key::before{content:"";flex:0 0 auto;width:28px;height:14px;background:var(--es-hi)}
-.es-intro{max-width:var(--es-measure);margin-top:clamp(28px,4vw,48px);margin-left:calc(var(--es-num) + 48px)}
-.es-part{display:flex;flex-wrap:wrap;gap:8px 48px;margin-top:clamp(40px,6vw,80px);scroll-margin-top:16px}
-.es-num{flex:0 0 var(--es-num);font-size:4.5rem;line-height:.85;font-weight:500;letter-spacing:-.04em}
-.es-body{flex:1 1 27.5rem;min-width:0;max-width:var(--es-measure)}
-.es-body>*,.es-intro>*{margin:0 0 14px}
-.es-body>:last-child,.es-intro>:last-child{margin-bottom:0}
-.es-body h2{font-size:1.375rem;line-height:1.2;font-weight:600;letter-spacing:-.01em}
-.es-body p,.es-intro p{font-size:1.25rem;line-height:1.6}
-.es mark{background:var(--es-hi);color:var(--es-on-hi);padding:.08em .1em;-webkit-box-decoration-break:clone;\
+.{p}{--{p}-ink:var(--foreground);--{p}-muted:var(--foreground_muted);--{p}-rule:var(--surface_variant);\
+--{p}-hi:var(--highlight);--{p}-on-hi:var(--background);--{p}-measure:40rem;--{p}-wide:var(--{p}-measure);\
+--{p}-num:8.25rem;display:flex;flex-direction:column;padding:var(--gap-block) var(--pad-x) var(--gap-part);\
+color:var(--{p}-ink);font-family:var(--font)}
+.{p} *,.{p} *::before,.{p} *::after{box-sizing:border-box}
+.{p} a{color:inherit}
+.{p} a:focus-visible{outline:var(--outline) solid var(--highlight);outline-offset:2px}
+.{p}-meta{margin:0;font-size:var(--small);font-weight:500;color:var(--{p}-muted)}
+.{p}-title{margin:0;font-size:clamp(2.75rem,7.4vw,7rem);line-height:.98;font-weight:500;letter-spacing:-.035em;\
+text-wrap:balance;overflow-wrap:anywhere}
+.{p}-map{display:flex;flex-wrap:wrap;gap:0 var(--gap-3);margin-top:var(--gap-block)}
+.{p}-map a{flex:1 1 180px;display:flex;flex-direction:column;gap:var(--gap-1);min-height:44px;\
+padding:var(--gap-3) 0;border-top:var(--line-thick) solid var(--{p}-ink);text-decoration:none}
+.{p}-map a:hover .{p}-map-title{text-decoration:underline;text-underline-offset:3px}
+.{p}-map-title{font-size:.9375rem;font-weight:600}
+.{p}-map-time,.{p}-map-sub{font-size:var(--small);color:var(--{p}-muted)}
+.{p}-intro{max-width:var(--{p}-measure);margin-top:var(--gap-part);margin-left:calc(var(--{p}-num) + var(--gap-6))}
+.{p}-part{display:flex;flex-wrap:wrap;gap:var(--gap-2) var(--gap-6);margin-top:var(--gap-part);\
+scroll-margin-top:var(--gap-4)}
+.{p}-num{flex:0 0 var(--{p}-num);font-size:4.5rem;line-height:.85;font-weight:500;letter-spacing:-.04em}
+.{p}-body{flex:1 1 27.5rem;min-width:0;max-width:var(--{p}-wide)}
+{b}>*{margin:0 0 var(--gap-4);max-width:var(--{p}-measure)}
+{b}>:last-child{margin-bottom:0}
+{b} h2{font-size:1.375rem;line-height:1.2;font-weight:600;letter-spacing:-.01em}
+{b} h3{margin-top:var(--gap-5);font-size:1.0625rem;font-weight:600}
+{b} p{font-size:1.25rem;line-height:1.6}
+.{p} mark{background:var(--{p}-hi);color:var(--{p}-on-hi);padding:.08em .1em;-webkit-box-decoration-break:clone;\
 box-decoration-break:clone}
-.es-body>ol,.es-intro>ol{padding:0;list-style:none;counter-reset:es-li;font-size:1.25rem;line-height:1.45;\
-border-top:1px solid var(--es-ink);border-bottom:1px solid var(--es-ink)}
-.es-body>ol>li,.es-intro>ol>li{counter-increment:es-li;display:flex;gap:18px;padding:12px 0}
-.es-body>ol>li+li,.es-intro>ol>li+li{border-top:1px solid var(--es-rule)}
-.es-body>ol>li::before,.es-intro>ol>li::before{content:counter(es-li,lower-alpha);flex:0 0 auto;padding-top:4px;\
-font-size:.9375rem;font-weight:600}
-.es-part>aside{flex:0 1 210px;align-self:flex-end;padding-top:10px;border-top:1px solid var(--es-ink);\
-font-size:.8125rem;line-height:1.5;color:var(--es-muted)}
-.es-part>aside strong{font-weight:600;color:var(--es-ink)}
-.es-part>aside p{margin:0}
-.es-foot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;\
-margin-top:clamp(48px,7vw,96px);padding-top:14px;border-top:4px solid var(--es-ink)}
-.es-foot a{display:flex;align-items:baseline;gap:14px;min-height:44px;text-decoration:none}
-.es-foot a.es-prev{align-items:center;font-size:.9375rem;font-weight:500;color:var(--es-muted)}
-.es-next{margin-left:auto}
-.es-next-label{font-size:.9375rem;font-weight:600}
-.es-next-title{font-size:clamp(2rem,4.4vw,3.75rem);line-height:1;font-style:italic;letter-spacing:-.025em}
-.es-body h3{font-size:1.0625rem;font-weight:600;margin-top:28px}
-.es-body ul,.es-intro ul{padding-left:1.1em;font-size:1.25rem;line-height:1.6}
-.es-body blockquote{margin-left:0;margin-right:0;padding:12px 0;border-top:1px solid var(--es-rule);\
-border-bottom:1px solid var(--es-rule);font-size:1.375rem;line-height:1.4;font-style:italic}
-.es-body blockquote p{margin:0;font-size:inherit;line-height:inherit}
-.es-body img,.es-body video{display:block;max-width:100%;height:auto}
-.es-body figure,.es-intro figure{margin-left:0;margin-right:0}
-.es figcaption{margin-top:8px;font-size:.8125rem;color:var(--es-muted)}
-.es code{font-family:inherit;font-size:.85em}
-.es mark code{background:none}
-.es pre code{font-size:inherit}
-.es-body pre{overflow-x:auto;padding:14px 16px;background:var(--surface);font-size:.9375rem;line-height:1.5}
-.es-body blockquote p+p{margin-top:.6em}
-.es-body table{width:100%;font-size:.9375rem;line-height:1.45;border-top:1px solid var(--es-ink);\
-border-bottom:1px solid var(--es-ink)}
-.es-body th,.es-body td{padding:8px 16px 8px 0;border:0;text-align:left;vertical-align:top}
-.es-body th{font-weight:600}
-.es-body td{border-top:1px solid var(--es-rule)}
-.es-body a,.es-intro a{text-decoration:underline;text-underline-offset:3px}
-@media (max-width:719px){
-.es-num{flex-basis:100%;font-size:3.5rem}
-.es-intro{margin-left:0}
-.es-part>aside{flex-basis:100%;align-self:auto}
-.es-body table{display:block;overflow-x:auto}
+{b} a{text-decoration:underline;text-underline-offset:3px}
+{b}>ol{padding:0;list-style:none;counter-reset:{p}-li;font-size:1.25rem;line-height:1.45;\
+border-top:var(--line) solid var(--{p}-ink);border-bottom:var(--line) solid var(--{p}-ink)}
+{b}>ol>li{counter-increment:{p}-li;display:flex;gap:var(--gap-4);padding:var(--gap-3) 0}
+{b}>ol>li+li{border-top:var(--line) solid var(--{p}-rule)}
+{b}>ol>li::before{content:counter({p}-li,lower-alpha);flex:0 0 auto;padding-top:var(--gap-1);font-size:.9375rem;\
+font-weight:600}
+{b} ul{padding-left:1.1em;font-size:1.25rem;line-height:1.6}
+{b}>blockquote{margin-left:0;margin-right:0;padding:var(--gap-3) 0;border-top:var(--line) solid var(--{p}-rule);\
+border-bottom:var(--line) solid var(--{p}-rule);font-size:1.375rem;line-height:1.4;font-style:italic}
+{b}>blockquote p{margin:0;font-size:inherit;line-height:inherit}
+{b}>blockquote p+p{margin-top:.6em}
+{b}>hr{border-top:var(--line) solid var(--{p}-rule)}
+{b} img,{b} video{display:block;max-width:100%;height:auto}
+{b} figure{margin-left:0;margin-right:0}
+{b} figcaption{margin-top:var(--gap-2);padding-top:var(--gap-2);border-top:var(--line) solid var(--{p}-ink);\
+font-size:var(--small);line-height:1.5;color:var(--{p}-muted)}
+{b} figcaption strong{font-weight:600;color:var(--{p}-ink)}
+.{p} code{font-family:inherit;font-size:.85em}
+.{p} mark code{background:none}
+.{p} pre code{font-size:inherit}
+{b} pre{overflow-x:auto;padding:var(--gap-4);background:var(--surface);font-size:.9375rem;line-height:1.5}
+{b} table{width:100%;font-size:.9375rem;line-height:1.45;border-top:var(--line) solid var(--{p}-ink);\
+border-bottom:var(--line) solid var(--{p}-ink)}
+{b} th,{b} td{padding:var(--gap-2) var(--gap-4) var(--gap-2) 0;border:0;text-align:left;vertical-align:top}
+{b} th{font-weight:600}
+{b} td{border-top:var(--line) solid var(--{p}-rule)}
+.{p}-part>aside{flex:0 1 210px;align-self:flex-end;padding-top:var(--gap-2);\
+border-top:var(--line) solid var(--{p}-ink);font-size:var(--small);line-height:1.5;color:var(--{p}-muted)}
+.{p}-part>aside strong{font-weight:600;color:var(--{p}-ink)}
+.{p}-part>aside p{margin:0}
+.{p}-foot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;\
+gap:var(--gap-2) var(--gap-5);margin-top:var(--gap-part);padding-top:var(--gap-3);\
+border-top:var(--line-thick) solid var(--{p}-ink)}
+.{p}-foot a{display:flex;align-items:baseline;gap:var(--gap-4);min-height:44px;text-decoration:none}
+.{p}-foot a.{p}-prev{align-items:center;font-size:.9375rem;font-weight:500;color:var(--{p}-muted)}
+.{p}-next{margin-left:auto}
+.{p}-next-label{font-size:.9375rem;font-weight:600}
+.{p}-next-title{font-size:clamp(2rem,4.4vw,3.75rem);line-height:1;font-style:italic;letter-spacing:-.025em}
+@media (max-width:{phone}px){
+.{p}-num{flex-basis:100%;font-size:3.5rem}
+.{p}-intro{margin-left:0}
+.{p}-part>aside{flex-basis:100%;align-self:auto}
+{b} table{display:block;overflow-x:auto}
 }
 @media print{
-.es-map,.es-key,.es-foot{display:none}
-.es-thesis{background:none;color:var(--es-ink);border:2px solid var(--es-ink)}
+.{p}-map,.{p}-foot{display:none}
+}"""
+
+#: The style of the essay layout only. The block of the thesis is in ``highlight``, with its text in
+#: ``background``.
+ESSAY_CSS = """\
+.es-title{margin-top:var(--gap-4);max-width:11em}
+.es-thesis{display:flex;flex-direction:column;gap:var(--gap-4);margin-top:var(--gap-block);\
+padding:var(--gap-block);background:var(--es-hi);color:var(--es-on-hi)}
+.es-thesis h2{margin:0;font-size:var(--small);font-weight:600}
+.es-thesis p{margin:0;max-width:18em;font-size:clamp(1.875rem,4.4vw,3.75rem);line-height:1.02;font-style:italic;\
+letter-spacing:-.025em;text-wrap:balance}
+.es-key{margin:var(--gap-2) 0 0;display:flex;align-items:center;gap:var(--gap-3);font-size:var(--small);\
+color:var(--es-muted)}
+.es-key::before{content:"";flex:0 0 auto;width:var(--gap-5);height:var(--gap-3);background:var(--es-hi)}
+@media print{
+.es-key{display:none}
+.es-thesis{background:none;color:var(--es-ink);border:var(--outline) solid var(--es-ink)}
 }"""
 
 
-#: The style of the project layout. The tokens have the meanings of the essay layout. The two blocks (the
-#: promise and the closing block) have ``foreground`` as their background and ``background`` as their text:
-#: the pair of the page, inverted, thus with its contrast. The one main link is in ``highlight``, with its
-#: text in ``background``. ``surface`` is behind each image while it loads.
+#: The style of the project layout only. The two blocks (the promise and the closing block) have
+#: ``foreground`` as their background and ``background`` as their text: the pair of the page, inverted, thus
+#: with its contrast. The one main link is in ``highlight``, with its text in ``background``. ``surface`` is
+#: behind each image while it loads. A row of facts, a row of images and a quote can be wider than the text.
 PROJECT_CSS = """\
-body{margin:0}
-.pj{--pj-ink:var(--foreground);--pj-muted:var(--foreground_muted);--pj-rule:var(--surface_variant);\
---pj-hi:var(--highlight);--pj-on-hi:var(--background);--pj-fill:var(--surface);--pj-pad-x:clamp(20px,4vw,56px);\
---pj-measure:40rem;--pj-wide:56.75rem;--pj-num:8.25rem;display:flex;flex-direction:column;\
-padding:clamp(28px,4vw,56px) var(--pj-pad-x) clamp(40px,6vw,72px);color:var(--pj-ink);font-family:var(--font)}
-.pj *,.pj *::before,.pj *::after{box-sizing:border-box}
-.pj a{color:inherit}
-.pj a:focus-visible{outline:2px solid var(--highlight);outline-offset:2px}
+.pj{--pj-wide:56.75rem;--pj-fill:var(--surface)}
 .pj img{display:block;max-width:100%;height:auto}
-.pj-arrow{flex:0 0 auto;width:14px;height:14px;margin-left:10px}
-.pj-head{display:flex;flex-wrap:wrap;align-items:stretch;gap:24px 48px}
-.pj-head-text{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:clamp(14px,2vw,24px)}
-.pj-meta{margin:0;font-size:.8125rem;font-weight:500;color:var(--pj-muted)}
-.pj-title{margin:0;max-width:8em;font-size:clamp(2.75rem,7.4vw,7rem);line-height:.98;font-weight:500;\
-letter-spacing:-.035em;text-wrap:balance;overflow-wrap:anywhere}
+.pj-arrow{flex:0 0 auto;width:14px;height:14px;margin-left:var(--gap-2)}
+.pj-head{display:flex;flex-wrap:wrap;align-items:stretch;gap:var(--gap-5) var(--gap-6)}
+.pj-head-text{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:var(--gap-4)}
+.pj-title{max-width:8em}
 .pj-hero{flex:1 1 320px;margin:0;min-height:360px;background:var(--pj-fill)}
 .pj .pj-hero img{width:100%;height:100%;object-fit:cover}
-.pj-promise,.pj-get{background:var(--pj-ink);color:var(--background)}
-.pj-promise{margin-top:auto;display:flex;flex-direction:column;gap:14px;\
-padding:clamp(24px,3.4vw,44px) clamp(20px,3vw,40px)}
-.pj-promise h2,.pj-get h2{margin:0;font-size:.8125rem;font-weight:600}
+.pj-promise,.pj-get{padding:var(--gap-block);background:var(--pj-ink);color:var(--background)}
+.pj-promise{margin-top:auto;display:flex;flex-direction:column;gap:var(--gap-4)}
+.pj-promise h2,.pj-get h2{margin:0;font-size:var(--small);font-weight:600}
 .pj-promise p,.pj-get-text p{margin:0;max-width:14em;font-size:clamp(1.875rem,4.4vw,3.75rem);line-height:1.02;\
 font-style:italic;letter-spacing:-.025em;text-wrap:balance}
-.pj-map{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:clamp(24px,3.4vw,44px)}
-.pj-map a{flex:1 1 180px;display:flex;flex-direction:column;gap:4px;min-height:44px;padding:10px 0 12px;\
-border-top:4px solid var(--pj-ink);text-decoration:none}
-.pj-map a:hover .pj-map-title{text-decoration:underline;text-underline-offset:3px}
-.pj-map-title{font-size:.9375rem;font-weight:600}
-.pj-map-sub{font-size:.8125rem;color:var(--pj-muted)}
-.pj-part{display:flex;flex-wrap:wrap;gap:8px 48px;margin-top:clamp(40px,6vw,80px);scroll-margin-top:16px}
-.pj-num{flex:0 0 var(--pj-num);font-size:4.5rem;line-height:.85;font-weight:500;letter-spacing:-.04em}
-.pj-body{flex:1 1 27.5rem;min-width:0;max-width:var(--pj-wide)}
-.pj-body>*{margin:0 0 14px;max-width:var(--pj-measure)}
-.pj-body>:last-child{margin-bottom:0}
-.pj-body h2{font-size:1.375rem;line-height:1.2;font-weight:600;letter-spacing:-.01em}
-.pj-body h3{font-size:1.0625rem;font-weight:600;margin-top:28px}
-.pj-body p{font-size:1.25rem;line-height:1.6}
-.pj mark{background:var(--pj-hi);color:var(--pj-on-hi);padding:.08em .1em;-webkit-box-decoration-break:clone;\
-box-decoration-break:clone}
-.pj-body a{text-decoration:underline;text-underline-offset:3px}
-.pj-body>ol{padding:0;list-style:none;counter-reset:pj-li;font-size:1.25rem;line-height:1.45;\
-border-top:1px solid var(--pj-ink);border-bottom:1px solid var(--pj-ink)}
-.pj-body>ol>li{counter-increment:pj-li;display:flex;gap:18px;padding:12px 0}
-.pj-body>ol>li+li{border-top:1px solid var(--pj-rule)}
-.pj-body>ol>li::before{content:counter(pj-li,lower-alpha);flex:0 0 auto;padding-top:4px;font-size:.9375rem;\
-font-weight:600}
-.pj-body ul{padding-left:1.1em;font-size:1.25rem;line-height:1.6}
-.pj-body>.pj-facts{max-width:var(--pj-wide);margin:6px 0 20px;display:grid;\
-grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
-.pj-facts>div{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--pj-ink)}
+.pj-body>:where(.pj-facts,.pj-shots,.pj-quote){margin:var(--gap-5) 0}
+.pj-body>.pj-facts,.pj-body>.pj-shots{max-width:var(--pj-wide);display:grid;\
+grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:var(--gap-3)}
+.pj-facts>div{display:flex;flex-direction:column;gap:var(--gap-2);padding-top:var(--gap-3);\
+border-top:var(--line) solid var(--pj-ink)}
 .pj-facts dd{order:-1;margin:0;font-size:4.5rem;line-height:.9;font-weight:500;letter-spacing:-.04em;\
 overflow-wrap:anywhere}
 .pj-facts dt{font-size:.9375rem;font-weight:600}
-.pj-body>.pj-shots{max-width:var(--pj-wide);margin:6px 0 20px;display:grid;\
-grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
 .pj-body>.pj-shots-2{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
 .pj-body>.pj-shots-3,.pj-body>.pj-shots-4{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
-.pj-shots figure,.pj-body>figure{margin:0;display:flex;flex-direction:column;gap:8px}
+.pj-shots figure{margin:0}
 .pj-shots img{width:100%;background:var(--pj-fill)}
 .pj-shots-2 img{aspect-ratio:4/3;object-fit:cover}
 .pj-shots-3 img,.pj-shots-4 img{aspect-ratio:1/1;object-fit:cover}
-.pj-body figcaption{padding-top:8px;border-top:1px solid var(--pj-ink);font-size:.8125rem;line-height:1.5;\
-color:var(--pj-muted)}
-.pj-body figcaption strong{font-weight:600;color:var(--pj-ink)}
-.pj-body>.pj-quote{margin:6px 0 20px;display:flex;flex-direction:column;gap:10px;padding:16px 0;\
-border-top:1px solid var(--pj-ink);border-bottom:1px solid var(--pj-ink)}
+.pj-body>.pj-quote{display:flex;flex-direction:column;gap:var(--gap-3);padding:var(--gap-4) 0;\
+border-top:var(--line) solid var(--pj-ink);border-bottom:var(--line) solid var(--pj-ink)}
 .pj-quote blockquote{margin:0;color:var(--pj-ink);font-size:clamp(1.5rem,2.8vw,2.125rem);line-height:1.2;\
 font-style:italic;letter-spacing:-.015em}
 .pj-quote blockquote p{margin:0;font-size:inherit;line-height:inherit}
 .pj-quote blockquote p+p{margin-top:.4em}
-.pj-body>.pj-quote figcaption{padding:0;border:0}
-.pj-body>blockquote{margin-left:0;margin-right:0;padding:12px 0;border-top:1px solid var(--pj-rule);\
-border-bottom:1px solid var(--pj-rule);font-size:1.375rem;line-height:1.4;font-style:italic}
-.pj-body>blockquote p{margin:0;font-size:inherit;line-height:inherit}
-.pj code{font-family:inherit;font-size:.85em}
-.pj mark code{background:none}
-.pj pre code{font-size:inherit}
-.pj-body pre{overflow-x:auto;padding:14px 16px;background:var(--surface);font-size:.9375rem;line-height:1.5}
-.pj-body table{width:100%;font-size:.9375rem;line-height:1.45;border-top:1px solid var(--pj-ink);\
-border-bottom:1px solid var(--pj-ink)}
-.pj-body th,.pj-body td{padding:8px 16px 8px 0;border:0;text-align:left;vertical-align:top}
-.pj-body th{font-weight:600}
-.pj-body td{border-top:1px solid var(--pj-rule)}
-.pj-part>aside{flex:0 1 210px;align-self:flex-end;padding-top:10px;border-top:1px solid var(--pj-ink);\
-font-size:.8125rem;line-height:1.5;color:var(--pj-muted)}
-.pj-part>aside strong{font-weight:600;color:var(--pj-ink)}
-.pj-part>aside p{margin:0}
-.pj-get{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px 48px;\
-margin-top:clamp(48px,7vw,96px);scroll-margin-top:16px;padding:clamp(28px,4vw,56px) clamp(20px,3vw,40px)}
-.pj-get-text{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px}
-.pj-get-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.pj .pj-cta{display:flex;align-items:center;min-height:52px;padding:0 22px;background:var(--pj-hi);\
+.pj-body>.pj-quote figcaption{margin:0;padding:0;border:0}
+.pj-get{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;\
+gap:var(--gap-5) var(--gap-6);margin-top:var(--gap-part);scroll-margin-top:var(--gap-4)}
+.pj-get-text{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:var(--gap-4)}
+.pj-get-actions{display:flex;flex-direction:column;align-items:flex-start;gap:var(--gap-3)}
+.pj .pj-cta{display:flex;align-items:center;min-height:var(--gap-6);padding:0 var(--gap-5);background:var(--pj-hi);\
 color:var(--pj-on-hi);font-size:1.0625rem;font-weight:600;text-decoration:none}
 .pj-cta:hover{text-decoration:underline;text-underline-offset:3px}
 .pj-get a:focus-visible{outline-color:var(--background)}
-.pj-cta-note{font-size:.8125rem}
+.pj-cta-note{font-size:var(--small)}
 .pj-second{display:flex;align-items:center;min-height:44px;font-size:.9375rem;font-weight:500;\
 text-underline-offset:3px}
-.pj-foot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;\
-margin-top:clamp(40px,6vw,72px);padding-top:14px;border-top:4px solid var(--pj-ink)}
-.pj-foot a{display:flex;align-items:baseline;gap:14px;min-height:44px;text-decoration:none}
-.pj-foot a.pj-prev{align-items:center;font-size:.9375rem;font-weight:500;color:var(--pj-muted)}
-.pj-next{margin-left:auto}
-.pj-next-label{font-size:.9375rem;font-weight:600}
-.pj-next-title{font-size:clamp(2rem,4.4vw,3.75rem);line-height:1;font-style:italic;letter-spacing:-.025em}
-@media (max-width:719px){
-.pj-num{flex-basis:100%;font-size:3.5rem}
-.pj-part>aside{flex-basis:100%;align-self:auto}
+@media (max-width:{phone}px){
 .pj-hero{min-height:0;aspect-ratio:4/3}
 .pj-promise{margin-top:0}
 .pj-facts dd{font-size:3.5rem}
-.pj-body table{display:block;overflow-x:auto}
 }
 @media print{
-.pj-map,.pj-foot{display:none}
-.pj-promise,.pj-get{background:none;color:var(--pj-ink);border:2px solid var(--pj-ink)}
-.pj .pj-cta{background:none;color:var(--pj-ink);border:2px solid var(--pj-ink)}
+.pj-promise,.pj-get{background:none;color:var(--pj-ink);border:var(--outline) solid var(--pj-ink)}
+.pj .pj-cta{background:none;color:var(--pj-ink);border:var(--outline) solid var(--pj-ink)}
 }"""
 
+
+def _css(prefix: str, own: str) -> str:
+    """The style of one layout: the shared style with the prefix of the layout, then its own style."""
+    css = SHARED_CSS.replace("{b}", ":is(.{p}-body,.{p}-intro)") + "\n" + own
+    return css.replace("{p}", prefix).replace("{phone}", str(PHONE_WIDTH - 1))
+
+
+#: The frame of the plain layout on a page that has the scale: the content starts on the edges of the
+#: navigation, with the spaces of the other layouts above and below it. The content itself has no style.
+PLAIN_FRAME_CSS = "main>article{padding:var(--gap-block) var(--pad-x) var(--gap-part)}"
+
 #: The style of each layout.
-STYLESHEETS = {"essay": ESSAY_CSS, "project": PROJECT_CSS, "plain": ""}
+STYLESHEETS = {"essay": _css("es", ESSAY_CSS), "project": _css("pj", PROJECT_CSS), "plain": ""}
 
 
-def stylesheet(kind: str) -> str:
-    """The style of the layout ``kind``."""
-    css = STYLESHEETS[kind]
+def stylesheet(kind: str, framed: bool = False) -> str:
+    """The style of the layout ``kind``.
+
+    ``framed`` is true if the navigation of the page has a design. The plain layout then gets the frame
+    of the other layouts. Without it, the plain layout has no style.
+    """
+    css = STYLESHEETS[kind] or (PLAIN_FRAME_CSS if framed else "")
     return css + "\n" if css else ""
