@@ -529,6 +529,7 @@ entries have the same capitalization. The titles in the content do not change. C
 
 - Each word gets a capital, also a short word such as `of`, and a name that you write in small letters.
 - A word in capitals stays in capitals.
+- The name of the site stays as you write it in `title`: it is a name, not a title.
 - Some languages, for example German, do not write titles in this manner. For such a site, set `false`.
 
 With `navigation_sticky = true`, the navigation stays at the top of the window while the page scrolls,

@@ -260,8 +260,8 @@ PARAMETERS: tuple[Parameter, ...] = (
         True,
         "Show each word of the spanner navigation with a capital first letter",
         "The titles in the content do not change: 'About this site' shows as 'About This Site' in the navigation "
-        "only. Select no for a language that does not write titles in this manner, for example German. The list "
-        "navigation does not use this setting.",
+        "only. The name of the site stays as you write it. Select no for a language that does not write titles "
+        "in this manner, for example German. The list navigation does not use this setting.",
     ),
     Parameter(
         "label_browse",

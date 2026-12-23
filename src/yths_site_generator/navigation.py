@@ -355,11 +355,12 @@ STICKY_BODY = (
 )
 
 
-#: The style of a navigation that shows each word with a capital first letter, thus all entries have the
-#: same capitalization, how the writer wrote the titles. The text in the page does not change: a search in
-#: the page and a screen reader get the titles of the writer. A button does not take this from its parent
-#: unless the style tells it to.
-TITLE_CASE_CSS = ".sn{text-transform:capitalize}\n.sn button{text-transform:inherit}"
+#: The style of a navigation that shows each word with a capital first letter. Thus all entries have the
+#: same capitalization, for each manner in which the writer wrote the titles. The text in the page does not
+#: change: a search in the page and a screen reader get the titles of the writer. A button does not take
+#: this from its parent unless the style tells it to. The name of the site stays as the
+#: writer wrote it: it is a name, not a title, and a name such as ``example.org`` has no capital.
+TITLE_CASE_CSS = ".sn{text-transform:capitalize}\n.sn-root{text-transform:none}\n.sn button{text-transform:inherit}"
 
 
 def title_case(config: SiteConfig) -> bool:

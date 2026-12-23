@@ -43,9 +43,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
   scrolls. A link to a part of the page stops below the navigation. In a window lower than 560 px and
   without JavaScript, the navigation moves with the page.
 - The parameter `navigation_title_case`: each word of the spanner navigation shows with a capital first
-  letter, thus all entries have the same capitalization. The titles in the content do not change.
-- The essay layout, the default: the thesis, a map of the parts, numbered parts with margin notes,
-  highlighted key sentences, ruled lists and tables, and the previous and the next page. The parameters
+  letter, thus all entries have the same capitalization. The titles in the content do not change, and
+  the name of the site stays as you write it.
+- The essay layout, the default: the thesis, a map of the parts and numbered parts with margin notes. It
+  also has highlighted key sentences, ruled lists and tables, and the previous and the next page. The parameters
   `layout`, `label_short_version`, `label_contents` and `label_position` are new.
 - The project layout, for a page that presents a project that lives elsewhere: the promise beside the
   main image, numbered parts with subtitles, rows of facts, image rows and quotes, and a closing block

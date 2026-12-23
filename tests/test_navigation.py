@@ -218,7 +218,9 @@ def test_the_mode_button_looks_like_a_control(site: build.Site) -> None:
 def test_each_word_of_the_navigation_has_a_capital(make_site: MakeSite) -> None:
     config = make_site(FILES)
     text = build_site(config).pages[P("index.html")]
-    assert ".sn{text-transform:capitalize}\n.sn button{text-transform:inherit}" in text
+    assert ".sn{text-transform:capitalize}\n.sn-root{text-transform:none}\n.sn button{text-transform:inherit}" in text
+    # The name of the site is in the element that keeps the text of the writer.
+    assert '<a class="sn-root" href="index.html" title="Test" aria-current="page"><span class="sn-trunc">Test<' in text
     for change in ({"navigation_title_case": False}, {"navigation": "list"}):
         assert "text-transform" not in build_site(config, **change).pages[P("index.html")]
 
