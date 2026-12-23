@@ -201,6 +201,16 @@ PARAMETERS: tuple[Parameter, ...] = (
         optional=True,
     ),
     Parameter(
+        "icon",
+        "",
+        "PNG image for the icon of the site, relative to the content folder, or empty",
+        "Empty: the icon is a square in the highlight colour of the theme. With an image, for example "
+        "_icon.png: the icon is that image. It must be a square of 512 px or more. A name that starts with _ "
+        "is not a file of the site. The site gets favicon.ico, the icons for the home screen of a phone and "
+        "manifest.webmanifest.",
+        optional=True,
+    ),
+    Parameter(
         "font_fallback",
         "sans-serif",
         "Generic font family after the theme family",
@@ -378,6 +388,7 @@ class SiteConfig:
     theme: str
     output: str
     footer: str
+    icon: str
     font_fallback: str
     font_files: tuple[FontFile, ...]
     image_format: str

@@ -30,7 +30,9 @@ uv run pytest
    a CDN or a remote font.
 5. **JavaScript is an addition.** Each page operates without JavaScript. A script is inline and small. The
    scripts are the mode button and the phone behaviour of the map navigation.
-6. **One request for a page.** The style sheet is in the page. Images have a width and a height.
+6. **One request for a page.** The style sheet is in the page. Images have a width and a height. The
+   icon is the exception: programs ask for it by its name, thus it is a set of files. The browser gets it
+   one time for all pages and does not wait for it.
 7. **No dependency on a theme.** The generator has no theme of its own. `vocabulary.py` gives the names of
    the tokens and the meaning of each, and `theme.py` does a check of a theme against them. The format is one fixed
    set of names: do not add a token for one design.
@@ -62,11 +64,12 @@ src/yths_site_generator/
   images.py       the size of an image from its header, and an image as a smaller WebP file
   feed.py         the feed and the sitemap of a site with an address
   card.py         the preview image of a page
+  icon.py         the icon of the site: the files and the lines of the head that name them
   links.py        relative links between the files of the site, and the address of a page on the web
   scale.py        the spaces and the rules that the map navigation and the layouts share
   navigation.py   the tree of the site, and the two navigations: map and list
   layout.py       the layout of the content: essay, project and plain
-  html.py         the frame of a page: head, icon, scripts, style sheet, header, the text at the end
+  html.py         the frame of a page: head, scripts, style sheet, header, the text at the end
   build.py        the sequence of the steps, and the step that writes the files
 tests/            the tests, and htmlcheck.py: a strict check of the HTML structure
 example/          a complete site, which the tests build

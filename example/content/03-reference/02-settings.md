@@ -19,6 +19,7 @@ defaults: if a setting is missing, the build stops and names it.
 | `theme` | `"theme"` | The folder with the colours and the font. |
 | `output` | `"out"` | The folder into which the build writes the site. |
 | `footer` | `"_footer.md"` | The file with the text at the end of each page. |
+| `icon` | `""` | No image: the icon of the site is a square in the highlight colour. |
 | `font_fallback` | `"monospace"` | The font family if the reader does not have the theme font. |
 | `font_files` | `[]` | The font files that the site brings with it. |
 | `image_format` | `"webp"` | Each image is a WebP file, if that file is smaller and shows the same picture. |

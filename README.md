@@ -10,8 +10,10 @@ structure of the site.
   dark mode of the system of the visitor.
 - The site contains each image in the WebP format if that file is smaller and shows the same picture.
 - With the address of the site, each page tells its address and its preview image. The site also gets
-  a feed, a sitemap and a page for an address that does not exist. Each page has an icon and can end with
-  your text: the contact, the licence, the imprint.
+  a feed, a sitemap and a page for an address that does not exist. Each page can end with your text: the
+  contact, the licence, the imprint.
+- The site has an icon in each file that browsers and phones ask for: a square in the highlight colour of
+  the theme, or your image.
 - Each page operates without JavaScript. With JavaScript, the visitor can select the mode, and the navigation
   is more compact on a phone.
 
@@ -60,6 +62,7 @@ my-site/
   content/          the Markdown files    step 3
     index.md
     _footer.md      the text at the end of each page (optional)
+    _icon.png       the image of the icon (optional)
   out/              the site              step 4
 ```
 
@@ -260,9 +263,34 @@ Each page with a `thesis` or a `promise` has that sentence as its description: a
 below the title of the page. Write the sentence one time, and the page, the description, the feed and the
 preview image use it.
 
-Each page has the icon of the site: the first letter of the title on the highlight colour, in the colours
-of the mode of the system. The icon is in the page, thus the browser does not ask for a file. The letter
-has the family of `font_fallback`, because an icon cannot load the font of the theme.
+Each site has an icon. The build makes the files that browsers, phones and search engines ask for, with
+the usual names and sizes:
+
+| File | Use |
+|---|---|
+| `favicon.ico` | 32 px. Each browser finds the icon at this name, and a program that does not read the page asks for this name. |
+| `icon.svg` | A drawing. A current browser uses it before `favicon.ico`. |
+| `apple-touch-icon.png` | 180 px. The home screen of an iPhone or an iPad. |
+| `icon-192.png` and `icon-512.png` | 192 px and 512 px. The home screen of an Android device. |
+| `manifest.webmanifest` | The name of the site and the names of the two PNG files, for an Android device. |
+
+With `icon = ""`, the icon is a square in the highlight colour of the theme. `icon.svg` has the highlight
+colour of the mode of the system. Each other file has the highlight colour of the light mode.
+
+For an icon of your own, put a PNG image into the content folder and set `icon` to its name, for example
+`icon = "_icon.png"`. A name that starts with `_` is not a file of the site. The image must be a square of
+512 px or more. The build makes each file from this image. Consider these effects:
+
+- The site has no `icon.svg`, because the build cannot make a drawing from a PNG image. Each page names
+  `icon-192.png` in its place.
+- In `apple-touch-icon.png`, a transparent part of the image gets the background colour of the theme. An
+  iPhone shows a transparent part in black.
+
+The icon is not in the page. The browser gets it one time for all pages, and it does not wait for the
+icon before it shows the page.
+
+The names in the table are the names of the site. A file of your own with such a name in the top folder
+of the content stops the build.
 
 ### The address
 
@@ -688,6 +716,7 @@ necessary: if one is missing, `build` stops and names it.
 | `theme` | `"theme"` | The folder of the theme, relative to `site.toml`. |
 | `output` | `"out"` | The folder into which `build` writes the site, relative to `site.toml`. For GitHub Pages: `"docs"`. |
 | `footer` | `""` | The Markdown file with the text at the end of each page, relative to the content folder, or empty. |
+| `icon` | `""` | The PNG image for the icon of the site, relative to the content folder. Empty: a square in the highlight colour. See [The description and the icon](#the-description-and-the-icon). |
 | `font_fallback` | `"sans-serif"` | The family if the browser does not have the theme font: `serif`, `sans-serif`, `monospace`, `system-ui`, `ui-serif`, `ui-sans-serif` or `ui-monospace`. |
 | `font_files` | `[]` | The WOFF2 files of the theme font. |
 | `image_format` | `"webp"` | The format of the images in the site: `webp` or `original`. See [Images](#images). |
@@ -775,7 +804,10 @@ Each message starts with the path of `site.toml`.
 | `... follows a heading of level 1. Do not skip a level.` | Use the next level: `##` after `#`, `###` after `##`. |
 | `the link '...' has no target in the content folder` | Correct the path of the link or of the image, or add the file. |
 | `its WebP image gets the name ..., but ... has this name` | Two files get the same name in the site, for example `a.png` and `a.jpg`. Rename one. |
-| `the site makes ... itself` | A site with `url` makes `feed.xml`, `sitemap.xml`, `404.html` and, with `preview_cards`, the folder `cards/`. Rename your file or folder. With `github_pages` and a domain of your own, the site makes `CNAME`: remove your file. |
+| `the site makes ... itself` | Each site makes the files of the icon: `favicon.ico`, `icon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` and `manifest.webmanifest`. A site with `url` also makes `feed.xml`, `sitemap.xml`, `404.html` and, with `preview_cards`, the folder `cards/`. Rename your file or folder. For an icon of your own, use the setting `icon`. With `github_pages` and a domain of your own, the site makes `CNAME`: remove your file. |
+| `the file of the setting icon does not exist` | Put the PNG image that `icon` names into the content folder, or set `icon = ""`. |
+| `the icon is not a PNG image` | Save the image as a PNG file. The build cannot use a different format. |
+| `the icon is ... px. Use a square of 512 px or more` | Make the image a square with a width of 512 px or more. |
 | `the file of the setting footer does not exist` | Make the Markdown file that `footer` names, or set `footer = ""`. |
 | `the text at the end of each page cannot contain a heading` | Remove the heading from the file of `footer`. |
 | `the site has ... already from ...` | Two files get the same name, for example `01-a.md` and `a.md`. Rename one. |

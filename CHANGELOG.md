@@ -34,9 +34,11 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
   that GitHub Pages can publish.
 - The parameter `footer`: a Markdown file with the text at the end of each page, for example the
   contact, the licence and the link to the imprint.
-- In each page: the thesis or the promise as its description, and the icon of the site (the first
-  letter of the title on the highlight colour). The icon is in the page, thus the browser sends no request
-  for it.
+- In each page: the thesis or the promise as its description.
+- The icon of the site, in the files that browsers and phones ask for: `favicon.ico`, `icon.svg`,
+  `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` and `manifest.webmanifest`. The parameter `icon`
+  is a PNG image of your own for the icon. If it is empty, the icon is a square in the highlight colour of
+  the theme. A file of the content cannot have one of these names in the top folder.
 - The map navigation, the default: a map of the sections and subsections, with the pages of the
   current subsection as a row of ticks. On a phone, the map opens from the current path and the ticks
   become a slider. The parameters `navigation`, `label_browse`, `label_previous` and `label_next` are new.

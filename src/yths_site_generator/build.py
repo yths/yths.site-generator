@@ -13,7 +13,7 @@ from html import escape
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
-from yths_site_generator import card, content, feed, images, markdown, theme
+from yths_site_generator import card, content, feed, icon, images, markdown, theme
 from yths_site_generator.config import SiteConfig
 from yths_site_generator.css import font_url
 from yths_site_generator.errors import BuildError
@@ -109,18 +109,26 @@ def discover(state: State) -> State:
     fonts = {PurePosixPath(font_url(font)) for font in state.config.font_files}
     folder = state.base / state.config.content
     clashes = [f"{folder / a.source}: the font files use {a.output}" for a in assets if a.output in fonts]
+    # The names of the files that the build makes: the icon, and more for a site with an address.
+    names = icon.outputs(own=bool(state.config.icon))
+    cards = False
     if state.config.url:
-        # The names of the files that the build makes for a site with an address.
-        names = {FEED, SITEMAP, NOT_FOUND} | ({CNAME} if domain(state.config) else set())
-        folders = {CARDS} if state.config.preview_cards else set()
-        sources = [(page.source, page.output) for page in content.all_pages(root)]
-        sources += [(asset.source, asset.output) for asset in assets]
-        clashes += [
-            f"{folder / source}: the site makes {output if output in names else f'the folder {CARDS}'} itself. "
-            "Change the name"
-            for source, output in sources
-            if output in names or (output.parts[:1] == CARDS.parts and bool(folders))
-        ]
+        names |= {FEED, SITEMAP, NOT_FOUND} | ({CNAME} if domain(state.config) else set())
+        cards = state.config.preview_cards
+    sources = [(page.source, page.output) for page in content.all_pages(root)]
+    sources += [(asset.source, asset.output) for asset in assets]
+    clashes += [
+        f"{folder / source}: the site makes {output if output in names else f'the folder {CARDS}'} itself. "
+        "Change the name"
+        for source, output in sources
+        if output in names or (cards and output.parts[:1] == CARDS.parts)
+    ]
+    if state.config.icon:
+        image = folder / state.config.icon
+        if image.is_file():
+            clashes += icon.check(image)
+        else:
+            clashes.append(f"{image}: the file of the setting icon does not exist")
     if state.config.footer and not (folder / state.config.footer).is_file():
         clashes.append(f"{folder / state.config.footer}: the file of the setting footer does not exist")
     if clashes:
@@ -294,12 +302,16 @@ def footer(state: State) -> State:
 def publish(state: State) -> State:
     """Make the files that are not pages and not files of the writer.
 
-    For GitHub Pages: ``.nojekyll`` and, for a domain of the user, ``CNAME``. For a site with an
-    address: the feed, the sitemap and the preview image of each page.
+    For each site: the files of the icon. For GitHub Pages: ``.nojekyll`` and, for a domain of the
+    user, ``CNAME``. For a site with an address: the feed, the sitemap and the preview image of each page.
     """
     assert state.theme is not None
     config = state.config
-    made: dict[PurePosixPath, bytes] = {}
+    made: dict[PurePosixPath, bytes] = (
+        icon.from_image(state.base / config.content / config.icon, config.title, state.theme)
+        if config.icon
+        else icon.square(config.title, state.theme)
+    )
     if config.github_pages:
         made[NO_JEKYLL] = b""
         if name := domain(config):

@@ -5,12 +5,11 @@ import shutil
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from pathlib import Path, PurePosixPath
-from urllib.parse import unquote
 
 import pytest
 from PIL import Image
 
-from yths_site_generator import build
+from yths_site_generator import build, icon
 from yths_site_generator.config import FontFile, SiteConfig, load
 from yths_site_generator.errors import BuildError
 
@@ -23,6 +22,11 @@ type MakeSite = Callable[[dict[str, str]], Path]
 @pytest.fixture(scope="module")
 def example() -> build.Site:
     return build.run(load(EXAMPLE / "site.toml"), EXAMPLE)
+
+
+def without_icon(site: build.Site) -> dict[PurePosixPath, Path | bytes]:
+    """The files of a site without the files of the icon, which each site has."""
+    return {output: data for output, data in site.files.items() if output not in icon.outputs(own=False)}
 
 
 def run(config_path: Path, **change: object) -> build.Site:
@@ -65,8 +69,13 @@ def test_the_structure_of_the_example(example: build.Site) -> None:
     # A draft is not on the site.
     assert not any("draft" in str(page) for page in example.pages)
     assert sorted(str(file) for file in example.files if file.parts[0] != "cards") == [
+        "apple-touch-icon.png",
         "downloads/checklist.txt",
+        "favicon.ico",
         "feed.xml",
+        "icon-192.png",
+        "icon-512.png",
+        "icon.svg",
         "images/contrast.webp",
         "images/dots.webp",
         "images/dusk.webp",
@@ -84,6 +93,7 @@ def test_the_structure_of_the_example(example: build.Site) -> None:
         "images/projects/phone-map.webp",
         "images/site-map.webp",
         "images/square.webp",
+        "manifest.webmanifest",
         "sitemap.xml",
     ]
 
@@ -107,11 +117,13 @@ def test_an_image_gets_its_new_name_in_each_link(make_site: MakeSite) -> None:
     page = site.pages[PurePosixPath("index.html")]
     assert '<img src="img/a.webp" alt="A picture" width="1200" height="300"' in page
     assert '<a href="img/a.webp">The file</a>' in page
-    assert list(map(str, site.files)) == ["img/a.webp"] and site.converted == {PurePosixPath("img/a.webp"): image}
+    assert list(map(str, without_icon(site))) == ["img/a.webp"] and site.converted == {
+        PurePosixPath("img/a.webp"): image
+    }
     # With the original format, the site contains the file as it is.
     original = run(config, image_format="original")
     assert '<img src="img/a.png"' in original.pages[PurePosixPath("index.html")]
-    assert original.files == {PurePosixPath("img/a.png"): image} and original.converted == {}
+    assert without_icon(original) == {PurePosixPath("img/a.png"): image} and original.converted == {}
 
 
 def test_two_images_with_one_name_stop_the_build(make_site: MakeSite) -> None:
@@ -121,7 +133,7 @@ def test_two_images_with_one_name_stop_the_build(make_site: MakeSite) -> None:
     shutil.copyfile(EXAMPLE / "content" / "images" / "paper.webp", folder / "a.webp")
     with pytest.raises(BuildError, match=r"a\.png: its WebP image gets the name a\.webp, but a\.webp has this name"):
         run(config)
-    assert sorted(map(str, run(config, image_format="original").files)) == ["a.png", "a.webp"]
+    assert sorted(map(str, without_icon(run(config, image_format="original")))) == ["a.png", "a.webp"]
 
 
 def test_each_page_is_valid(example: build.Site) -> None:
@@ -187,7 +199,7 @@ def test_a_number_prefix_sets_the_sequence(make_site: MakeSite) -> None:
 def test_a_folder_without_markdown_is_not_a_section(make_site: MakeSite) -> None:
     site = run(make_site({"index.md": "# Home\n", "files/a.txt": "a", ".hidden.md": "#", "_draft.md": "#"}))
     assert list(map(str, site.pages)) == ["index.html"]
-    assert list(map(str, site.files)) == ["files/a.txt"]
+    assert list(map(str, without_icon(site))) == ["files/a.txt"]
 
 
 @pytest.mark.parametrize(
@@ -346,20 +358,6 @@ def test_the_head_tells_what_the_page_is(example: build.Site) -> None:
     assert 'name="description"' not in example.pages[PurePosixPath("notes/first.html")]
 
 
-def test_the_icon_is_in_the_page(example: build.Site) -> None:
-    page = example.pages[PART]
-    match = re.search(r'<link rel="icon" href="(data:image/svg\+xml,[^"]+)">', page)
-    assert match is not None and "/" not in match.group(1).split(",", 1)[1]
-    svg = ET.fromstring(unquote(match.group(1).split(",", 1)[1]))
-    assert svg.tag == "{http://www.w3.org/2000/svg}svg"
-    text = svg.find("{http://www.w3.org/2000/svg}text")
-    assert text is not None and text.text == "E" and text.get("font-family") == "monospace"
-    # The colours of the two modes of the theme.
-    style = svg.find("{http://www.w3.org/2000/svg}style")
-    assert style is not None and style.text is not None
-    assert "rect{fill:#c20082}" in style.text and "prefers-color-scheme:dark" in style.text
-
-
 def test_the_feed(example: build.Site) -> None:
     feed = ET.fromstring(file(example, "feed.xml"))
     assert feed.findtext(f"{ATOM}title") == "Example" and feed.findtext(f"{ATOM}id") == "https://example.org/"
@@ -401,7 +399,10 @@ def test_the_page_for_an_address_that_does_not_exist(example: build.Site) -> Non
     assert check(page).problems == []
     assert "<title>Page not found – Example</title>" in page
     # A server shows the page at each address: each link starts at the address of the site.
-    assert '<base href="https://example.org/">\n<meta name="robots" content="noindex">' in page
+    # Thus the address is before each link of the head.
+    assert page.index('<base href="https://example.org/">\n') < page.index("<link ")
+    assert '<link rel="icon" href="favicon.ico" sizes="32x32">' in page
+    assert '<meta name="robots" content="noindex">' in page
     assert '<li><a href="index.html">Example</a></li>\n<li><a href="notes/index.html">Notes</a></li>' in page
     assert "canonical" not in page and "og:" not in page and "aria-current" not in page
     assert PurePosixPath("cards/404.png") not in example.files
@@ -435,15 +436,16 @@ def test_each_page_has_a_preview_image(example: build.Site) -> None:
 def test_a_site_without_an_address(make_site: MakeSite) -> None:
     config = make_site({"index.md": "---\nthesis: One sentence.\ndate: 2027-03-01\n---\n\n# Home\n", "a.md": "# A\n"})
     site = run(config)
-    assert sorted(map(str, site.pages)) == ["a.html", "index.html"] and site.files == {}
+    assert sorted(map(str, site.pages)) == ["a.html", "index.html"] and without_icon(site) == {}
     home = site.pages[PurePosixPath("index.html")]
     # The description and the icon need no address.
-    assert '<meta name="description" content="One sentence.">' in home and '<link rel="icon" href="data:' in home
+    assert '<meta name="description" content="One sentence.">' in home and '<link rel="icon" href="icon.svg"' in home
+    assert set(site.files) == icon.outputs(own=False)
     for text in ("canonical", "og:", "twitter:", "feed.xml", "<base", "<footer"):
         assert text not in home, text
     # With an address but without preview images, and a feed only if a page has a date.
     site = run(config, url="https://example.org/blog/", preview_cards=False)
-    assert sorted(map(str, site.files)) == ["feed.xml", "sitemap.xml"]
+    assert sorted(map(str, without_icon(site))) == ["feed.xml", "sitemap.xml"]
     home = site.pages[PurePosixPath("index.html")]
     assert '<link rel="canonical" href="https://example.org/blog/">' in home and "og:image" not in home
     assert '<meta name="twitter:card" content="summary">' in home
@@ -453,7 +455,7 @@ def test_a_site_without_an_address(make_site: MakeSite) -> None:
 
 def test_a_site_without_a_date_has_no_feed(make_site: MakeSite) -> None:
     site = run(make_site({"index.md": "# Home\n"}), url="https://example.org/", preview_cards=False)
-    assert list(map(str, site.files)) == ["sitemap.xml"]
+    assert list(map(str, without_icon(site))) == ["sitemap.xml"]
     assert "application/atom+xml" not in site.pages[PurePosixPath("index.html")]
 
 
@@ -516,12 +518,14 @@ def test_the_names_that_the_site_makes_itself(make_site: MakeSite) -> None:
 def test_a_site_for_github_pages(make_site: MakeSite) -> None:
     config = make_site({"index.md": "# Home\n"})
     # Without an address, GitHub Pages publishes each file as it is, and the site has no domain.
-    assert run(config, github_pages=True).files == {PurePosixPath(".nojekyll"): b""}
-    assert run(config, url="https://example.org/", preview_cards=False).files.keys() == {PurePosixPath("sitemap.xml")}
+    assert without_icon(run(config, github_pages=True)) == {PurePosixPath(".nojekyll"): b""}
+    assert without_icon(run(config, url="https://example.org/", preview_cards=False)).keys() == {
+        PurePosixPath("sitemap.xml")
+    }
 
     def files(url: str) -> dict[str, bytes | Path]:
         site = run(config, github_pages=True, url=url, preview_cards=False)
-        return {str(output): data for output, data in site.files.items()}
+        return {str(output): data for output, data in without_icon(site).items()}
 
     # A domain of the user: the site tells GitHub Pages its name.
     assert files("https://Example.org/")["CNAME"] == b"example.org\n"

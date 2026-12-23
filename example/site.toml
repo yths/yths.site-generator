@@ -9,6 +9,7 @@ content = "content"
 theme = "theme"
 output = "out"
 footer = "_footer.md"
+icon = ""
 font_fallback = "monospace"
 font_files = []
 image_format = "webp"
