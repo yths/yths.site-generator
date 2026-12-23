@@ -184,6 +184,14 @@ PARAMETERS: tuple[Parameter, ...] = (
         "The folder has config.json (the font) and palette.json (the colours). The README tells the format.",
     ),
     Parameter(
+        "output",
+        "out",
+        "Folder for the site, relative to this file",
+        "The build command writes the site into this folder. GitHub Pages publishes the folder docs of a "
+        "repository: use docs for such a site. The option --out of the build command replaces this value for "
+        "one build.",
+    ),
+    Parameter(
         "footer",
         "",
         "Markdown file with the text at the end of each page, relative to the content folder, or empty",
@@ -366,6 +374,7 @@ class SiteConfig:
     github_pages: bool
     content: str
     theme: str
+    output: str
     footer: str
     font_fallback: str
     font_files: tuple[FontFile, ...]

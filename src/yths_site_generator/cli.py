@@ -91,13 +91,12 @@ def init(config_path: Path, proposed: bool, force: bool) -> None:
     "--out",
     "out_dir",
     type=click.Path(file_okay=False, path_type=Path),
-    default=Path("out"),
-    show_default=True,
-    help="The folder for the site.",
+    default=None,
+    help="The folder for the site, relative to the current folder. [default: the folder of the setting output]",
 )
 @click.option("--force", is_flag=True, help="Delete the folder for the site if it is not empty.")
-def build(config_path: Path, out_dir: Path, force: bool) -> None:
-    """Build the site and write it to the output folder."""
+def build(config_path: Path, out_dir: Path | None, force: bool) -> None:
+    """Build the site and write it to the folder of the setting output."""
     if not config_path.exists():
         raise click.ClickException(f"{config_path} does not exist. Run `yths-site-generator init` first.")
     try:
@@ -116,6 +115,9 @@ def build(config_path: Path, out_dir: Path, force: bool) -> None:
         # The tool writes nothing: a site with a problem is not a result.
         raise click.ClickException("the site has problems:\n" + "\n".join(error.problems)) from error
 
+    if out_dir is None:
+        # The setting is relative to the configuration file, as the content folder and the theme folder.
+        out_dir = config_path.parent / config.output
     out = out_dir.resolve()
     sources = (base / config.content, base / config.theme)
     if out == base or out in base.parents or any(out.is_relative_to(source) for source in sources):

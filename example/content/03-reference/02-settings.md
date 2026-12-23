@@ -17,6 +17,7 @@ defaults: if a setting is missing, the build stops and names it.
 | `github_pages` | `false` | The site has no files for GitHub Pages. With `true`, it gets `.nojekyll` and, for a domain of your own, `CNAME`. |
 | `content` | `"content"` | The folder with the Markdown files. |
 | `theme` | `"theme"` | The folder with the colours and the font. |
+| `output` | `"out"` | The folder into which the build writes the site. |
 | `footer` | `"_footer.md"` | The file with the text at the end of each page. |
 | `font_fallback` | `"monospace"` | The font family if the reader does not have the theme font. |
 | `font_files` | `[]` | The font files that the site brings with it. |

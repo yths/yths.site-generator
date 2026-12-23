@@ -7,6 +7,7 @@ url = "https://example.org/"
 github_pages = false
 content = "content"
 theme = "theme"
+output = "out"
 footer = "_footer.md"
 font_fallback = "monospace"
 font_files = []

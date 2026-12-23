@@ -25,6 +25,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
   `label_not_found` is its title.
 - The parameter `preview_cards`: a preview image for each page, with the title and the thesis on the
   highlight colour. A messenger or a social network shows it with a link to the page.
+- The parameter `output`: the folder into which `build` writes the site, relative to `site.toml`, for
+  example `docs` for GitHub Pages. Before, the folder was `out` in the current folder unless the option
+  `--out` gave a different one. The option `--out` replaces the setting for one build.
 - The parameter `github_pages`: the site gets the file `.nojekyll`, and GitHub Pages publishes each file
   as it is. If `url` is the address of a domain of your own without a path, the site also gets the file
   `CNAME` with the name of that domain. Thus a build into the folder `docs/` of a repository is a site

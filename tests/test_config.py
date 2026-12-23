@@ -42,6 +42,8 @@ def test_unknown_parameters_are_rejected() -> None:
         {"url": 1},
         {"github_pages": "yes"},
         {"footer": 1},
+        {"output": ""},
+        {"output": 1},
         {"preview_cards": "yes"},
         {"label_not_found": ""},
         {"language": "english language"},

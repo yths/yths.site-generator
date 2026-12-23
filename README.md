@@ -48,7 +48,8 @@ server.
 ## Make a site
 
 A site is a folder with three parts: the settings (`site.toml`), a theme (`theme/`) and the content
-(`content/`). `build` makes the site from them and writes it to `out/`.
+(`content/`). `build` makes the site from them and writes it to the folder of the setting `output`. The
+proposed folder is `out/`.
 
 ```
 my-site/
@@ -96,7 +97,7 @@ printf '# About\n\nThe first page of the site.\n' > content/01-about.md
 yths-site-generator build
 ```
 
-`build` writes the site to `out/` and shows each file. If the content or the theme has a problem, `build`
+`build` writes the site to `out/`, the folder of the setting `output`, and shows each file. If the content or the theme has a problem, `build`
 writes nothing and gives each problem with its file (see [If a build stops](#if-a-build-stops)).
 
 **5. Look at the site.**
@@ -124,10 +125,10 @@ To publish the site, copy the contents of `out/` to a web server. To publish it 
 | `yths-site-generator init` | Ask for each setting. Write `site.toml` and, if the content folder does not exist, `content/index.md`. |
 | `yths-site-generator init --proposed` | Write the proposed value of each setting, without questions. |
 | `yths-site-generator init --force` | Replace a `site.toml` that exists. |
-| `yths-site-generator build` | Build the site and write it to `out/`. |
+| `yths-site-generator build` | Build the site and write it to the folder of the setting `output`. |
 | `yths-site-generator build --force` | Delete the folder for the site if it is not empty, then write the site. |
 | `--config path/to/site.toml` | With `init` and `build`: use this file. Its folder is the folder of the site. |
-| `--out path/to/folder` | With `build`: write the site to this folder. The path is relative to the current folder. |
+| `--out path/to/folder` | With `build`: write the site to this folder, not to the folder of the setting `output`. The path is relative to the current folder. |
 | `yths-site-generator --help` | Show the commands. `yths-site-generator build --help` shows the options of a command. |
 | `yths-site-generator --version` | Show the version. |
 
@@ -304,7 +305,8 @@ my-site/            the repository
   docs/             the site, which GitHub Pages publishes
 ```
 
-1. In `site.toml`, set `github_pages = true`, and set `url` to the address of the site:
+1. In `site.toml`, set `output = "docs"` and `github_pages = true`, and set `url` to the address of the
+   site:
 
    | The site is at | `url` |
    |---|---|
@@ -315,7 +317,7 @@ my-site/            the repository
 2. Build the site into `docs/`:
 
    ```bash
-   yths-site-generator build --out docs --force
+   yths-site-generator build --force
    ```
 
 3. Commit the folder `docs/` and push it.
@@ -680,6 +682,7 @@ necessary: if one is missing, `build` stops and names it.
 | `github_pages` | `false` | Make the site ready for GitHub Pages: the files `.nojekyll` and, for a domain of your own, `CNAME`. See [GitHub Pages](#github-pages). |
 | `content` | `"content"` | The folder with the Markdown files, relative to `site.toml`. |
 | `theme` | `"theme"` | The folder of the theme, relative to `site.toml`. |
+| `output` | `"out"` | The folder into which `build` writes the site, relative to `site.toml`. For GitHub Pages: `"docs"`. |
 | `footer` | `""` | The Markdown file with the text at the end of each page, relative to the content folder, or empty. |
 | `font_fallback` | `"sans-serif"` | The family if the browser does not have the theme font: `serif`, `sans-serif`, `monospace`, `system-ui`, `ui-serif`, `ui-sans-serif` or `ui-monospace`. |
 | `font_files` | `[]` | The WOFF2 files of the theme font. |
@@ -792,9 +795,9 @@ Each message starts with the path of `site.toml`.
 
 | Message | Correction |
 |---|---|
-| `... is not empty. Use --force to replace it.` | Use `build --force`, or another `--out` folder. |
-| `... contains the site sources. Use another folder.` | The `--out` folder is the folder of `site.toml`, a folder above it, or in the content folder or the theme folder. Use another folder. |
-| `... exists. Use --force to replace it.` | `init` found a `site.toml`. Use `init --force`, or another `--config` path. |
+| `... is not empty. Use --force to replace it.` | Use `build --force`, or a different folder: change the setting `output` or use `--out`. |
+| `... contains the site sources. Use a different folder.` | The folder for the site is the folder of `site.toml`, a folder above it, or a folder in the content folder or the theme folder. Change the setting `output` or use `--out`. |
+| `... exists. Use --force to replace it.` | `init` found a `site.toml`. Use `init --force`, or a different `--config` path. |
 
 ## License
 
