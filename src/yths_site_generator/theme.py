@@ -1,7 +1,7 @@
 """The theme: a folder with the colours and the font of a site.
 
-A theme is a folder with ``config.json`` and ``palette.json``. Only the key
-``font`` of ``config.json`` is read: ``{"family": str, "size": number}``. The
+A theme is a folder with ``config.json`` and ``palette.json``. The generator reads only the
+key ``font`` of ``config.json``: ``{"family": str, "size": number}``. The
 palette is ``{"light": {token: "#rrggbb"}, "dark": {token: "#rrggbb"}}`` with
 exactly the tokens of :data:`~yths_site_generator.vocabulary.TOKENS` in each
 mode.
@@ -86,7 +86,7 @@ def _palette(path: Path, data: Any) -> dict[str, dict[str, str]]:
 
 
 def load(directory: Path) -> Theme:
-    """Read and check a theme."""
+    """Read a theme and do a check of it."""
     if not directory.is_dir():
         raise BuildError(f"{directory}: the theme folder does not exist")
     config_path, palette_path = directory / "config.json", directory / "palette.json"

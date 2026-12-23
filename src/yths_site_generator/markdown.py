@@ -1,32 +1,32 @@
 """Markdown to HTML with mistune.
 
-Raw HTML in the Markdown is escaped: it shows as text. Thus the generator
+The renderer escapes raw HTML in the Markdown: it shows as text. Thus the generator
 controls each element, and the result is valid HTML.
 
-The renderer also:
+The renderer also does these things:
 
-- records the headings, for the title of the page and the check of the outline;
-- changes a link to a Markdown file or a folder into a link to its HTML page,
-  relative to the page, and stops the build if the target does not exist;
-- gives each image its width and height, ``loading="lazy"`` and
+- It records the headings, for the title of the page and the check of the outline.
+- It changes a link to a Markdown file or a folder into a link to its HTML page,
+  relative to the page. It stops the build if the target does not exist.
+- It gives each image its width and height, ``loading="lazy"`` and
   ``decoding="async"``. An image with a title that is alone in a paragraph
-  becomes a ``figure`` with the title as its ``figcaption``;
-- makes ``==text==`` a ``mark``: a key sentence;
-- makes a top-level ``<aside>…</aside>`` block a margin note. Its content is
+  becomes a ``figure`` with the title as its ``figcaption``.
+- It makes ``==text==`` a ``mark``: a key sentence.
+- It makes a top-level ``<aside>…</aside>`` block a margin note. Its content is
   Markdown. This is the only HTML that the Markdown can contain.
 
 A page can start with front matter between two lines ``---``. Each line is
 ``key: value``. The key ``layout`` selects the layout of the page, and the
 other keys are those of the layout: :data:`FRONT_MATTER`.
 
-On a page with the ``project`` layout, the renderer also makes:
+On a page with the ``project`` layout, the renderer also makes these elements:
 
-- a list where each item starts with bold text a row of facts: a ``dl`` with
-  the bold text as the figure of each fact;
-- a paragraph with two or more images, and nothing else, an image row: each
-  image is a ``figure`` with its alternative text as its caption;
-- a quotation whose last paragraph starts with a dash a ``figure`` with the
-  quotation and that paragraph as its attribution.
+- A row of facts from a list where each item starts with bold text: a ``dl`` with
+  the bold text as the figure of each fact.
+- An image row from a paragraph with two or more images and no other content:
+  each image is a ``figure`` with its alternative text as its caption.
+- A ``figure`` from a quotation with a last paragraph that starts with a dash:
+  the figure has the quotation, and that paragraph is its attribution.
 
 The HTML of a page marks its title (the ``h1``), the start of each part (a
 top-level ``h2``) and each margin note with :func:`marker`. A layout reads
@@ -67,9 +67,9 @@ FRONT_MATTER: dict[str, tuple[str, ...]] = {
     # The thesis of the page (one sentence), its author and its date. The date is year-month-day, thus the
     # feed and the sitemap can use it.
     "essay": ("thesis", "author", "date"),
-    # The promise (one sentence), the kind of project, the date, the main image and its alternative text,
-    # the one main link to the project with a note on where it goes, an optional second link, and the
-    # sentence of the closing block.
+    # The promise (one sentence), the kind of project, the date, the main image and its alternative text.
+    # Then the one main link to the project with a note on where it goes, and an optional second link.
+    # Last, the sentence of the closing block.
     "project": (
         "promise",
         "kind",
@@ -86,7 +86,7 @@ FRONT_MATTER: dict[str, tuple[str, ...]] = {
     "plain": ("thesis", "author", "date"),
 }
 
-#: The keys that need another key: key → the keys that it needs.
+#: The keys for which a different key is necessary: key → the necessary keys.
 _NEEDS = {
     "image": ("image_alt",),
     "image_alt": ("image",),
@@ -105,7 +105,7 @@ type Mark = Literal["h1", "h2", "aside"]
 
 
 def marker(kind: Mark, html: str) -> str:
-    """``html`` with a mark of its kind. Markdown text cannot contain the character NUL, so a mark is unique."""
+    """``html`` with a mark of its kind. Markdown text cannot contain the character NUL, thus a mark is unique."""
     return f"\x00{kind}\x00{html}\x00/{kind}\x00"
 
 
@@ -317,7 +317,7 @@ def front_matter(text: str, path: Path) -> tuple[dict[str, str], str, list[str]]
 
 
 def _mark_top_level(markdown: mistune.Markdown, state: Any) -> None:
-    """Mark the headings and the ``<aside>`` blocks that are not in another block."""
+    """Mark the headings and the ``<aside>`` blocks that are not in a different block."""
     for token in state.tokens:
         if token["type"] == "heading":
             token["attrs"]["top"] = True
@@ -326,7 +326,7 @@ def _mark_top_level(markdown: mistune.Markdown, state: Any) -> None:
 
 
 def _inline(markdown: mistune.Markdown, state: Any, token: dict[str, Any]) -> list[dict[str, Any]]:
-    """The inline tokens of a block. mistune parses them when it renders: this parses them now, in the same way."""
+    """The inline tokens of a block. mistune parses them when it renders: this parses them now, in the same manner."""
     if "text" in token:
         token["children"] = markdown.inline(token.pop("text").strip(" \r\n\t\f"), state.env)
     children: list[dict[str, Any]] = token.get("children", [])
@@ -362,7 +362,7 @@ def _attributed(markdown: mistune.Markdown, state: Any, quote: dict[str, Any]) -
 
 
 def _mark_project_blocks(markdown: mistune.Markdown, state: Any) -> None:
-    """Mark the top-level blocks that the project layout shows in its own way: facts, image rows, quotes."""
+    """Mark the top-level blocks that the project layout shows in its own manner: facts, image rows, quotes."""
     for token in state.tokens:
         if (
             token["type"] == "list"

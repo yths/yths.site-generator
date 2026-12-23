@@ -3,31 +3,31 @@
 yths-site-generator makes a static website from a folder of Markdown files. The folder structure is the
 structure of the site.
 
-- Each page is one HTML file with its style inside. A browser needs one request for a page.
-- No page loads a file from another location. Each link is relative, thus the site works from a folder
+- Each page is one HTML file that contains its style. A browser gets a page with one request.
+- No page loads a file from a different location. Each link is relative, thus the site operates from a folder
   on a disk and from each path of a server.
 - The colours and the font come from a theme: a folder with two files. Each page follows the light or the
   dark mode of the system of the visitor.
 - The site contains each image in the WebP format if that file is smaller and shows the same picture.
-- With the address of the site, each page tells its address and its preview image, and the site gets a
-  feed, a sitemap and a page for an address that does not exist. Each page has an icon and can end with
+- With the address of the site, each page tells its address and its preview image. The site also gets
+  a feed, a sitemap and a page for an address that does not exist. Each page has an icon and can end with
   your text: the contact, the licence, the imprint.
-- Each page works without JavaScript. With JavaScript, the visitor can select the mode, and the navigation
+- Each page operates without JavaScript. With JavaScript, the visitor can select the mode, and the navigation
   is more compact on a phone.
 
 ## Install
 
-yths-site-generator needs Python 3.14 and [uv](https://docs.astral.sh/uv/).
+Python 3.14 and [uv](https://docs.astral.sh/uv/) are necessary for yths-site-generator.
 
 ```bash
 uv tool install git+https://github.com/yths/yths.site-generator.git
 yths-site-generator --version
 ```
 
-The first command installs the command `yths-site-generator`. The second command shows that it works.
+The first command installs the command `yths-site-generator`. The second command shows that it operates.
 
-Also get the repository. It has the example site and the theme of the example, which you need for a
-first site:
+Also get the repository. It has the example site and the theme of the example. They are necessary for
+a first site:
 
 ```bash
 git clone https://github.com/yths/yths.site-generator.git
@@ -155,14 +155,14 @@ my-site/
 |---|---|
 | A `.md` file is a page. | `name.md` becomes `name.html`. `index.md` becomes `index.html`. |
 | The `# ` heading is the title of the page. | Each page has exactly one `# ` heading, and it is the first heading. Do not skip a level: `###` cannot follow `#`. |
-| A folder with a `.md` file is a section. | If the folder has no `index.md`, the site gets a page with a list of the pages in the folder. Its title is the folder name with a capital first letter: `notes` becomes `Notes`. For another title, write an `index.md`. |
-| A number prefix such as `01-` sets the sequence. | The prefix is removed from the names of pages and folders. Without a prefix, the sequence is alphabetical. |
+| A folder with a `.md` file is a section. | If the folder has no `index.md`, the site gets a page with a list of the pages in the folder. Its title is the folder name with a capital first letter: `notes` becomes `Notes`. For a different title, write an `index.md`. |
+| A number prefix such as `01-` sets the sequence. | In the site, the names of pages and folders do not have the prefix. Without a prefix, the sequence is alphabetical. |
 | A name that starts with `.` or `_` is not in the site. | Use `_draft.md` for a page that is not ready. |
-| Each other file is copied as it is. | Downloads and other files keep their names. An image can get the WebP format: see [Images](#images). |
+| The site contains each other file as it is. | Downloads and other files keep their names. An image can get the WebP format: see [Images](#images). |
 
 ### Links and images
 
-Write each link to the Markdown file or to the folder. The link then also works when you read the files
+Write each link to the Markdown file or to the folder. The link then also operates when you read the files
 in an editor or on a code hosting site:
 
 ```markdown
@@ -193,13 +193,13 @@ The picture stays the same:
 
 | Your file | The file in the site |
 |---|---|
-| PNG or GIF | WebP without loss: each pixel is the same. The build compares the two. A drawing is typically less than half as large. |
+| PNG or GIF | WebP without loss: each pixel is the same. The build compares the two. The file of a drawing is frequently less than half as large. |
 | JPEG | WebP with the quality of `image_quality`, from 1 to 100. A higher value keeps more of the picture and gives a larger file. With `90`, the difference is not visible in typical photographs, and the file is 10 % to 50 % smaller. |
 | WebP, SVG and each other file | The file as it is. |
 
 An image stays as it is, with its name, in each of these conditions:
 
-- The WebP file is not smaller. This is frequent for a JPEG that has a low quality already.
+- The WebP file is not smaller. This is frequent for a JPEG with a low quality.
 - The image moves (an animated GIF or PNG).
 - WebP cannot show the image in the same manner: print colours (CMYK), 16 bits for each channel, a
   gamma that is not that of sRGB, or a photograph with an orientation tag that turns it.
@@ -210,9 +210,9 @@ Consider these effects:
   PNG: the result is then exact.
 - The colour profile stays. Other information of the file does not go into the site, for example the
   camera and the location of a photograph.
-- The build makes each image again each time. For a site with many large photographs, the build needs
-  more time.
-- Two images with the same name, for example `a.png` and `a.jpg`, would get the same WebP name. The build
+- The build makes each image again each time. For a site with many large photographs, the build is
+  slower.
+- Two images with the same name, for example `a.png` and `a.jpg`, get the same WebP name. The build
   stops and names the two files.
 
 With `image_format = "original"`, the site contains each image as it is.
@@ -244,7 +244,7 @@ date: 2027-03-12
 
 | Key | Effect |
 |---|---|
-| `thesis` | The page in one sentence. The essay layout shows it in a block under the title. |
+| `thesis` | The page in one sentence. The essay layout shows it in a block below the title. |
 | `author` | The author, in the line above the title. |
 | `date` | The date as year-month-day, for example `2027-03-12`. It shows in the line above the title. A page with a date is in the [feed](#the-site-on-the-web). |
 
@@ -277,8 +277,8 @@ Set `url` to the address of the site, with `/` at the end, for example `url = "h
 | `404.html` | The page for an address that does not exist: the title of `label_not_found`, the map of the site and a list of the sections. Most servers and hosts show `404.html` of the top folder for such an address. Each link of this page starts at `url`, thus the page works at each address. |
 | A preview image for each page, with `preview_cards = true` | See below. |
 
-A page and the text at the end of each page can link to `feed.xml` and `sitemap.xml`, as to a file in the
-top folder of the content: `[Feed](/feed.xml)`.
+A page can link to `feed.xml` and `sitemap.xml`, as to a file in the top folder of the content:
+`[Feed](/feed.xml)`. The text at the end of each page can also link to them.
 
 With `url = ""`, the site has none of these. Use this for a site that is only on a disk. The names
 `feed.xml`, `sitemap.xml`, `404.html` and the folder `cards/` belong to the generator if the site has an
@@ -350,12 +350,12 @@ Consider these effects:
 ### The preview image
 
 A messenger or a social network that shows a link to a page shows an image with it. With
-`preview_cards = true` and an address, the site has such an image for each page: the title of the site on
-a rule, the title of the page and its thesis or promise, on the highlight colour of the light mode. The
-images are PNG files of 1200 × 630 pixels in the folder `cards/`, approximately 10 kB each.
+`preview_cards = true` and an address, the site has such an image for each page. The image shows the title of
+the site on a rule, the title of the page and its thesis or promise. Its ground is the highlight colour of
+the light mode. The images are PNG files of 1200 × 630 pixels in the folder `cards/`, approximately 10 kB each.
 
-The text has the regular face of [`font_files`](#font-files), with the bold face for the title of the
-site and the italic face for the thesis, if you give them. Without font files, the generator has no file
+The text has the regular face of [`font_files`](#font-files). If you give them, the title of the site
+has the bold face and the thesis has the italic face. Without font files, the generator has no file
 of the theme font: the images then have the font that Pillow contains (Aileron). This is the only place
 where the generator selects a font, and only in an image, not in a page. Give font files to have the font
 of the theme in the images.
@@ -378,11 +378,11 @@ rule. With `footer = ""`, a page has no such text.
 
 ## Page layout
 
-You select the layout of the pages with the setting `layout`. A page can select another layout with the
+You select the layout of the pages with the setting `layout`. A page can select a different layout with the
 key `layout` in its front matter.
 
 The essay layout, the project layout and the spanner navigation use one scale of spaces and rules. Thus
-the navigation and the content start on the same line, and an element that two layouts have (a part, a
+the navigation and the content start on the same line. An element that two layouts have (a part, a
 list, a table, a caption, a margin note) has the same spaces and the same rules in each of them.
 
 ### essay
@@ -396,16 +396,17 @@ text.
 - Each `## ` heading starts a numbered part. If a page has two or more parts, a map of the parts follows
   the thesis. The width of each entry follows the length of its part.
 - The text before the first `## ` heading is an introduction without a number.
-- A margin note shows beside the end of its part.
+- A margin note shows adjacent to the end of its part.
 - An ordered list is a ruled list with letters. A table has rules between its rows. The caption of a
   figure is below a rule.
 - A page in a subsection ends with the previous page and the next page.
 
 Write one highlighted sentence for each part: a reader can read only the thesis and the highlighted
-sentences, and still get the argument. A page without a thesis and without highlights also works.
+sentences, and get the argument. A page without a thesis and without highlights is also correct.
 
-On a screen narrower than 720 px, the numbers move above their headings, the margin notes move below their
-parts, the map of the parts stacks, and a wide table scrolls sideways. On paper, the map and the next page are not printed, and the
+On a screen narrower than 720 px, the numbers move above their headings and the margin notes move below
+their parts. The map of the parts stacks, and a wide table scrolls sideways. On paper, the page does not
+show the map and the next page, and the
 thesis has an outline.
 
 The essay layout uses the words of the settings `label_short_version`, `label_contents` and
@@ -413,8 +414,8 @@ The essay layout uses the words of the settings `label_short_version`, `label_co
 
 ### project
 
-For a page that presents a project that lives somewhere else: code, a product, an object. The essay
-explains an idea; the project page persuades the reader in four steps (the problem, the idea, the proof)
+For a page that presents a project that is at a different location: code, a product, an object. The essay
+explains an idea. The project page persuades the reader in four steps (the problem, the idea, the proof)
 and then sends them to the project with one main link.
 
 ```markdown
@@ -439,7 +440,7 @@ closing: The project itself lives outside this site.
 
 A paragraph with ==the point of this part==.
 
-## The proof | What can be checked
+## The proof | What you can examine
 
 - **0** dependencies
 - **3** levels
@@ -454,18 +455,18 @@ A paragraph with ==the point of this part==.
 
 | Key | Effect |
 |---|---|
-| `promise` | The project in one sentence, in a block of the text colour under the title. |
+| `promise` | The project in one sentence, in a block of the text colour below the title. |
 | `kind` | The kind of page, for example `Case study`, in the line above the title. |
 | `date` | The date as year-month-day, for example `2027-03-12`. It shows in the line above the title. A page with a date is in the [feed](#the-site-on-the-web). |
-| `image`, `image_alt` | The main image and its alternative text. It stands beside the title, cropped to its height. |
+| `image`, `image_alt` | The main image and its alternative text. It is adjacent to the title, and the layout crops it to the height of the title. |
 | `cta_label`, `cta_url` | The one main link: a button in the highlight colour, in a closing block at the end of the page. |
-| `cta_note` | A note under the button that says where it goes. |
-| `secondary_label`, `secondary_url` | A second, quieter link under the button. |
+| `cta_note` | A note below the button that tells where the link goes. |
+| `secondary_label`, `secondary_url` | A second, quieter link below the button. |
 | `closing` | The sentence of the closing block. Without it, the page uses the setting `label_closing`. |
 
-Each key is optional, but some need others: `image` and `image_alt` go together, as do `cta_label` and
-`cta_url`. `cta_note`, `secondary_url` and `closing` need `cta_url`. A link can be a path in the content
-folder (the build checks it), an `http`, `https` or `mailto` URL. A link that leaves the site gets an
+Each key is optional, but some keys go together: `image` with `image_alt`, and `cta_label` with
+`cta_url`. `cta_note`, `secondary_url` and `closing` are possible only with `cta_url`. A link can be a path in the content
+folder (the build does a check of it), an `http`, `https` or `mailto` URL. A link that leaves the site gets an
 arrow.
 
 In the body of a project page:
@@ -479,7 +480,7 @@ In the body of a project page:
 
 The rest is as in the essay layout: highlighted sentences, margin notes, ruled lists, and the previous
 page and the next page. The map of the parts gives equal space to each part, and its last entry leads to
-the closing block. On a screen narrower than 720 px, the main image moves under the promise, and the facts
+the closing block. On a screen narrower than 720 px, the main image moves below the promise, and the facts
 and the image pairs stack. On paper, the two blocks have an outline.
 
 The project layout uses the words of the settings `label_promise`, `label_get`, `label_get_subtitle`,
@@ -497,11 +498,12 @@ The header of each page has the navigation of the site. You select it with the s
 
 ### spanner
 
-The default. It shows the map of the whole site, the same on each page:
+
+The default. It shows the map of the full site, the same on each page:
 
 - The site name is on a block of the highlight colour, as the thesis and the highlighted sentences of a
   page. It is on a rule that spans all sections. Each section is on a rule that spans its
-  subsections. The rule of the current section is dark, and the current subsection is underlined.
+  subsections. The rule of the current section is dark, and the current subsection has a line below it.
 - A section with a long row of subsections gets more of the width, thus the row does not break while
   there is space.
 - Each row has one height and each text has one size. On a touch screen, each row is 44 px high.
@@ -513,9 +515,9 @@ The default. It shows the map of the whole site, the same on each page:
 - On a screen narrower than 720 px, the header shows the site name and the current path. Touch the path to
   open the map. The ticks become a slider: move it to see the page titles, and release it to open the page.
 
-The map has three levels: sections, subsections, and the pages of a subsection. Make a top-level page or
-folder for a section, a page or folder in a section for a subsection, and a page in a subsection for each
-page of the row. A page in a deeper folder is a page of the site, but it is not in the map. Its nearest
+The map has three levels: sections, subsections, and the pages of a subsection. A section is a page or a
+folder at the top level. A subsection is a page or a folder in a section. A page of the row is a page
+in a subsection. A page in a deeper folder is a page of the site, but it is not in the map. Its nearest
 subsection shows as the current one.
 
 The navigation uses the words of the settings `label_browse`, `label_previous` and `label_next`. Write
@@ -540,8 +542,8 @@ effects:
   approximately 125 px on a large screen and 120 px on a phone. The reader sees less of the text at one
   time.
 - In a window lower than 560 px, for example a phone that lies on its side, the navigation does not stay
-  at the top: it would use too much of the height.
-- It needs JavaScript. Without JavaScript, the navigation moves with the page.
+  at the top: there, it uses too much of the height.
+- JavaScript is necessary. Without JavaScript, the navigation moves with the page.
 - On a phone, the open map covers the text until the reader closes it. A map that is higher than the
   window scrolls in itself.
 
@@ -552,25 +554,26 @@ A plain list of the sections, after the site name.
 ## Mode button
 
 With `mode_toggle = true`, the header has a button that switches between the light mode and the dark mode.
-In the spanner navigation, the button is in a box and starts with a half disc. Thus it looks like a
-control, not like an entry of the map.
+In the spanner navigation, the button is in a box and starts with a half disc. Thus it has the appearance of
+a control, not of an entry of the map.
+
 The button shows the mode that it selects: `mode_toggle_label` while the page shows the light mode, and
-`mode_toggle_label_light` while the page shows the dark mode. The browser keeps the choice for all pages of
+`mode_toggle_label_light` while the page shows the dark mode. The browser keeps the selection for all pages of
 the site. To follow the system again, select the mode of the system. Without JavaScript, the button does
 not show.
 
 Some browsers can make each page dark by force. If such a browser tells the page that it prefers a dark
-colour scheme, the site shows its own dark mode, and the light mode that the visitor selects with the
-button stays light. If the browser tells the page that it prefers a light colour scheme, the browser
-changes the colours of the light mode, and a page cannot prevent that. The light mode and the dark mode
-then look almost the same. Set the browser to prefer a dark colour scheme.
+colour scheme, the site shows its own dark mode. The light mode that the visitor selects with the
+button then stays light. If the browser tells the page that it prefers a light colour scheme, the browser
+changes the colours of the light mode. A page cannot prevent that, and the two modes are then almost the
+same. Set the browser to prefer a dark colour scheme.
 
 ## Theme
 
 The theme sets the colours and the font of the site. It is a folder with two files, `config.json` and
 `palette.json`. The setting `theme` gives the path of the folder, relative to `site.toml`.
 
-The generator has no theme of its own and no proposed theme. There are two ways to get one.
+The generator has no theme of its own and no proposed theme. There are two methods to get one.
 
 ### Use the theme of the example
 
@@ -582,16 +585,16 @@ cp -r yths.site-generator/example/theme my-site/theme
 ```
 
 A visitor sees the font of the theme only if they have it installed, or if the site has its font files
-(see [Font files](#font-files)). To use another font, change `family` and `size` in `theme/config.json`.
+(see [Font files](#font-files)). To use a different font, change `family` and `size` in `theme/config.json`.
 
 ### Make a theme
 
-A theme of your own needs the two files.
+The two files are necessary for a theme of your own.
 
-1. **The palette.** Write `theme/palette.json`. The easiest start is a copy of `example/theme/palette.json`:
+1. **The palette.** Write `theme/palette.json`. Start with a copy of `example/theme/palette.json`:
    keep each name and change its colour. The format and the meaning of each name are below. Make sure that
    the text is easy to read in each of the two modes: `foreground` and `foreground_muted` on `background`,
-   and `background` on `highlight`. The generator checks the format of the palette, not its contrast.
+   and `background` on `highlight`. The generator does a check of the format of the palette, not of its contrast.
 
 2. **The font.** Write `theme/config.json` with the family and the size of the font:
 
@@ -624,7 +627,7 @@ correct page:
 | `background` | The ground of the page. |
 | `foreground` | The text. |
 | `foreground_variant` | Text with more weight than `foreground`. |
-| `foreground_muted` | Text that is not read first. |
+| `foreground_muted` | Text that the reader does not read first. |
 | `highlight` | Where the focus is. |
 | `neutral` | Borders and dividers. |
 | `surface` | A wash behind a part of the page. |
@@ -647,18 +650,18 @@ How the site uses the theme:
 |---|---|
 | `background`, `foreground` | The page and its text. |
 | `foreground_muted` | Quotations, captions, labels, margin notes, and the inactive entries of the navigation. |
-| `highlight` | The focus outline, the site name and the current location in the navigation, the thesis block, the highlighted sentences and the main link of a project page. Text on the highlight colour has the `background` colour. |
+| `highlight` | The focus outline. In the navigation: the site name and the current location. In a page: the thesis block, the highlighted sentences and the main link of a project page. Text on the highlight colour has the `background` colour. |
 | `foreground` on `background` | The promise and the closing block of a project page: the colours of the page, inverted. |
 | `neutral` | Borders and dividers, and a step in the navigation that is not available. |
 | `surface`, `surface_variant` | The background of code and of an image that loads, and the thin rules of the navigation and of the layouts. |
 | `font.family` | The font of each page. |
-| `font.size` | The text size, relative to the browser default of 16. A size of 14 is 87.5 %. Thus the font setting of the visitor still changes the size. |
+| `font.size` | The text size, relative to the browser default of 16. A size of 14 is 87.5 %. Thus the font setting of the visitor continues to change the size. |
 
 Each token is also a CSS custom property, for example `var(--foreground)`.
 
 ### Font files
 
-Without font files, the browser uses `font.family` only if the visitor has it installed. Otherwise it uses
+Without font files, the browser uses `font.family` only if the visitor has it installed. If not, it uses
 the family of the setting `font_fallback`. To put the font into the site, add its WOFF2 files:
 
 ```toml
@@ -696,7 +699,7 @@ necessary: if one is missing, `build` stops and names it.
 | `label_browse` | `"Browse"` | The text of the map button on a phone, on a page that is not in a section. |
 | `label_previous` | `"Previous"` | The word for the previous page. |
 | `label_next` | `"Next"` | The word for the next page. |
-| `layout` | `"essay"` | The page layout: `essay`, `project` or `plain`. A page can select another one. |
+| `layout` | `"essay"` | The page layout: `essay`, `project` or `plain`. A page can select a different one. |
 | `label_short_version` | `"The short version"` | The heading of the thesis. |
 | `label_contents` | `"On this page"` | The name of the map of the parts, for screen readers. |
 | `label_position` | `"{index} of {count}"` | The position of a page in its subsection. It must contain `{index}` and `{count}`. |
@@ -771,7 +774,7 @@ Each message starts with the path of `site.toml`.
 | `the first heading must be the '# ' heading` | Move the `# ` heading to the start of the page. |
 | `... follows a heading of level 1. Do not skip a level.` | Use the next level: `##` after `#`, `###` after `##`. |
 | `the link '...' has no target in the content folder` | Correct the path of the link or of the image, or add the file. |
-| `its WebP image gets the name ..., but ... has this name` | Two files would get the same name in the site, for example `a.png` and `a.jpg`. Rename one. |
+| `its WebP image gets the name ..., but ... has this name` | Two files get the same name in the site, for example `a.png` and `a.jpg`. Rename one. |
 | `the site makes ... itself` | A site with `url` makes `feed.xml`, `sitemap.xml`, `404.html` and, with `preview_cards`, the folder `cards/`. Rename your file or folder. With `github_pages` and a domain of your own, the site makes `CNAME`: remove your file. |
 | `the file of the setting footer does not exist` | Make the Markdown file that `footer` names, or set `footer = ""`. |
 | `the text at the end of each page cannot contain a heading` | Remove the heading from the file of `footer`. |
@@ -787,7 +790,7 @@ Each message starts with the path of `site.toml`.
 | `the front matter key '...' is not known` | Use only the keys of the layout. Write the title as the `# ` heading. |
 | `the front matter key '...' has no value` | Give the key a value, or remove the line. |
 | `the layout '...' is not known` | Use `essay`, `project` or `plain`. |
-| `the front matter key '...' is not for the ... layout` | Use the keys of the layout of the page, or select another layout with `layout`. |
+| `the front matter key '...' is not for the ... layout` | Use the keys of the layout of the page, or select a different layout with `layout`. |
 | `the date '...' must be year-month-day` | Write the date as `2027-03-01`: four digits, two digits, two digits, and a day that the calendar has. |
 | `the front matter key '...' needs '...'` | Add the named key, for example `image_alt` for `image`. |
 | `the front matter key '...' must be a path, an http(s) or a mailto URL` | Give a path in the content folder, or a URL that starts with `http://`, `https://` or `mailto:`. |

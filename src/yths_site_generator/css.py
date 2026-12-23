@@ -8,7 +8,7 @@ custom property. A rule uses a token only for the meaning that
 - ``highlight``: where the focus is.
 - ``neutral``: borders and dividers.
 - ``surface``: a wash, here behind code.
-- ``foreground_muted``: text that is not read first, here captions and quotations.
+- ``foreground_muted``: text that the reader does not read first, here captions and quotations.
 
 The hues, the states and ``foreground_variant`` have no use in a page, thus no
 rule uses them. The style sheet sets no width, no spacing and no layout: these are decisions of a design.

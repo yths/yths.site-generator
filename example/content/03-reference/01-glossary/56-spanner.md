@@ -1,5 +1,5 @@
 # Spanner
 
-In table design, a heading that stretches across several columns, set on a rule that spans them. The navigation of this site is built from spanners.
+In a table, a heading that spans two or more columns. It is on a rule that spans them. The navigation of this site uses spanners.
 
 See also: [rule](51-rule.md), [navigation](42-navigation.md).

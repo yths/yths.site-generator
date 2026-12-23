@@ -1,12 +1,11 @@
 """The size of an image, and the image in a smaller format.
 
-The width and the height of each ``img`` let the browser keep the space for the
-image before it loads it, so the page does not move. :func:`size` reads them
-from the header of the file, with the standard library only. A format that is
-not known gives no size.
+With the width and the height of each ``img``, the browser keeps the space for
+the image before it loads it. Thus the page does not move. :func:`size` reads them
+from the header of the file, with the standard library only. An unknown format gives no size.
 
 :func:`webp` gives a PNG, GIF or JPEG image as WebP, which all current browsers
-show. The site must show the same picture as the file of the writer, thus the
+show. The site must show the same picture as the file of the writer. Thus the
 function gives no result if it cannot keep the picture or if WebP is not
 smaller. The site then contains the file as it is.
 """
@@ -24,7 +23,7 @@ CONVERTIBLE = frozenset({".png", ".gif", ".jpg", ".jpeg"})
 #: transparency. WebP does not keep others, for example the CMYK colours of a print file.
 _MODES = frozenset({"1", "L", "LA", "P", "RGB", "RGBA"})
 
-#: The gamma of sRGB, as a PNG file gives it. A browser shows a PNG with another gamma in other colours,
+#: The gamma of sRGB, as a PNG file gives it. A browser shows a PNG with a different gamma in other colours,
 #: and WebP cannot keep that.
 _SRGB_GAMMA = 0.45455
 
@@ -110,12 +109,16 @@ def webp(path: Path, quality: int) -> bytes | None:
     """The image of ``path`` as WebP, or ``None`` if the site must contain the file as it is.
 
     PNG and GIF have each pixel as the writer made it, thus their WebP has exactly the same pixels.
-    JPEG has lost detail already, thus its WebP is made with ``quality`` (1 to 100): a higher value keeps
+    JPEG lost detail before, thus the function makes its WebP with ``quality`` (1 to 100): a higher value keeps
     more of the picture and gives a larger file. The colour profile stays. Other information of the
     file, for example the camera and the location of a photograph, does not go into the site.
 
-    There is no result for a file that is not a PNG, GIF or JPEG image, for an image that moves, for an
-    image that WebP cannot show in the same manner, and if the WebP is not smaller than the file.
+    There is no result in these conditions:
+
+    - The file is not a PNG, GIF or JPEG image.
+    - The image moves.
+    - WebP cannot show the image in the same manner.
+    - The WebP is not smaller than the file.
     """
     try:
         with path.open("rb") as file:
@@ -140,7 +143,7 @@ def webp(path: Path, quality: int) -> bytes | None:
 
 
 def size(path: Path) -> tuple[int, int] | None:
-    """The width and the height of the image in pixels, or ``None`` if the format is not known."""
+    """The width and the height of the image in pixels, or ``None`` for an unknown format."""
     with path.open("rb") as file:
         head = file.read(32)
     found = _png(head) or _gif(head) or _webp(head)

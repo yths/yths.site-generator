@@ -121,7 +121,7 @@ def build(config_path: Path, out_dir: Path | None, force: bool) -> None:
     out = out_dir.resolve()
     sources = (base / config.content, base / config.theme)
     if out == base or out in base.parents or any(out.is_relative_to(source) for source in sources):
-        raise click.ClickException(f"{out_dir} contains the site sources. Use another folder.")
+        raise click.ClickException(f"{out_dir} contains the site sources. Use a different folder.")
     if out_dir.exists() and any(out_dir.iterdir()):
         if not force:
             raise click.ClickException(f"{out_dir} is not empty. Use --force to replace it.")

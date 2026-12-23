@@ -1,16 +1,18 @@
 ---
-thesis: The theme gives every colour and the font; the design only decides where each one goes.
+thesis: The theme gives each colour and the font. The design only gives each one its place.
 ---
 
 # About this site
 
 The colours and the font come from `theme/`, a folder with two files. Each page follows
-the light or the dark mode of the system, and the button in the header lets the reader choose.
+the light or the dark mode of the system, and the reader can select the mode with the button in the
+header.
 
 ## The font
 
 `theme/config.json` gives the font family and its size. This site uses a monospace family at size 12.
-The size is relative to the browser default of 16, so the reader's own font setting still changes it.
+The size is relative to the browser default of 16, thus the font setting of the reader continues to
+change it.
 
 ==Each page uses one font, and shows its structure with size, weight and italics.== If the reader does
 not have the family, the browser uses the fallback of the settings.
@@ -30,9 +32,9 @@ them:
 | `surface` | Code, and the thin rules of the map. |
 | `surface_variant` | The thin rules between the entries of a list. |
 
-<aside>**Try it.** Switch the mode with the button in the header. Every colour on this page changes, and nothing moves.</aside>
+<aside>**Try it.** Switch the mode with the button in the header. Each colour on this page changes, and nothing moves.</aside>
 
-## Printing
+## On paper
 
-On paper, the map of the parts and the link to the next page are not printed, because a reader cannot
-follow them. The thesis gets an outline instead of a coloured block, to save ink.
+On paper, the page does not show the map of the parts and the link to the next page, because a reader
+cannot follow them. The thesis has an outline, not a coloured block. This uses less ink.

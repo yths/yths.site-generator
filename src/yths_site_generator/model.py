@@ -53,7 +53,7 @@ class Rendered:
     title: str
     #: The HTML of the content, with the marks of :func:`yths_site_generator.markdown.marker`.
     body: str
-    #: Where the HTML comes from: a Markdown file, or ``None`` for a generated list.
+    #: Where the HTML comes from: a Markdown file, or ``None`` for a list that the build makes.
     source: PurePosixPath | None = None
     #: The values of the front matter.
     meta: dict[str, str] = field(default_factory=dict)

@@ -18,7 +18,7 @@ An unordered list keeps its bullets, and a list can contain a list:
   - [Back to the start](../index.md)
 - A last point
 
-An ordered list inside a list keeps its numbers:
+An ordered list in a list keeps its numbers:
 
 - Steps
   1. Write the page.
@@ -32,11 +32,11 @@ A link that starts with `/` starts at the content folder:
 - [The first note](01-first.md), a page in the same folder
 - [The series](03-series/), a folder
 - [About this site](/04-about-this-site/index.md), from the content folder
-- [The checklist](../downloads/checklist.txt), a file to download, copied as it is
+- [The checklist](../downloads/checklist.txt), a file to download, which the site contains as it is
 
 ## Images
 
-An inline image ![a grey square](../images/square.png) sits in a sentence. An image alone in a paragraph,
+An inline image ![a grey square](../images/square.png) is in a sentence. An image alone in a paragraph,
 without a title, is a block:
 
 ![Grey lines in three columns: narrow, medium and wide](../images/measure.png)

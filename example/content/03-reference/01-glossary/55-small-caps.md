@@ -1,5 +1,5 @@
 # Small caps
 
-Capital letters drawn at about the height of the lower-case letters. They suit abbreviations in running text, because they do not shout.
+Capital letters that are approximately as high as the lower-case letters. They are correct for abbreviations in continuous text, because they are not loud.
 
 See also: [x-height](66-x-height.md), [font](21-font.md).

@@ -1,5 +1,5 @@
 # Ligature
 
-Two or more letters joined into one glyph, such as *fi* or *fl*, so that their parts do not collide.
+Two or more letters that are one glyph, for example *fi* or *fl*. Thus their parts do not touch.
 
 See also: [glyph](23-glyph.md), [kerning](33-kerning.md).

@@ -1,7 +1,7 @@
 """The parameters that the user sets.
 
 Each parameter is a decision about the site that the generator cannot make.
-There are no hidden defaults. A configuration is complete or it is rejected.
+There are no hidden defaults. A configuration is complete, or the generator rejects it.
 Each parameter has a proposed value, which the interactive mode offers and the
 user confirms or replaces.
 
@@ -26,8 +26,8 @@ GENERIC_FAMILIES = ("serif", "sans-serif", "monospace", "system-ui", "ui-serif",
 NAVIGATIONS = ("spanner", "list")
 
 #: The layouts of a page. ``essay`` shows the thesis, a map of the parts, numbered
-#: parts with margin notes, and the next page. ``project`` presents a project that lives elsewhere: the
-#: promise beside the main image, numbered parts with facts, image rows and quotes, and one link to the
+#: parts with margin notes, and the next page. ``project`` presents a project at a different location: the
+#: promise adjacent to the main image, numbered parts with facts, image rows and quotes, and one link to the
 #: project. ``plain`` shows the content as it is.
 LAYOUTS = ("essay", "project", "plain")
 
@@ -138,7 +138,7 @@ class Parameter:
         return value
 
 
-#: Every parameter, in the sequence of the questions and of the file.
+#: Each parameter, in the sequence of the questions and of the file.
 PARAMETERS: tuple[Parameter, ...] = (
     Parameter(
         "title",
@@ -167,15 +167,15 @@ PARAMETERS: tuple[Parameter, ...] = (
         "github_pages",
         False,
         "Make the site ready for GitHub Pages",
-        "The site then gets the file .nojekyll: GitHub Pages publishes each file as it is. If url is the address "
-        "of your own domain without a path, for example https://example.org/, the site also gets the file CNAME "
-        "with the name of that domain. Select no for each other server.",
+        "The site then gets the file .nojekyll: GitHub Pages publishes each file as it is. The address in url "
+        "can be your own domain without a path, for example https://example.org/. Then the site also gets the "
+        "file CNAME with the name of that domain. Select no for each other server.",
     ),
     Parameter(
         "content",
         "content",
         "Folder with the Markdown files, relative to this file",
-        "Each .md file becomes a page. Each other file is copied as it is.",
+        "Each .md file becomes a page. The site contains each other file as it is.",
     ),
     Parameter(
         "theme",
@@ -286,9 +286,10 @@ PARAMETERS: tuple[Parameter, ...] = (
         "essay",
         "Layout of a page",
         "essay shows the thesis, a map of the parts, numbered parts (one for each "
-        "'## ' heading) with margin notes, and the next page. project presents a project that lives elsewhere: "
-        "the promise beside the main image, numbered parts with facts, image rows and quotes, and one link to "
-        "the project. plain shows the content as it is. A page can select another layout in its front matter.",
+        "'## ' heading) with margin notes, and the next page. project presents a project at a different location. "
+        "It shows the promise adjacent to the main image, and numbered parts with facts, image rows and quotes. "
+        "It ends with one link to the project. plain shows the content as it is. A page can select a different "
+        "layout in its front matter.",
         choices=LAYOUTS,
     ),
     Parameter(
@@ -345,7 +346,8 @@ PARAMETERS: tuple[Parameter, ...] = (
         True,
         "Show a button that switches between the light mode and the dark mode",
         "Without the button, each page follows the mode of the system. With the button, the browser keeps the "
-        "choice for all pages. The button needs JavaScript. Without JavaScript, the page shows no button.",
+        "selection for all pages. JavaScript is necessary for the button. Without JavaScript, the page shows no "
+        "button.",
     ),
     Parameter(
         "mode_toggle_label",
@@ -406,7 +408,7 @@ class SiteConfig:
 
     @classmethod
     def proposed(cls, title: str | None = None) -> SiteConfig:
-        """The configuration with every proposed value. ``title`` replaces the proposed title."""
+        """The configuration with each proposed value. ``title`` replaces the proposed title."""
         values: dict[str, Any] = {parameter.name: parameter.proposed for parameter in PARAMETERS}
         if title:
             values["title"] = title
@@ -414,7 +416,7 @@ class SiteConfig:
 
     @classmethod
     def from_mapping(cls, values: dict[str, Any]) -> SiteConfig:
-        """Build a configuration. Every parameter must be present, and no other key."""
+        """Build a configuration. Each parameter must be present, and no other key."""
         missing = [parameter.name for parameter in PARAMETERS if parameter.name not in values]
         unknown = [name for name in values if name not in BY_NAME]
         if missing:

@@ -10,7 +10,7 @@ Token                               Meaning
 ``background``                      The ground of the page.
 ``foreground``                      The text.
 ``foreground_variant``              Text with more weight than ``foreground``.
-``foreground_muted``                Text that is not read first.
+``foreground_muted``                Text that the reader does not read first.
 ``highlight``                       Where the focus is.
 ``neutral``                         Borders and dividers.
 ``surface``                         A wash behind a part of the page.

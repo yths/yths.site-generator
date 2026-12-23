@@ -1,4 +1,4 @@
 # Notes on the images
 
-The images of the series are drawings made for this example. Each is a PNG with sixteen colours or fewer,
-so each file is a few kilobytes. The photograph on the [page of figures](../../04-figures.md) is a JPEG.
+The images of the series are drawings for this example. Each is a PNG with a maximum of sixteen colours,
+thus each file is small. The photograph on the [page of figures](../../04-figures.md) is a JPEG.

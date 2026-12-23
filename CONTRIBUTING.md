@@ -13,10 +13,11 @@ uv run pytest
 
 ## Rules
 
-1. **No design decision in the content style.** The generator does not choose a colour, a font, a width or
+1. **No design decision in the content style.** The generator does not select a colour, a font, a width or
    a spacing for the content. A colour or a font comes from the theme. A rule in `css.py` uses a token only
-   for its meaning in `vocabulary.py`. The spanner navigation is a fixed
-   design: its sizes are part of it, but its colours are theme tokens and its font is the theme font. The
+   for its meaning in `vocabulary.py`.
+
+   The spanner navigation is a fixed design: its sizes are part of it, but its colours are theme tokens and its font is the theme font. The
    same is true of the essay and the project layout. These three take each space and each rule from the
    scale in `scale.py`: do not write a length for a margin, a padding, a gap or a border into their styles.
    A rule that the two layouts have in common is in `SHARED_CSS` of `layout.py`, and only there.
@@ -27,11 +28,11 @@ uv run pytest
    Collect all problems before you stop, and name the file of each problem.
 4. **Nothing from other locations.** A page loads only files of the site, with relative links. Do not add
    a CDN or a remote font.
-5. **JavaScript is an addition.** Each page works without JavaScript. A script is inline and small. The
+5. **JavaScript is an addition.** Each page operates without JavaScript. A script is inline and small. The
    scripts are the mode button and the phone behaviour of the spanner navigation.
 6. **One request for a page.** The style sheet is in the page. Images have a width and a height.
 7. **No dependency on a theme.** The generator has no theme of its own. `vocabulary.py` gives the names of
-   the tokens and the meaning of each, and `theme.py` checks a theme against them. The format is one fixed
+   the tokens and the meaning of each, and `theme.py` does a check of a theme against them. The format is one fixed
    set of names: do not add a token for one design.
 
 ## Text
@@ -52,7 +53,7 @@ src/yths_site_generator/
   config.py       the parameters that the user sets, and the configuration file
   errors.py       BuildError: a problem that the user can correct
   vocabulary.py   the token names of a theme palette, and the meaning of each
-  theme.py        read and check a theme
+  theme.py        read a theme and do a check of it
   css.py          the style sheet: the tokens as custom properties, and the rules that use them
   content.py      find the pages, the sections and the other files
   model.py        Page, Asset, Section and Rendered

@@ -1,53 +1,57 @@
 ---
-thesis: A page that moves while it loads breaks the trust of the reader before they begin.
+thesis: A page that moves while it loads breaks the trust of the reader before the first word.
 author: A. Writer
 date: 2026-11-27
 ---
 
 # Pages that do not move
 
-You start to read, and the text jumps down by half a screen. An image has arrived above it, or an
-advertisement, or a font. You find your place again, and it jumps again. Few things on the web feel as
-careless, and few are as easy to prevent.
+You start to read, and the text moves down by half a screen. An image came above it, or an
+advertisement, or a font. You find your place again, and the text moves again. This is a careless
+effect, and it is easy to prevent.
 
-## Why pages jump
+## Why pages move
 
-A browser shows a page before all of its files have arrived. That is good: the reader sees text sooner.
-But each file that arrives late can change the layout. ==An image without a known size takes no space
-until it arrives, and then pushes everything below it down.== A web font that arrives late can change the
-width of every line, and so the height of every paragraph.
+A browser shows a page before it has all files of the page. That is good: the reader sees text earlier.
+But each file that comes late can change the layout. ==An image without a known size uses no space until
+it comes. Then it pushes all content below it down.== A web font that comes late can change the width of
+each line, and thus the height of each paragraph.
 
-![Two pages: on the left, text moves down when an image arrives; on the right, a box keeps the space](../../images/layout-shift.png "Left: the image arrives late and pushes the text. Right: the space is kept from the start.")
+![Two pages. On the left, text moves down when an image comes. On the right, a box keeps the space](../../images/layout-shift.png "Left: the image comes late and pushes the text. Right: the page keeps the space from the start.")
 
-<aside>**Layout shift.** A movement of visible content that the reader did not cause, for example by an image that loads late.</aside>
+<aside>**Layout shift.** A movement of visible content that the reader did not cause, for example when an image loads late.</aside>
 
-## Keeping the space
+## Keep the space
 
-The cure for images is old and simple: give each image its width and height in the HTML. The browser then
-keeps a box of the right shape before the image arrives, and nothing moves when it does.
+The solution for images is old and simple: give each image its width and its height in the HTML. The
+browser then keeps a box of the correct shape before the image comes. Nothing moves when it comes.
 
 ```html
 <img src="dusk.jpg" alt="Hills under an evening sky"
      width="1600" height="900" loading="lazy" decoding="async">
 ```
 
-This generator reads the size from each image file and writes it into the page, so the writer never has to.
-It also adds `loading="lazy"`, so an image far down the page loads only when the reader comes near it.
+This generator reads the size from each image file and writes it into the page. Thus the writer does not
+do this work. The generator also adds `loading="lazy"`. Thus an image far down the page loads only when
+the reader comes near it.
 
-### Fonts and other late arrivals
+### Fonts and other late files
 
-A font is harder, because the browser cannot know its widths before it has it. Three habits help:
+A font is more difficult, because the browser does not know its widths before it has the font. Three
+rules help:
 
-1. Put the font files on the same site, so they arrive as fast as the page.
-2. Tell the browser early which font file it will need, so it starts to load it at once.
-3. Choose a fallback font with similar widths, so the swap moves the text as little as possible.
+1. Put the font files on the same site. Then they come as fast as the page.
+2. Tell the browser early which font file is necessary. Then it starts to load the file immediately.
+3. Select a fallback font with almost the same widths. Then the change of font moves the text only a
+   small distance.
 
-## Fewer requests, less waiting
+## One request, no delay
 
-The fastest file is the one the browser does not have to request. Each page of this site has its style
-and its small scripts inside it, so a page needs one request to show, and none of it comes from another
-site. ==A page that has all it needs in one file cannot wait for a slow server somewhere else.==
+The fastest file is a file that the browser does not request. Each page of this site contains its style
+and its small scripts. Thus a page shows after one request, and no part of it comes from a different
+site. ==A page that has all its parts in one file cannot wait for a slow server at a different
+location.==
 
-None of this is visible when it works. The reader opens the page, the text is there, and it stays where it
-is. That is the point of the whole series: ==a quiet page is not one with less in it, but one that never
-makes the reader work to find their place.==
+None of this is visible when it operates correctly. The reader opens the page, the text is there, and it stays there.
+That is the point of the full series: ==a quiet page does not have less content. It is a page on which
+the reader finds the correct place without work.==

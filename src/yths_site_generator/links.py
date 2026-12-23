@@ -6,7 +6,7 @@ from urllib.parse import quote
 
 
 def href(page: PurePosixPath, target: PurePosixPath) -> str:
-    """The relative URL from ``page`` to ``target``. Both are paths relative to the site root."""
+    """The relative URL from ``page`` to ``target``. The two are paths relative to the site root."""
     return quote(posixpath.relpath(str(target), str(page.parent)))
 
 

@@ -1,6 +1,6 @@
 """The files that tell other programs what the site contains: the feed and the sitemap.
 
-Both need the address of the site, because each of their links is a full address.
+The address of the site is necessary for the two, because each of their links is a full address.
 
 The feed (Atom) has one entry for each page with a date, the newest first. A feed reader shows a new
 entry to each person who follows the site. An entry has the title, the address, the date, the author
@@ -8,7 +8,7 @@ and, as its summary, the thesis or the promise of the page.
 
 The sitemap has the address of each page. A search engine reads it to find all pages.
 
-The date of a page is a day without a time. The feed needs a time, thus each entry has the start of
+The date of a page is a day without a time. A time is necessary in the feed, thus each entry has the start of
 its day in UTC. The files have no time of the build: the same content gives the same files.
 """
 
@@ -64,7 +64,7 @@ def atom(config: SiteConfig, pages: Sequence[Rendered], feed: str, subtitle: str
             f'<link rel="alternate" type="text/html" href={quoteattr(link)}/>',
             f"<published>{time}</published>",
             f"<updated>{time}</updated>",
-            # Each entry needs an author. A page without one has the name of the site.
+            # An author is necessary in each entry. A page without one has the name of the site.
             f"<author><name>{escape(page.meta.get('author', config.title))}</name></author>",
         ]
         if text := summary(page):

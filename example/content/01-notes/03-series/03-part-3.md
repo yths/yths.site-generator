@@ -11,24 +11,24 @@ sentences and margin notes, and the next page.
 
 ## The line before the label
 
-Before a reader takes in a single word of a page, they have already read its lines. ==A rule drawn under a heading says, without language, that everything beneath it belongs together.== It is the oldest device in the typographer's kit and still the cheapest.
+Before a reader reads the first word of a page, the reader reads its lines. ==A rule below a heading tells, without words, that all elements below it belong together.== The rule is the oldest tool of the typographer, and it has the lowest cost.
 
-Tables have worked this way for a very long time. A heading sits on a rule, the rule spans its columns, and nobody needs to be told which figures answer to which name.
+Tables used this for a very long time, and they use it now. A heading is on a rule, and the rule spans its columns. Thus the reader knows which numbers belong to which name.
 
-<aside>**Term.** In table design, a heading that stretches across several columns is called a spanner.</aside>
+<aside>**Term.** In a table, a heading that spans two or more columns is a spanner.</aside>
 
 ## Position is meaning
 
-We tend to reach for colour, weight and size to show importance. ==Position does the same work more quietly.== What sits above contains what sits below; what sits to the left comes first. A layout that keeps those two promises can afford to be almost silent everywhere else.
+Designers frequently use colour, weight and size to show that an element is important. ==Position does the same work with less noise.== An element contains the elements below it. An element on the left comes before the elements on its right. A layout that obeys these two rules can be almost silent in all other places.
 
-The opposite is also true. When structure is hidden behind a button, every other element has to shout to compensate.
+The opposite is also true. When a button hides the structure, each other element must be loud to replace it.
 
-## Three habits worth keeping
+## Three rules to keep
 
-1. Let every parent span its children, and nothing else.
-2. Change colour to mark the current place; never change size, or the page will move.
-3. Reserve space for what may appear, so that arriving is never a jolt.
+1. Let each parent span its children, and nothing else.
+2. Change the colour to mark the current place. Do not change the size, because then the page moves.
+3. Keep space for an element that can come later. Then nothing moves when it comes.
 
-None of this is new. That is rather the point: ==a reader who has seen a table, a timetable or a ruled notebook already knows how to use it.==
+None of this is new, and that is the point: ==a reader who knows a table, a timetable or a ruled notebook knows how to use it.==
 
-<aside>**This site.** The map at the top of each page follows the three habits. Each rule spans its children, the current place is a colour, and the space for the ticks is always there.</aside>
+<aside>**This site.** The map at the top of each page obeys the three rules. Each rule spans its children, the current place is a colour, and the space for the ticks is always there.</aside>

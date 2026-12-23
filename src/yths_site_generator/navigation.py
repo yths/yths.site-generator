@@ -1,19 +1,20 @@
-"""The site navigation: the tree of the site, and the two ways to show it.
+"""The site navigation: the tree of the site, and the two methods to show it.
 
 The tree has three levels below the site: sections, subsections and pages.
 A top-level page or folder of the content is a section. A page or a folder in
 a section is a subsection. A page in a subsection is an item. A deeper page
-is not in the tree; its nearest subsection counts as the current one.
+is not in the tree. Its nearest subsection counts as the current one.
 
 ``list`` is a plain list of the sections.
 
-``spanner`` is a map of the whole site, rendered when the site is built.
-Each parent sits on a rule that spans its children: the site name spans the
-sections, a section spans its subsections, and the items of the current
-subsection are a row of ticks with previous and next, one tick for each item,
-how many there are. All sections and
-subsections are always visible, so the layout is the same on each page. A
-selection changes only a colour, never a size, so nothing moves. A section
+``spanner`` is a map of the full site, which the build renders.
+Each parent is on a rule that spans its children: the site name spans the
+sections, and a section spans its subsections. The items of the current
+subsection are a row of ticks with previous and next. Each item has one tick,
+for each number of items.
+
+All sections and subsections are always visible, thus the layout is the same on each page. A
+selection changes only a colour, never a size, thus nothing moves. A section
 with a long row of subsections gets more of the width, thus the row does not
 break while there is space.
 
@@ -25,8 +26,8 @@ With the setting ``navigation_sticky``, the navigation stays at the top of the
 window while the page scrolls. With the setting ``navigation_title_case``, each
 word of the navigation shows with a capital first letter.
 
-The colours are tokens of the theme, the font is the font of the theme, and
-the spaces and the rules are those of :mod:`yths_site_generator.scale`.
+The colours are tokens of the theme, and the font is the font of the theme.
+The spaces and the rules are those of :mod:`yths_site_generator.scale`.
 """
 
 import json
@@ -80,7 +81,7 @@ class Location:
 
 
 def locate(tree: Tree, page: PurePosixPath) -> Location:
-    """The location of ``page``. A page below the tree is located at its nearest entry."""
+    """The location of ``page``. A page below the tree has the location of its nearest entry."""
     for s, section in enumerate(tree.sections):
         if not section.contains(page):
             continue
@@ -213,7 +214,7 @@ def spanner(page: PurePosixPath, tree: Tree, config: SiteConfig, mode_button: st
     return f"<header>\n{html}</nav>\n</header>\n"
 
 
-#: Before the browser draws the page: mark that JavaScript runs, so the phone layout does not change after
+#: Before the browser draws the page: mark that JavaScript runs, thus the phone layout does not change after
 #: the first paint.
 SPANNER_HEAD = 'document.documentElement.classList.add("sn-js")'
 
@@ -230,11 +231,15 @@ SPANNER_BODY = (
     'r.addEventListener("change",()=>{const e=i[r.value-1];if(e)location.href=e[1]})})()'
 )
 
-#: The style of the spanner navigation. Theme tokens: ``foreground`` is the ink of the text, of the open
-#: rules and of the ticks; ``foreground_muted`` the text of the inactive subsections and of previous and
-#: next; ``neutral`` a disabled step; ``surface_variant`` each other rule; ``highlight`` marks the current
-#: location (the block of the site name, the underline, the current tick). It is never the colour of text:
-#: the site name on its block has the colour ``background``, as a highlighted sentence in the text of a page.
+#: The style of the spanner navigation. Theme tokens:
+#:
+#: - ``foreground``: the ink of the text, of the open rules and of the ticks.
+#: - ``foreground_muted``: the text of the inactive subsections and of previous and next.
+#: - ``neutral``: a disabled step.
+#: - ``surface_variant``: each other rule.
+#: - ``highlight``: the current location (the block of the site name, the underline, the current tick).
+#:   It is never the colour of text: the site name on its block has the colour ``background``, as a
+#:   highlighted sentence in the text of a page.
 #:
 #: The spaces and the rules are those of :mod:`yths_site_generator.scale`. Each row has one height. The row
 #: is higher for a finger than for a mouse.
@@ -326,12 +331,12 @@ transform:none}}
 
 
 #: The lowest window in which the navigation stays at the top. In a lower window, for example a phone that
-#: lies on its side, the navigation would use too much of the height.
+#: lies on its side, the navigation uses too much of the height there.
 STICKY_HEIGHT = 560
 
-#: The style of a navigation that stays at the top of the window while the page scrolls. It needs
-#: JavaScript: the script below measures the navigation, and without that measure the target of a link in
-#: the page would stop below the navigation, where the reader cannot see it. ``scroll-padding-top`` keeps
+#: The style of a navigation that stays at the top of the window while the page scrolls. JavaScript is
+#: necessary: the script below measures the navigation. Without that measure, the target of a link in the
+#: page stops below the navigation, where the reader cannot see it. ``scroll-padding-top`` keeps
 #: the target of such a link, and the element with the focus, below the navigation. On a phone, an open map
 #: that is higher than the window scrolls in itself. On paper, the navigation is at the start of the page.
 STICKY_CSS = f"""\
@@ -342,7 +347,7 @@ html{{scroll-padding-top:var(--sn-height,0px)}}
 }}
 @media print{{.sn-js body>header{{position:static}}}}"""
 
-#: At the end of the body: give the height of the navigation that stays at the top to the style, and keep
+#: At the end of the body: give the height of the navigation that stays at the top to the style. Keep
 #: it correct when the navigation or the window changes its size. A page that opens at a target shows the
 #: target below the navigation.
 STICKY_BODY = (

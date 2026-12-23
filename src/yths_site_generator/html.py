@@ -1,12 +1,12 @@
 """The frame of each page: the document, the head, the header and the navigation.
 
-Each page is one HTML file with its style sheet inline: the browser needs one
-request for the page. Each link of the frame is relative, so the site works
+Each page is one HTML file with its style sheet inline: the browser gets the
+page with one request. Each link of the frame is relative, thus the site operates
 from a folder and from each path of a server.
 
 The JavaScript is inline in the page, and it is an addition: without
 JavaScript, the page follows the mode of the system, shows no mode button,
-and each link of the navigation works.
+and each link of the navigation operates.
 
 The head also tells other programs what the page is: its description (the
 thesis or the promise), the icon of the site and, if the site has an address,
@@ -46,7 +46,7 @@ body>footer p+p{margin-top:var(--gap-2)}
 #: The key in ``localStorage`` for the mode that the visitor selects.
 MODE_KEY = "mode"
 
-#: In the head, before the browser draws the page: apply the stored mode, so the page does not flash.
+#: In the head, before the browser draws the page: apply the stored mode, thus the page does not flash.
 MODE_HEAD = (
     f'try{{const m=localStorage.getItem("{MODE_KEY}");'
     'if(m==="light"||m==="dark")document.documentElement.dataset.mode=m}catch{}'
@@ -54,7 +54,7 @@ MODE_HEAD = (
 
 #: At the end of the body: show the button and connect it. The button shows the mode that it selects:
 #: its text in the page names the dark mode, and its attribute ``data-light`` names the light mode. A
-#: choice equal to the system mode removes the stored mode, thus the page follows the system again. The
+#: selection equal to the system mode removes the stored mode, thus the page follows the system again. The
 #: theme colour of the browser follows.
 MODE_BODY = (
     '(()=>{const r=document.documentElement,b=document.getElementById("mode-toggle"),'

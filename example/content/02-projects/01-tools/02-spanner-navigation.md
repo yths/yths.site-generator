@@ -1,10 +1,10 @@
 ---
 layout: project
-promise: Show the whole site, quietly, on every page.
+promise: Show the full site on each page, without noise.
 kind: Component
 date: 2026-11-20
 image: /images/projects/spanner-hero.jpg
-image_alt: A phone with the map of this site open under the site name
+image_alt: A phone with the map of this site open below the site name
 cta_label: Read the source
 cta_url: https://github.com/yths/yths.site-generator/blob/main/src/yths_site_generator/navigation.py
 cta_note: Opens the navigation module on github.com
@@ -17,30 +17,30 @@ closing: The navigation is part of the generator, and each site gets it.
 
 ## The problem | Why it exists
 
-A site with forty pages usually shows a visitor five words and a button. Everything else is a guess.
-==People cannot choose what they cannot see.==
+A site with forty pages usually shows a visitor five words and a button. The visitor must guess the other
+content. ==You cannot select what you cannot see.==
 
-Hiding the structure also makes every other element work harder: bigger labels, louder colours, more
-animation, all to say what a visible map would have said for free.
+A hidden structure also gives more work to each other element: larger labels, louder colours and more
+animation. All of these tell what a visible map tells without cost.
 
 ## The idea | How it answers that
 
-Tables solved this long ago: put the heading on a rule and let the rule span what belongs to it.
-==Spanner applies that one device to a whole site.== The site name spans the sections, each section spans
-its subsections, and the pages inside become a row of ticks.
+Tables solved this a long time ago: put the heading on a rule, and let the rule span what belongs to the
+heading. ==Spanner uses that one tool for a full site.== The site name spans the sections, each section
+spans its subsections, and the pages of a subsection become a row of ticks.
 
 ![Before. A header with a menu button and nothing else](/images/projects/spanner-before.png)
-![After. The same page with the whole map above the title](/images/projects/spanner-after.jpg)
+![After. The same page with the full map above the title](/images/projects/spanner-after.jpg)
 
-<aside>**Spanner.** In table design, a heading that stretches across several columns, set on a rule that spans them.</aside>
+<aside>**Spanner.** In a table, a heading that spans two or more columns. It is on a rule that spans them.</aside>
 
-## The proof | What can be checked
+## The proof | What you can examine
 
-- **0** clicks to see the whole site on a large screen
+- **0** clicks to see the full site on a large screen
 - **3** levels: sections, subsections and pages
 - **66** pages in the longest row of ticks of this site
 
-==Every entry is a plain link, so the map works with JavaScript switched off.== The current place only
-changes colour, so the layout is the same on every page.
+==Each entry is a plain link, thus the map operates without JavaScript.== The current place changes only
+its colour, thus the layout is the same on each page.
 
 The [glossary](../../03-reference/01-glossary/) of this site has 66 pages: open it to see that row.

@@ -4,9 +4,9 @@ The folder structure is the structure of the site:
 
 - ``name.md`` becomes ``name.html``, ``index.md`` becomes ``index.html``.
 - A folder becomes a folder. A folder with Markdown files is a section.
-- A number prefix such as ``01-`` sets the sequence and is removed from the
-  name of a Markdown file or of a folder. Other files keep their names.
-- Names that start with ``.`` or ``_`` are skipped.
+- A number prefix such as ``01-`` sets the sequence. In the site, the name of a
+  Markdown file or of a folder does not have it. Other files keep their names.
+- A name that starts with ``.`` or ``_`` is not in the site.
 """
 
 import re

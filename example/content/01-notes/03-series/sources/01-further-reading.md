@@ -1,14 +1,14 @@
 # Further reading
 
-This page is in a folder inside the subsection *Quiet interfaces*. It is on the site, and links reach it,
+This page is in a folder in the subsection *Quiet interfaces*. It is on the site, and links reach it,
 but it is not in the map: the map has three levels. The map shows its nearest subsection as the current
 one.
 
 ## On typography
 
 - The measure of a line, the colour of a text, and the use of rules are the subject of most classic
-  guides to book typography. Read any one of them; they agree more than they differ.
-- Guides to table design explain the spanner heading and the use of rules instead of boxes.
+  guides to book typography. Read one of them: they agree more than they differ.
+- Guides to table design explain the spanner heading and the use of rules as an alternative to boxes.
 
 ## On the web
 

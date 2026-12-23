@@ -20,7 +20,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
   JPEG image gets the quality of `image_quality`. Each link follows the new file name. The `build`
   command tells how many images it converted and how much smaller they are. Pillow is a new dependency.
 - The parameter `url`, the address of the site on the web. With it, each page tells its address and its
-  preview image to other programs, and the site gets `feed.xml` (an Atom feed of the pages with a date),
+  preview image to other programs. The site also gets `feed.xml` (an Atom feed of the pages with a date),
   `sitemap.xml` and `404.html`, the page for an address that does not exist. The parameter
   `label_not_found` is its title.
 - The parameter `preview_cards`: a preview image for each page, with the title and the thesis on the
@@ -29,13 +29,14 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
   example `docs` for GitHub Pages. Before, the folder was `out` in the current folder unless the option
   `--out` gave a different one. The option `--out` replaces the setting for one build.
 - The parameter `github_pages`: the site gets the file `.nojekyll`, and GitHub Pages publishes each file
-  as it is. If `url` is the address of a domain of your own without a path, the site also gets the file
-  `CNAME` with the name of that domain. Thus a build into the folder `docs/` of a repository is a site
+  as it is. The address in `url` can be a domain of your own without a path. Then the site also gets the
+  file `CNAME` with the name of that domain. Thus a build into the folder `docs/` of a repository is a site
   that GitHub Pages can publish.
 - The parameter `footer`: a Markdown file with the text at the end of each page, for example the
   contact, the licence and the link to the imprint.
 - In each page: the thesis or the promise as its description, and the icon of the site (the first
-  letter of the title on the highlight colour). The icon is in the page and needs no request.
+  letter of the title on the highlight colour). The icon is in the page, thus the browser sends no request
+  for it.
 - The spanner navigation, the default: a map of the sections and subsections, with the pages of the
   current subsection as a row of ticks. On a phone, the map opens from the current path and the ticks
   become a slider. The parameters `navigation`, `label_browse`, `label_previous` and `label_next` are new.
@@ -48,41 +49,41 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 - The essay layout, the default: the thesis, a map of the parts and numbered parts with margin notes. It
   also has highlighted key sentences, ruled lists and tables, and the previous and the next page. The parameters
   `layout`, `label_short_version`, `label_contents` and `label_position` are new.
-- The project layout, for a page that presents a project that lives elsewhere: the promise beside the
-  main image, numbered parts with subtitles, rows of facts, image rows and quotes, and a closing block
+- The project layout, for a page that presents a project that is at a different location: the promise adjacent to the
+  main image and numbered parts with subtitles. It also has rows of facts, image rows and quotes, and a closing block
   with one main link. A page selects it with `layout: project` in its front matter. The parameters
   `label_promise`, `label_get`, `label_get_subtitle` and `label_closing` are new.
 - Front matter with the keys `thesis`, `author` and `date`, and `layout` to select the layout of one page.
 - `==text==` for a highlighted sentence, and a top-level `<aside>` block for a margin note.
 - An optional mode button that switches between the light mode and the dark mode. The button shows the
-  mode that it selects. The browser keeps the choice for all pages. The parameters `mode_toggle`,
+  mode that it selects. The browser keeps the selection for all pages. The parameters `mode_toggle`,
   `mode_toggle_label` and `mode_toggle_label_light` are new.
 
 ### Changed
 
 - The `date` of the front matter must be year-month-day, for example `2027-03-01`. Before, it was a text
-  that the page showed as it was. The feed and the sitemap need a date that a program can read. The page
+  that the page showed as it was. A date that a program can read is necessary for the feed and the sitemap. The page
   shows the date in a `time` element.
 - The spanner navigation, the essay layout and the project layout use one scale of spaces and rules. The
   navigation and the content start on the same line. The two layouts have the same spaces, the same rules
   and the same caption of a figure (below a rule) for each element that they have in common.
-- The spanner navigation needs about half of its height: each row has one height and each text has one
+- The spanner navigation uses approximately half of its height: each row has one height and each text has one
   size, and a section with a long row of subsections gets more of the width. On a touch screen, each row
   stays 44 px high. Each rule of the navigation stays between the edges of the content.
 - In the spanner navigation, a subsection with more than 60 pages shows a row of ticks, as each other
   subsection. Before, it showed a slider. On a phone, each subsection keeps the slider.
 - In the spanner navigation, the site name is on a block of the highlight colour, as the thesis and the
   highlighted sentences of a page. Before, a dot of that colour was before the name.
-- In the spanner navigation, the mode button is in a box and starts with a half disc, thus it does not
-  look like an entry of the map. On a phone, the current path gets shorter before the site name does.
+- In the spanner navigation, the mode button is in a box and starts with a half disc. Thus it does not
+  have the appearance of an entry of the map. On a phone, the current path gets shorter before the site name does.
 - The title of a folder without `index.md` is the folder name with a capital first letter. Before, it was
-  the folder name as it is, thus the navigation showed `notes` beside `Projects`.
-- Below the spanner navigation, a page with the plain layout starts on the edges of the navigation, and
-  the navigation has the same position as on each other page.
+  the folder name as it is, thus the navigation showed `notes` adjacent to `Projects`.
+- Below the spanner navigation, a page with the plain layout starts on the edges of the navigation. The
+  navigation has the same position as on each other page.
 
 ### Fixed
 
-- In the spanner navigation, the subsections where the reader is not, the previous page and the next page
-  have the muted colour, as the two buttons. Before, they had the colour of the text.
-- In a browser that makes each page dark by force and that prefers a dark colour scheme, the light mode
-  that the visitor selects with the mode button stays light. Before, the browser made it dark again.
+- In the spanner navigation, three texts have the muted colour, as the two buttons: the subsections
+  where the reader is not, the previous page and the next page. Before, they had the colour of the text.
+- Some browsers make each page dark by force. In such a browser that prefers a dark colour scheme, the
+  light mode that the visitor selects with the mode button stays light. Before, the browser made it dark again.

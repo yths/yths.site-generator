@@ -1,54 +1,55 @@
 ---
-thesis: A reader judges a page by its shape before they read a single word of it.
+thesis: A reader makes a decision about a page from its shape, before the first word.
 author: A. Writer
 date: 2026-11-02
 ---
 
-# Reading before reading
+# What a reader sees first
 
-Open a book at a random page and look at it for one second, without reading. You already know a lot:
-whether it is prose or a list, whether it has dialogue, whether it is dense or airy, whether the chapter
-ends on this page. None of that came from the words.
+Open a book at a random page. Look at the page for one second, and do not read. You know if the page is
+prose or a list. You know if it has dialogue, if it is dense, and if the chapter ends there. The words
+did not tell you this.
 
 ## The first second
 
-Eye-tracking studies of web pages agree on one point: in the first moments, readers do not read. They
-scan for shapes, and they decide from those shapes whether reading is worth the effort. ==The shape of a
-page is a promise about how hard it will be to read.== A page that keeps that promise earns the next
-minute of attention. A page that breaks it loses the reader, even if every sentence on it is good.
+Studies of eye movement on web pages agree on one point: in the first moments, a reader does not read.
+The reader looks for shapes. From the shapes, the reader makes a decision: is it worth the effort to
+read? ==The shape of a page is a promise about the effort to read it.== A page that keeps the promise
+gets the next minute of attention. A page that breaks the promise loses the reader, even if each
+sentence on it is good.
 
-The shapes that matter are few. A reader sees blocks of text and the gaps between them, the size of each
-heading, and where the page puts its weight. From those alone they build a rough outline of the page,
-and they use it to choose where to start.
+Only a small number of shapes are important. A reader sees blocks of text and the gaps between them, the
+size of each heading, and the place of the weight of the page. From these, the reader makes an outline
+of the page and selects where to start.
 
-<aside>**Scanning.** Moving the eyes over a page to find its structure, before reading any part of it in order.</aside>
+<aside>**Scan.** To look at a full page to find its structure, before you read a part of it.</aside>
 
 ## Grey as information
 
-Typographers speak of the *colour* of a text: the overall grey that a block of letters makes when you
-squint at it. An even grey says that the text is continuous and that each paragraph is like the next. A
-change in the grey says that something is different: a heading, a quotation, a list, a table.
+Typographers speak of the *colour* of a text: the grey that a block of letters makes when you look at it
+with almost closed eyes. An even grey tells that the text is continuous and that each paragraph is the
+same type as the next. A change in the grey tells that something is different: a heading, a quotation, a
+list, a table.
 
-==Each change in the grey is a signal, so a page should change it only where the content changes.==
-Bold words scattered through a paragraph make spots in the grey. The reader sees the spots first, and
-reads them as the structure. If the spots are only emphasis, the reader is misled before they begin.
+==Each change in the grey is a signal. Thus change the grey only where the content changes.== Bold words
+at many places in a paragraph make spots in the grey. The reader sees the spots first and reads them as
+the structure. If the spots are only emphasis, they tell the reader something that is not true.
 
-The same is true of white space. A larger gap above a heading than below it attaches the heading to the
-text that follows. Equal gaps leave it floating between two blocks, and the reader must read it to know
-where it belongs.
+The same is true of white space. A gap above a heading that is larger than the gap below it attaches the
+heading to the text that follows. With equal gaps, the heading is between two blocks, and the reader
+must read it to know where it belongs.
 
-## What the shape should say
+## What the shape must tell
 
-A useful test for any page is to blur it until no word is legible, and then ask three questions of what
-is left:
+Here is a test for a page. Blur the page until you cannot read a word. Then ask three questions:
 
-1. Where does the page start, and what is the most important thing on it?
+1. Where does the page start, and what is the most important element on it?
 2. Which blocks belong together, and which are separate?
 3. Where does the page end, and what comes after it?
 
-If the blurred page answers all three, the reader will find their way without effort. If it answers none,
-no amount of good writing will help, because the reader will not reach the writing. ==The structure of a
-page is the first thing a reader reads, so it should be written as carefully as the text.==
+If the blurred page answers all three questions, the reader finds the correct place without effort. If
+it answers none, good text does not help, because the reader does not get to the text. ==The structure
+of a page is the first thing that a reader reads. Write it with the same care as the text.==
 
-The essays that follow look at three tools for that structure: the width of a line, the rules that group
-things, and the use of colour. The last essay looks at time: what a page does while it is still loading.
+The next essays are about three tools for that structure: the width of a line, the rules that group
+elements, and the use of colour. The last essay is about time: what a page does while it loads.

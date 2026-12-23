@@ -12,7 +12,7 @@ element has the same measure in each of them:
 - ``--gap-part``: the space above each part, above the closing block, above
   the previous and the next page, and below the page.
 - ``--gap-1`` to ``--gap-6``: the fixed steps for all other spaces. A text
-  under a rule is ``--gap-3`` away from it, and a small text ``--gap-2``.
+  below a rule is ``--gap-3`` away from it, and a small text ``--gap-2``.
 - ``--line``: a thin rule. ``--line-thick``: a rule that starts a part or
   ends the page. ``--outline``: the outline of the element with the focus,
   and of a filled block on paper.

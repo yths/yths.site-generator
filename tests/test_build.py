@@ -365,7 +365,7 @@ def test_the_feed(example: build.Site) -> None:
     assert feed.findtext(f"{ATOM}title") == "Example" and feed.findtext(f"{ATOM}id") == "https://example.org/"
     assert (
         feed.findtext(f"{ATOM}subtitle")
-        == "A site can be a folder of plain text, and still read like a well-made book."
+        == "A site can be a folder of plain text, and a reader can read it as a well-made book."
     )
     links = {link.get("rel"): link.get("href") for link in feed.findall(f"{ATOM}link")}
     assert links == {"self": "https://example.org/feed.xml", "alternate": "https://example.org/"}

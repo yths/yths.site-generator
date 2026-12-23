@@ -5,29 +5,33 @@ The HTML of a page has marks for its title, its parts and its margin notes
 of the page from it.
 
 ``plain`` shows the content as it is. Below a navigation with a design, it
-starts on the edges of that navigation; its content has no style.
+starts on the edges of that navigation. Its content has no style.
 
 ``essay`` gives a page three reading speeds. The thesis comes first: one
 sentence from the front matter. The highlighted sentences (``==text==``)
 carry the argument. The full text follows in numbered parts: one part for
-each top-level ``## `` heading, with its margin notes beside its end. In the
-map of the parts, the width of an entry follows the length of its part. The text before the first part is an
+each top-level ``## `` heading, with its margin notes adjacent to its end.
+
+In the map of the parts, the width of an entry follows the length of its part. The text before the first part is an
 introduction without a number. A page in a subsection ends with the next
 page.
 
-``project`` presents a project that lives elsewhere, in four steps: the
+``project`` presents a project that is at a different location, in four steps: the
 problem, the idea, the proof, and one link to the project. The title and the
-promise (one sentence from the front matter) stand beside the main image. A
+promise (one sentence from the front matter) are adjacent to the main image. A
 ``## Title | Subtitle`` heading starts a numbered part, and the map of the
 parts shows the subtitles. The parts can have rows of facts, rows of images
 and quotes (:mod:`yths_site_generator.markdown`). A closing block ends the
 page with the main link, an optional second link, and an arrow on each link
 that leaves the site.
 
-Each element has one meaning: the highlight colour is the point, the block
-of the thesis appears once, a thick rule starts a part or ends the page, a
-thin rule separates the items of a part, and the left edge (numerals and
-headings) is where to look next.
+Each element has one meaning:
+
+- The highlight colour is the point.
+- The block of the thesis shows one time.
+- A thick rule starts a part or ends the page.
+- A thin rule separates the items of a part.
+- The left edge (numerals and headings) is where to look next.
 
 The colours are tokens of the theme and the font is the font of the theme.
 The two layouts share one style for all that they have in common, and the
@@ -139,7 +143,7 @@ def _meta(prefix: str, where: Context, rendered: Rendered, keys: tuple[str, ...]
     for key in keys:
         if key in rendered.meta:
             text = escape(rendered.meta[key])
-            # A date is year-month-day: a ``time`` element with such a text needs no attribute.
+            # A date is year-month-day: no attribute is necessary on a ``time`` element with such a text.
             bits.append(f"<time>{text}</time>" if key == "date" else text)
     return f'<p class="{prefix}-meta">{" · ".join(bits)}</p>\n' if bits else ""
 
@@ -316,15 +320,18 @@ def article(rendered: Rendered, tree: Tree, config: SiteConfig) -> str:
 
 
 #: The style that the essay layout and the project layout share: the frame of the page, the line above the
-#: title, the title, the map of the parts, the parts and their content, the margin notes, and the previous
-#: and the next page. ``{p}`` is the prefix of the layout, and ``{b}`` selects the text of a part and of the
-#: introduction.
+#: title, the title and the map of the parts. It also has the parts and their content, the margin notes,
+#: and the previous and the next page. ``{p}`` is the prefix of the layout, and ``{b}`` selects the text of
+#: a part and of the introduction.
 #:
-#: Theme tokens: ``foreground`` is the ink of the text and of the rules that start or end something;
-#: ``foreground_muted`` the labels, the captions and the margin notes;
-#: ``surface_variant`` the thin rules between the items of one thing; ``surface`` the background of code.
-#: ``highlight`` is the point: the key sentences, with the text in ``background``. The two make the same
-#: pair of colours as the highlight on the background, thus they have its contrast.
+#: Theme tokens:
+#:
+#: - ``foreground``: the ink of the text and of the rules that start or end something.
+#: - ``foreground_muted``: the labels, the captions and the margin notes.
+#: - ``surface_variant``: the thin rules between the items of one thing.
+#: - ``surface``: the background of code.
+#: - ``highlight``: the point, which is the key sentences, with the text in ``background``. The two make
+#:   the same pair of colours as the highlight on the background, thus they have its contrast.
 #:
 #: The spaces and the rules are those of :mod:`yths_site_generator.scale`.
 SHARED_CSS = """\

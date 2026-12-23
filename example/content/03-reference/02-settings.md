@@ -4,7 +4,7 @@ thesis: Each setting of the site is a decision that the writer makes, and the ge
 
 # Settings
 
-The file `site.toml` next to `content/` holds the settings of this site. The generator has no hidden
+The file `site.toml` in the same folder as `content/` has the settings of this site. The generator has no hidden
 defaults: if a setting is missing, the build stops and names it.
 
 ## The site
@@ -25,7 +25,7 @@ defaults: if a setting is missing, the build stops and names it.
 | `image_quality` | `90` | The quality of a WebP image that comes from a JPEG image. |
 | `preview_cards` | `true` | Each page has a preview image for a messenger or a social network. |
 
-==The theme gives the colours and the font; the settings give everything else.==
+==The theme gives the colours and the font. The settings give all other decisions.==
 
 <aside>**On the web.** The thesis of a page is also its description for a search engine, its summary in the [feed](../feed.xml) and the text of its preview image.</aside>
 
@@ -43,8 +43,8 @@ defaults: if a setting is missing, the build stops and names it.
 
 ## The words
 
-The design writes some words of its own: labels and the position of a page. Each is a setting, so a site
-in another language can give them in that language.
+The design writes some words of its own: labels and the position of a page. Each is a setting, thus a site
+in a different language can give them in that language.
 
 | Setting | This site |
 |---|---|
@@ -59,4 +59,4 @@ in another language can give them in that language.
 | `mode_toggle_label_light` | `"Light mode"` |
 
 A label with a name in braces, such as `{index}`, must contain that name: the generator puts the number
-there. ==A wrong label stops the build, so a typo never reaches the reader.==
+there. ==An incorrect label stops the build, thus the error does not get to the reader.==

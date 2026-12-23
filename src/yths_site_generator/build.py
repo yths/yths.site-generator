@@ -1,7 +1,7 @@
 """The build: a sequence of steps, then one step that writes the files.
 
 A step is a function from a :class:`State` to a new state. The state does not
-change: a step returns a copy. The steps check all content and the theme
+change: a step returns a copy. The steps do a check of all content and of the theme
 before :func:`write` writes a file. Thus a build that fails writes nothing.
 """
 
@@ -72,7 +72,7 @@ class Site:
 
 
 def load_theme(state: State) -> State:
-    """Read the theme and check the font files."""
+    """Read the theme and do a check of the font files."""
     problems = []
     names: dict[str, str] = {}
     for font in state.config.font_files:
@@ -92,7 +92,7 @@ def domain(config: SiteConfig) -> str:
     """The domain of the user at which GitHub Pages serves the site. Empty if the site has no such domain.
 
     A domain of the user serves one repository, at the top of the domain. Thus an address with a path
-    is a site below the domain of another repository, and it has no domain of its own. An address at
+    is a site below the domain of a different repository, and it has no domain of its own. An address at
     ``github.io`` is not a domain of the user.
     """
     if not (config.github_pages and config.url):
@@ -129,7 +129,7 @@ def discover(state: State) -> State:
 
 
 def convert(state: State) -> State:
-    """Make a smaller WebP file of each image, if the configuration tells so.
+    """Make a smaller WebP file of each image, if the configuration selects WebP.
 
     An image that has a WebP file gets the name of that file in the site. Each link to the image
     follows, because a link goes to the path of the file in the site.
@@ -140,7 +140,7 @@ def convert(state: State) -> State:
     folder = state.base / state.config.content
     quality = state.config.image_quality
     candidates = [asset for asset in state.assets if asset.source.suffix.lower() in images.CONVERTIBLE]
-    # The encoder works outside of the interpreter lock, thus the images are made at the same time.
+    # The encoder does not hold the interpreter lock, thus the threads make the images at the same time.
     with ThreadPoolExecutor() as pool:
         results = list(pool.map(lambda asset: images.webp(folder / asset.source, quality), candidates))
     converted = {asset.source: data for asset, data in zip(candidates, results, strict=True) if data is not None}
@@ -213,7 +213,7 @@ def _section_title(section: Section, titles: dict[PurePosixPath, str], site_titl
 
 
 def _listing(section: Section, titles: dict[PurePosixPath, str], site_title: str) -> Rendered:
-    """The generated index page of a section without ``index.md``: a list of its pages and sections."""
+    """The index page that the build makes for a section without ``index.md``: a list of its pages and sections."""
     page = section.index_output
     children = [(p.source.name, titles[p.output], p.output) for p in section.pages] + [
         (s.source.name, _section_title(s, titles, site_title), s.index_output) for s in section.sections

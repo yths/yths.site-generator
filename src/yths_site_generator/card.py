@@ -5,10 +5,10 @@ of the highlight colour that the navigation and the layouts use: the name of the
 title of the page and, below it, the thesis or the promise.
 
 The colours are those of the light mode of the theme. The font is the regular face of the font files
-of the configuration, with the bold face for the name of the site and the italic face for the
-thesis, if the files give them. A theme without font files gives no font to the generator: the
+of the configuration. If the files give them, the name of the site has the bold face and the thesis has
+the italic face. A theme without font files gives no font to the generator: the
 image then has the font that Pillow contains. This is the only place where the generator uses a font
-that is not from the theme, and only in a file that is not a page.
+that is not from the theme. The image is a file of the site, not a page.
 """
 
 import io
@@ -26,7 +26,7 @@ WIDTH, HEIGHT = 1200, 630
 #: The space between the text and the edge of the image.
 MARGIN = 80
 
-#: The sizes of the text. The title gets the largest of its sizes with which it has three lines or fewer.
+#: The sizes of the text. The title gets the largest of its sizes with which it has a maximum of three lines.
 SITE_SIZE = 34
 TITLE_SIZES = (104, 92, 80, 68, 56)
 TITLE_LINES = 3
@@ -82,7 +82,7 @@ def _wrap(text: str, font: ImageFont.FreeTypeFont | ImageFont.ImageFont, width: 
 
 
 def _balance(text: str, font: ImageFont.FreeTypeFont | ImageFont.ImageFont, width: int) -> list[str]:
-    """``text`` in the fewest lines for ``width``, with lines of almost the same length."""
+    """``text`` in the minimum number of lines for ``width``, with lines of almost the same length."""
     lines = _wrap(text, font, width)
     # Find the smallest width that gives the same number of lines.
     low, high = 0, width
@@ -97,7 +97,7 @@ def _balance(text: str, font: ImageFont.FreeTypeFont | ImageFont.ImageFont, widt
 
 
 def _cut(lines: list[str], count: int, font: ImageFont.FreeTypeFont | ImageFont.ImageFont, width: int) -> list[str]:
-    """The first ``count`` lines. If lines are left out, the last line ends with an ellipsis."""
+    """The first ``count`` lines. If the text has more lines, the last line ends with an ellipsis."""
     if len(lines) <= count:
         return lines
     kept = lines[:count]
@@ -155,7 +155,7 @@ def render(site: str, title: str, text: str, paper: str, ink: str, found: Faces)
         draw.text((MARGIN, y), line, font=text_font, fill=ink_value)
         y += step
 
-    # A few steps are enough for text on one colour, and they make the file small.
+    # A small number of steps is sufficient for text on one colour, and they make the file small.
     steps = image.point([value * (LEVELS - 1) // 255 for value in range(256)])
     start, end = _channels(paper), _channels(ink)
     palette = [
