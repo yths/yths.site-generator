@@ -10,9 +10,8 @@ starts on the edges of that navigation; its content has no style.
 ``essay`` gives a page three reading speeds. The thesis comes first: one
 sentence from the front matter. The highlighted sentences (``==text==``)
 carry the argument. The full text follows in numbered parts: one part for
-each top-level ``## `` heading, with its margin notes beside its end. A map
-of the parts shows the reading time of each part, and the width of an entry
-follows the length of its part. The text before the first part is an
+each top-level ``## `` heading, with its margin notes beside its end. In the
+map of the parts, the width of an entry follows the length of its part. The text before the first part is an
 introduction without a number. A page in a subsection ends with the next
 page.
 
@@ -35,7 +34,6 @@ The two layouts share one style for all that they have in common, and the
 spaces and the rules are those of :mod:`yths_site_generator.scale`.
 """
 
-import math
 import re
 from dataclasses import dataclass
 from html import escape
@@ -47,30 +45,12 @@ from yths_site_generator.markdown import marks, plain
 from yths_site_generator.model import Rendered
 from yths_site_generator.navigation import PHONE_WIDTH, Node, Tree, locate
 
-#: The silent reading speed of the reading times, in words per minute.
-WORDS_PER_MINUTE = 230
-
 _H1, _H2, _ASIDE = marks("h1"), marks("h2"), marks("aside")
 
 
 def words(html: str) -> int:
     """The number of words in an HTML fragment."""
     return len(plain(html).split())
-
-
-def _round(value: float) -> int:
-    """Round half up, as people expect: 2.5 is 3."""
-    return math.floor(value + 0.5)
-
-
-def part_seconds(count: int) -> int:
-    """The reading time of a part: in seconds, rounded to 5, at least 5."""
-    return max(5, _round(count / WORDS_PER_MINUTE * 60 / 5) * 5)
-
-
-def page_minutes(count: int) -> int:
-    """The reading time of a page: in minutes, at least 1."""
-    return max(1, _round(count / WORDS_PER_MINUTE))
 
 
 @dataclass(frozen=True)
@@ -150,21 +130,14 @@ def context(tree: Tree, page: PurePosixPath) -> Context:
     return Context(crumbs, (at.item + 1, len(items)), previous, following)
 
 
-def _time(seconds: int, config: SiteConfig) -> str:
-    if seconds < 60:
-        return config.label_seconds.format(seconds=seconds)
-    return config.label_minutes.format(minutes=_round(seconds / 60))
-
-
-def _bits(where: Context, rendered: Rendered, keys: tuple[str, ...], total: int, config: SiteConfig) -> str:
-    """The line above the title: the path, the position, the values of ``keys``, and the reading time."""
+def _meta(prefix: str, where: Context, rendered: Rendered, keys: tuple[str, ...], config: SiteConfig) -> str:
+    """The line above the title: the path, the position and the values of ``keys``. Empty if it has no text."""
     bits = [escape(crumb) for crumb in (" / ".join(where.crumbs),) if crumb]
     if where.position is not None:
         index, count = where.position
         bits.append(escape(config.label_position.format(index=index, count=count)))
     bits += [escape(rendered.meta[key]) for key in keys if key in rendered.meta]
-    bits.append(escape(config.label_reading_time.format(minutes=page_minutes(total))))
-    return " · ".join(bits)
+    return f'<p class="{prefix}-meta">{" · ".join(bits)}</p>\n' if bits else ""
 
 
 def _foot(prefix: str, page: PurePosixPath, where: Context, config: SiteConfig) -> str:
@@ -191,13 +164,9 @@ def essay_article(rendered: Rendered, tree: Tree, config: SiteConfig) -> str:
     page = rendered.output
     doc = split(rendered.body)
     where = context(tree, page)
-    total = words(doc.intro) + sum(part.words for part in doc.parts)
-    all_text = doc.intro + "".join(part.body for part in doc.parts)
-
-    bits = _bits(where, rendered, ("author", "date"), total, config)
 
     html = '<article class="es">\n<header>\n'
-    html += f'<p class="es-meta">{bits}</p>\n'
+    html += _meta("es", where, rendered, ("author", "date"), config)
     html += f'<h1 class="es-title">{doc.title or escape(rendered.title)}</h1>\n</header>\n'
 
     thesis = rendered.meta.get("thesis")
@@ -212,12 +181,9 @@ def essay_article(rendered: Rendered, tree: Tree, config: SiteConfig) -> str:
         for number, part in enumerate(doc.parts, 1):
             html += (
                 f'<a href="#es-{number}" style="flex-grow:{max(1, part.words)}">'
-                f'<span class="es-map-title">{number} · {escape(plain(part.title))}</span>'
-                f'<span class="es-map-time">{escape(_time(part_seconds(part.words), config))}</span></a>\n'
+                f'<span class="es-map-title">{number} · {escape(plain(part.title))}</span></a>\n'
             )
         html += "</nav>\n"
-    if re.search(r"<mark\b", all_text):
-        html += f'<p class="es-key">{escape(config.label_key)}</p>\n'
 
     if doc.intro:
         html += f'<div class="es-intro">\n{doc.intro}\n</div>\n'
@@ -261,10 +227,9 @@ def project_article(rendered: Rendered, tree: Tree, config: SiteConfig) -> str:
     meta = rendered.meta
     doc = split(rendered.body)
     where = context(tree, page)
-    total = words(doc.intro) + sum(part.words for part in doc.parts)
 
     html = '<article class="pj">\n<header class="pj-head">\n<div class="pj-head-text">\n'
-    html += f'<p class="pj-meta">{_bits(where, rendered, ("kind", "date"), total, config)}</p>\n'
+    html += _meta("pj", where, rendered, ("kind", "date"), config)
     html += f'<h1 class="pj-title">{doc.title or escape(rendered.title)}</h1>\n'
     if "promise" in meta:
         html += (
@@ -352,7 +317,7 @@ def article(rendered: Rendered, tree: Tree, config: SiteConfig) -> str:
 #: introduction.
 #:
 #: Theme tokens: ``foreground`` is the ink of the text and of the rules that start or end something;
-#: ``foreground_muted`` the labels, the reading times, the captions and the margin notes;
+#: ``foreground_muted`` the labels, the captions and the margin notes;
 #: ``surface_variant`` the thin rules between the items of one thing; ``surface`` the background of code.
 #: ``highlight`` is the point: the key sentences, with the text in ``background``. The two make the same
 #: pair of colours as the highlight on the background, thus they have its contrast.
@@ -375,7 +340,6 @@ text-wrap:balance;overflow-wrap:anywhere}
 padding:var(--gap-3) 0;border-top:var(--line-thick) solid var(--{p}-ink);text-decoration:none}
 .{p}-map a:hover .{p}-map-title{text-decoration:underline;text-underline-offset:3px}
 .{p}-map-title{font-size:.9375rem;font-weight:600}
-.{p}-map-time,.{p}-map-sub{font-size:var(--small);color:var(--{p}-muted)}
 .{p}-intro{max-width:var(--{p}-measure);margin-top:var(--gap-part);margin-left:calc(var(--{p}-num) + var(--gap-6))}
 .{p}-part{display:flex;flex-wrap:wrap;gap:var(--gap-2) var(--gap-6);margin-top:var(--gap-part);\
 scroll-margin-top:var(--gap-4)}
@@ -440,17 +404,14 @@ border-top:var(--line-thick) solid var(--{p}-ink)}
 #: The style of the essay layout only. The block of the thesis is in ``highlight``, with its text in
 #: ``background``.
 ESSAY_CSS = """\
-.es-title{margin-top:var(--gap-4);max-width:11em}
+.es-title{max-width:11em}
+.es-meta+.es-title{margin-top:var(--gap-4)}
 .es-thesis{display:flex;flex-direction:column;gap:var(--gap-4);margin-top:var(--gap-block);\
 padding:var(--gap-block);background:var(--es-hi);color:var(--es-on-hi)}
 .es-thesis h2{margin:0;font-size:var(--small);font-weight:600}
 .es-thesis p{margin:0;max-width:18em;font-size:clamp(1.875rem,4.4vw,3.75rem);line-height:1.02;font-style:italic;\
 letter-spacing:-.025em;text-wrap:balance}
-.es-key{margin:var(--gap-2) 0 0;display:flex;align-items:center;gap:var(--gap-3);font-size:var(--small);\
-color:var(--es-muted)}
-.es-key::before{content:"";flex:0 0 auto;width:var(--gap-5);height:var(--gap-3);background:var(--es-hi)}
 @media print{
-.es-key{display:none}
 .es-thesis{background:none;color:var(--es-ink);border:var(--outline) solid var(--es-ink)}
 }"""
 
@@ -466,6 +427,7 @@ PROJECT_CSS = """\
 .pj-head{display:flex;flex-wrap:wrap;align-items:stretch;gap:var(--gap-5) var(--gap-6)}
 .pj-head-text{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:var(--gap-4)}
 .pj-title{max-width:8em}
+.pj-map-sub{font-size:var(--small);color:var(--pj-muted)}
 .pj-hero{flex:1 1 320px;margin:0;min-height:360px;background:var(--pj-fill)}
 .pj .pj-hero img{width:100%;height:100%;object-fit:cover}
 .pj-promise,.pj-get{padding:var(--gap-block);background:var(--pj-ink);color:var(--background)}

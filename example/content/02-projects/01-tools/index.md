@@ -4,8 +4,8 @@ layout: plain
 
 # Tools
 
-This page selects the plain layout in its front matter: `layout: plain`. It has no reading time, no
-numbered parts and no map, only the content.
+This page selects the plain layout in its front matter: `layout: plain`. It has no numbered parts and no
+map, only the content.
 
 The pages of this subsection use the project layout:
 

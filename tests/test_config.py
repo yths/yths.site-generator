@@ -43,8 +43,8 @@ def test_unknown_parameters_are_rejected() -> None:
         {"mode_toggle_label": ""},
         {"mode_toggle_label_light": ""},
         {"layout": "magazine"},
-        {"label_reading_time": "min read"},
-        {"label_reading_time": "{minute} min read"},
+        {"label_position": "of"},
+        {"label_position": "{index} of {counts}"},
         {"label_position": "{index}"},
         {"label_position": "{index} of {count} {"},
         {"font_files": "fonts/a.woff2"},
@@ -61,8 +61,8 @@ def test_values_that_are_not_valid_are_rejected(change: dict[str, object]) -> No
 
 
 def test_a_template_can_have_other_text() -> None:
-    changed = replace(PROPOSED, label_reading_time="Lesezeit: {minutes} Min.", label_position="{index}/{count}")
-    assert changed.label_reading_time.format(minutes=3) == "Lesezeit: 3 Min."
+    changed = replace(PROPOSED, label_position="Seite {index} von {count}")
+    assert changed.label_position.format(index=3, count=5) == "Seite 3 von 5"
 
 
 def test_file_round_trip(tmp_path: Path) -> None:

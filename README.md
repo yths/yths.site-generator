@@ -226,10 +226,10 @@ The default. It gives each page three reading speeds: the thesis, the highlighte
 text.
 
 - Above the title: the section and the subsection, the position of the page in its subsection (for example
-  `3 of 5`), the author, the date and the reading time.
+  `3 of 5`), the author and the date.
 - Under the title: the thesis from the front matter, in a block of the highlight colour.
 - Each `## ` heading starts a numbered part. If a page has two or more parts, a map of the parts follows
-  the thesis. Each entry shows the reading time of its part, and its width follows the length of the part.
+  the thesis. The width of each entry follows the length of its part.
 - The text before the first `## ` heading is an introduction without a number.
 - A margin note shows beside the end of its part.
 - An ordered list is a ruled list with letters. A table has rules between its rows. The caption of a
@@ -243,9 +243,8 @@ On a screen narrower than 720 px, the numbers move above their headings, the mar
 parts, the map of the parts stacks, and a wide table scrolls sideways. On paper, the map and the next page are not printed, and the
 thesis has an outline.
 
-The essay layout uses the words of the settings `label_short_version`, `label_contents`, `label_key`,
-`label_reading_time`, `label_seconds`, `label_minutes` and `label_position`. Write them in the language
-of the content. The reading time is for 230 words per minute.
+The essay layout uses the words of the settings `label_short_version`, `label_contents` and
+`label_position`. Write them in the language of the content.
 
 ### project
 
@@ -319,7 +318,7 @@ the closing block. On a screen narrower than 720 px, the main image moves under 
 and the image pairs stack. On paper, the two blocks have an outline.
 
 The project layout uses the words of the settings `label_promise`, `label_get`, `label_get_subtitle`,
-`label_closing`, `label_contents`, `label_reading_time` and `label_position`.
+`label_closing`, `label_contents` and `label_position`.
 
 ### plain
 
@@ -434,7 +433,7 @@ How the site uses the theme:
 | Theme value | Use |
 |---|---|
 | `background`, `foreground` | The page and its text. |
-| `foreground_muted` | Quotations, captions, labels, reading times, margin notes, and the inactive entries of the navigation. |
+| `foreground_muted` | Quotations, captions, labels, margin notes, and the inactive entries of the navigation. |
 | `highlight` | The focus outline, the current location in the navigation, the thesis block, the highlighted sentences and the main link of a project page. Text on the highlight colour has the `background` colour. |
 | `foreground` on `background` | The promise and the closing block of a project page: the colours of the page, inverted. |
 | `neutral` | Borders and dividers, and a step in the navigation that is not available. |
@@ -478,10 +477,6 @@ necessary: if one is missing, `build` stops and names it.
 | `layout` | `"essay"` | The page layout: `essay`, `project` or `plain`. A page can select another one. |
 | `label_short_version` | `"The short version"` | The heading of the thesis. |
 | `label_contents` | `"On this page"` | The name of the map of the parts, for screen readers. |
-| `label_key` | `"Highlighted sentences carry the argument. Read only those for the short version."` | The explanation of the highlighted sentences. |
-| `label_reading_time` | `"{minutes} min read"` | The reading time of a page. It must contain `{minutes}`. |
-| `label_seconds` | `"{seconds} sec"` | The reading time of a short part. It must contain `{seconds}`. |
-| `label_minutes` | `"{minutes} min"` | The reading time of a long part. It must contain `{minutes}`. |
 | `label_position` | `"{index} of {count}"` | The position of a page in its subsection. It must contain `{index}` and `{count}`. |
 | `label_promise` | `"The promise"` | The heading of the promise of a project page. |
 | `label_get` | `"Get it"` | The heading of the closing block of a project page. |

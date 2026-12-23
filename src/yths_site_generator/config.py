@@ -25,7 +25,7 @@ GENERIC_FAMILIES = ("serif", "sans-serif", "monospace", "system-ui", "ui-serif",
 #: subsection as a row of ticks. ``list`` is a plain list of the top-level pages and sections.
 NAVIGATIONS = ("spanner", "list")
 
-#: The layouts of a page. ``essay`` shows the thesis, a map of the parts with reading times, numbered
+#: The layouts of a page. ``essay`` shows the thesis, a map of the parts, numbered
 #: parts with margin notes, and the next page. ``project`` presents a project that lives elsewhere: the
 #: promise beside the main image, numbered parts with facts, image rows and quotes, and one link to the
 #: project. ``plain`` shows the content as it is.
@@ -190,7 +190,7 @@ PARAMETERS: tuple[Parameter, ...] = (
         "layout",
         "essay",
         "Layout of a page",
-        "essay shows the thesis, a map of the parts with their reading times, numbered parts (one for each "
+        "essay shows the thesis, a map of the parts, numbered parts (one for each "
         "'## ' heading) with margin notes, and the next page. project presents a project that lives elsewhere: "
         "the promise beside the main image, numbered parts with facts, image rows and quotes, and one link to "
         "the project. plain shows the content as it is. A page can select another layout in its front matter.",
@@ -207,33 +207,6 @@ PARAMETERS: tuple[Parameter, ...] = (
         "On this page",
         "Name of the map of the parts of a page, for screen readers",
         "The essay and the project layout use this text.",
-    ),
-    Parameter(
-        "label_key",
-        "Highlighted sentences carry the argument. Read only those for the short version.",
-        "Explanation of the highlighted sentences, in the language of the content",
-        "The essay layout shows it under the map of the parts if the page has a highlighted sentence.",
-    ),
-    Parameter(
-        "label_reading_time",
-        "{minutes} min read",
-        "Reading time of a page",
-        "The essay and the project layout use this text. {minutes} is the number of minutes.",
-        placeholders=("minutes",),
-    ),
-    Parameter(
-        "label_seconds",
-        "{seconds} sec",
-        "Reading time of a short part",
-        "Only the essay layout uses this text. {seconds} is the number of seconds.",
-        placeholders=("seconds",),
-    ),
-    Parameter(
-        "label_minutes",
-        "{minutes} min",
-        "Reading time of a long part",
-        "Only the essay layout uses this text. {minutes} is the number of minutes.",
-        placeholders=("minutes",),
     ),
     Parameter(
         "label_position",
@@ -307,10 +280,6 @@ class SiteConfig:
     layout: str
     label_short_version: str
     label_contents: str
-    label_key: str
-    label_reading_time: str
-    label_seconds: str
-    label_minutes: str
     label_position: str
     label_promise: str
     label_get: str

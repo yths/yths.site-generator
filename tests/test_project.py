@@ -82,7 +82,7 @@ def test_the_page_is_valid(page: str) -> None:
 
 
 def test_the_header(page: str) -> None:
-    assert '<p class="pj-meta">Work / Sub · 1 of 2 · Case study · 1 March 2027 · 1 min read</p>' in page
+    assert '<p class="pj-meta">Work / Sub · 1 of 2 · Case study · 1 March 2027</p>' in page
     assert '<h1 class="pj-title">A project</h1>' in page
     assert '<h2 id="pj-promise">The promise</h2>\n<p>Show the &lt;whole&gt; site.</p>' in page
     assert '<figure class="pj-hero"><img src="../../images/hero.png" alt="The main image" width="4" height="3"' in page

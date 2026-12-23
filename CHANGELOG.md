@@ -17,10 +17,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 - The spanner navigation, the default: a map of the sections and subsections, with the pages of the
   current subsection as a row of ticks. On a phone, the map opens from the current path and the ticks
   become a slider. The parameters `navigation`, `label_browse`, `label_previous` and `label_next` are new.
-- The essay layout, the default: the thesis, a map of the parts with reading times, numbered parts with
-  margin notes, highlighted key sentences, ruled lists and tables, and the previous and the next page. The parameters `layout`,
-  `label_short_version`, `label_contents`, `label_key`, `label_reading_time`, `label_seconds`,
-  `label_minutes` and `label_position` are new.
+- The essay layout, the default: the thesis, a map of the parts, numbered parts with margin notes,
+  highlighted key sentences, ruled lists and tables, and the previous and the next page. The parameters
+  `layout`, `label_short_version`, `label_contents` and `label_position` are new.
 - The project layout, for a page that presents a project that lives elsewhere: the promise beside the
   main image, numbered parts with subtitles, rows of facts, image rows and quotes, and a closing block
   with one main link. A page selects it with `layout: project` in its front matter. The parameters

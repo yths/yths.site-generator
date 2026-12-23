@@ -32,8 +32,8 @@ defaults: if a setting is missing, the build stops and names it.
 
 ## The words
 
-The design writes some words of its own: labels, the reading time, and the position of a page. Each is a
-setting, so a site in another language can give them in that language.
+The design writes some words of its own: labels and the position of a page. Each is a setting, so a site
+in another language can give them in that language.
 
 | Setting | This site |
 |---|---|
@@ -42,13 +42,9 @@ setting, so a site in another language can give them in that language.
 | `label_next` | `"Next"` |
 | `label_short_version` | `"The short version"` |
 | `label_contents` | `"On this page"` |
-| `label_key` | `"Highlighted sentences carry the argument. Read only those for the short version."` |
-| `label_reading_time` | `"{minutes} min read"` |
-| `label_seconds` | `"{seconds} sec"` |
-| `label_minutes` | `"{minutes} min"` |
 | `label_position` | `"{index} of {count}"` |
 | `mode_toggle_label` | `"Dark mode"` |
 | `mode_toggle_label_light` | `"Light mode"` |
 
-A label with a name in braces, such as `{minutes}`, must contain that name: the generator puts the number
+A label with a name in braces, such as `{index}`, must contain that name: the generator puts the number
 there. ==A wrong label stops the build, so a typo never reaches the reader.==

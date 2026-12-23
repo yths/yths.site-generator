@@ -23,7 +23,7 @@ the full text) and adds what persuades: a main image, the proof, and the link.
 | | Essay | Project |
 |---|---|---|
 | First sentence | The thesis, in a block of the highlight colour | The promise, in a block of the text colour, beside the main image |
-| Map of the parts | Reading time of each part; width follows its length | Subtitle of each part, after a vertical bar in its heading; equal widths; a last entry for the link |
+| Map of the parts | Width follows the length of each part | Subtitle of each part, after a vertical bar in its heading; equal widths; a last entry for the link |
 | Proof | Text | Rows of facts, image rows (before and after, galleries) and quotes with an attribution |
 | End | The next page | A closing block with one main link, a second link, and an arrow on each link that leaves the site |
 | Front matter | `thesis`, `author`, `date` | `promise`, `kind`, `date`, `image`, `cta_label`, `cta_url` and more |

@@ -7,7 +7,7 @@ import pytest
 from yths_site_generator import build
 from yths_site_generator.config import SiteConfig, load
 from yths_site_generator.errors import BuildError
-from yths_site_generator.layout import page_minutes, part_seconds, split, stylesheet, words
+from yths_site_generator.layout import split, stylesheet, words
 from yths_site_generator.markdown import marker
 
 from htmlcheck import check
@@ -67,11 +67,6 @@ def essay_site(make_site: MakeSite) -> build.Site:
     return build_site(make_site(files))
 
 
-def test_reading_times() -> None:
-    assert part_seconds(0) == 5 and part_seconds(96) == 25 and part_seconds(230) == 60
-    assert page_minutes(0) == 1 and page_minutes(345) == 2 and page_minutes(344) == 1
-
-
 def test_split() -> None:
     body = (
         marker("h1", "T")
@@ -98,12 +93,13 @@ def test_each_page_is_valid(essay_site: build.Site) -> None:
 
 def test_the_essay(essay_site: build.Site) -> None:
     html = article(essay_site, "s/c/a.html")
-    assert '<p class="es-meta">Section / Sub · 1 of 2 · A. Writer · 1 March 2027 · 1 min read</p>' in html
+    assert '<p class="es-meta">Section / Sub · 1 of 2 · A. Writer · 1 March 2027</p>' in html
     assert '<h1 class="es-title">The title with <code>code</code></h1>' in html
     assert '<h2 id="es-short">The short version</h2>\n<p>The short version: &lt;one&gt; line.</p>' in html
     assert html.count('<a href="#es-') == 2 and 'aria-label="On this page"' in html
-    assert '<span class="es-map-title">1 · First part</span><span class="es-map-time">5 sec</span>' in html
-    assert '<p class="es-key">' in html and "<mark>key sentence</mark>" in html
+    assert '<span class="es-map-title">1 · First part</span></a>' in html
+    assert "<mark>key sentence</mark>" in html
+    assert "es-key" not in html and "es-map-time" not in html and "min read" not in html
     assert '<div class="es-intro">\n<p>An introduction.</p>\n</div>' in html
     assert '<section class="es-part" id="es-1">\n<span class="es-num" aria-hidden="true">1</span>' in html
     assert '<div class="es-body">\n<h2>First part</h2>' in html
@@ -126,14 +122,14 @@ def test_the_footer_has_the_next_page(essay_site: build.Site) -> None:
 
 def test_a_page_without_parts(essay_site: build.Site) -> None:
     html = article(essay_site, "s/c/b.html")
-    assert "es-map" not in html and "es-thesis" not in html and "es-key" not in html and "es-part" not in html
+    assert "es-map" not in html and "es-thesis" not in html and "es-part" not in html
     assert '<div class="es-intro">\n<p>Text.</p>\n</div>' in html
-    assert '<p class="es-meta">Section / Sub · 2 of 2 · 1 min read</p>' in html
+    assert '<p class="es-meta">Section / Sub · 2 of 2</p>' in html
 
 
 def test_crumbs_of_a_subsection_and_a_section(essay_site: build.Site) -> None:
-    assert '<p class="es-meta">Section · 1 min read</p>' in article(essay_site, "s/c/index.html")
-    assert '<p class="es-meta">1 min read</p>' in article(essay_site, "s/index.html")
+    assert '<p class="es-meta">Section</p>' in article(essay_site, "s/c/index.html")
+    assert "es-meta" not in article(essay_site, "s/index.html")
 
 
 def test_the_layouts_share_one_style() -> None:
@@ -168,8 +164,6 @@ def test_a_page_without_a_design_has_no_scale(make_site: MakeSite) -> None:
 
 def test_labels_follow_the_configuration(make_site: MakeSite) -> None:
     change = {
-        "label_reading_time": "Lesezeit {minutes} Min.",
-        "label_seconds": "{seconds} s",
         "label_position": "{index}/{count}",
         "label_short_version": "Kurz",
         "label_contents": "Inhalt",
@@ -182,8 +176,8 @@ def test_labels_follow_the_configuration(make_site: MakeSite) -> None:
         "s/c/02-b.md": "# B\n",
     }
     html = article(build_site(make_site(files), **change), "s/c/a.html")
-    assert "2/2 · A. Writer · 1 March 2027 · Lesezeit 1 Min." in html
-    assert ">Kurz</h2>" in html and 'aria-label="Inhalt"' in html and ">5 s</span>" in html
+    assert "2/2 · A. Writer · 1 March 2027</p>" in html
+    assert ">Kurz</h2>" in html and 'aria-label="Inhalt"' in html
 
 
 @pytest.mark.parametrize(

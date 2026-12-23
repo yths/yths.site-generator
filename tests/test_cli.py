@@ -30,7 +30,7 @@ def test_init_proposed(tmp_path: Path) -> None:
 
 def test_init_asks(tmp_path: Path) -> None:
     config = tmp_path / "site.toml"
-    answers = "My site\nde\n\n\nserif\nlist\nStöbern\nZurück\nWeiter\nplain\n" + "\n" * 11 + "n\nDunkel\nHell\n"
+    answers = "My site\nde\n\n\nserif\nlist\nStöbern\nZurück\nWeiter\nplain\n" + "\n" * 7 + "n\nDunkel\nHell\n"
     result = CliRunner().invoke(main, ["init", "--config", str(config)], input=answers)
     assert result.exit_code == 0, result.output
     loaded = load(config)
