@@ -25,6 +25,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
   `label_not_found` is its title.
 - The parameter `preview_cards`: a preview image for each page, with the title and the thesis on the
   highlight colour. A messenger or a social network shows it with a link to the page.
+- The parameter `github_pages`: the site gets the file `.nojekyll`, and GitHub Pages publishes each file
+  as it is. If `url` is the address of a domain of your own without a path, the site also gets the file
+  `CNAME` with the name of that domain. Thus a build into the folder `docs/` of a repository is a site
+  that GitHub Pages can publish.
 - The parameter `footer`: a Markdown file with the text at the end of each page, for example the
   contact, the licence and the link to the imprint.
 - In each page: the thesis or the promise as its description, and the icon of the site (the first

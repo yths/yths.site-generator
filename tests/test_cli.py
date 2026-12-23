@@ -31,7 +31,7 @@ def test_init_proposed(tmp_path: Path) -> None:
 def test_init_asks(tmp_path: Path) -> None:
     config = tmp_path / "site.toml"
     answers = (
-        "My site\nde\nhttps://example.org/blog/\n\n\n_footer.md\nserif\noriginal\n80\nn\n"
+        "My site\nde\nhttps://example.org/blog/\ny\n\n\n_footer.md\nserif\noriginal\n80\nn\n"
         "list\nn\nn\nStöbern\nZurück\nWeiter\nplain\n" + "\n" * 7 + "Nicht gefunden\nn\nDunkel\nHell\n"
     )
     result = CliRunner().invoke(main, ["init", "--config", str(config)], input=answers)
@@ -43,6 +43,7 @@ def test_init_asks(tmp_path: Path) -> None:
         "_footer.md",
         "Nicht gefunden",
     )
+    assert loaded.github_pages is True
     assert (loaded.image_format, loaded.image_quality, loaded.preview_cards) == ("original", 80, False)
     assert (loaded.navigation, loaded.label_browse, loaded.label_next) == ("list", "Stöbern", "Weiter")
     assert loaded.navigation_sticky is False and loaded.navigation_title_case is False
@@ -76,6 +77,19 @@ def test_build_with_a_problem_writes_nothing(site: Path) -> None:
     result = CliRunner().invoke(main, ["build", "--config", str(site / "site.toml"), "--out", str(out)])
     assert result.exit_code != 0 and "bad.md" in result.output
     assert not out.exists()
+
+
+def test_build_for_github_pages(site: Path, tmp_path: Path) -> None:
+    text = (site / "site.toml").read_text(encoding="utf-8")
+    assert text.count("github_pages = false") == 1 and text.count('url = "https://example.org/"') == 1
+    (site / "site.toml").write_text(text.replace("github_pages = false", "github_pages = true"), encoding="utf-8")
+    docs = site / "docs"
+    for _ in range(2):
+        # The second build deletes the folder and writes the two files again.
+        result = CliRunner().invoke(main, ["build", "--config", str(site / "site.toml"), "--out", str(docs), "--force"])
+        assert result.exit_code == 0, result.output
+        assert (docs / ".nojekyll").read_bytes() == b"" and (docs / "CNAME").read_text() == "example.org\n"
+        assert (docs / "404.html").is_file() and (docs / "index.html").is_file()
 
 
 def test_build_without_configuration(tmp_path: Path) -> None:

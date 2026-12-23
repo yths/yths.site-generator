@@ -114,7 +114,8 @@ a folder that is not empty, thus build again with `--force`:
 yths-site-generator build --force
 ```
 
-To publish the site, copy the contents of `out/` to a web server.
+To publish the site, copy the contents of `out/` to a web server. To publish it with GitHub Pages, see
+[GitHub Pages](#github-pages).
 
 ### The options of the commands
 
@@ -289,6 +290,60 @@ Consider these effects:
 - The feed has the thesis of a page, not the full text.
 - The address in each page is the address that you set. If you move the site, change `url` and build
   again.
+
+### GitHub Pages
+
+GitHub Pages can publish a site from the folder `docs/` of a repository. Keep the sources and the site
+in one repository:
+
+```
+my-site/            the repository
+  site.toml
+  theme/
+  content/
+  docs/             the site, which GitHub Pages publishes
+```
+
+1. In `site.toml`, set `github_pages = true`, and set `url` to the address of the site:
+
+   | The site is at | `url` |
+   |---|---|
+   | A domain of your own | `"https://example.org/"` |
+   | The address of a user or an organization | `"https://name.github.io/"` |
+   | The address of one repository | `"https://name.github.io/repository/"` |
+
+2. Build the site into `docs/`:
+
+   ```bash
+   yths-site-generator build --out docs --force
+   ```
+
+3. Commit the folder `docs/` and push it.
+
+4. One time, on GitHub, open the settings of the repository. In "Pages", select "Deploy from a branch",
+   then your branch and the folder `/docs`.
+
+With `github_pages = true`, the site gets these files:
+
+| File | Effect |
+|---|---|
+| `.nojekyll` | GitHub Pages publishes each file as it is. Without this file, GitHub Pages runs Jekyll, which changes some files and leaves out others. |
+| `CNAME` | The name of your domain, for example `example.org`. GitHub Pages keeps the domain of a site in this file. The site gets it only if `url` is a domain of your own without a path. |
+
+Consider these effects:
+
+- `build --force` deletes `docs/` and writes each file again, also `CNAME`. Do not put a file into
+  `docs/` by hand: put it into the content folder.
+- An address at `github.io` and an address with a path, for example `https://example.org/blog/`, get no
+  `CNAME`: GitHub gives these addresses itself. A domain of your own serves one repository, at the top
+  of the domain.
+- The file `CNAME` does not make the domain: you also set the DNS records of the domain at your provider,
+  as the documentation of GitHub Pages tells.
+- If the site makes `CNAME`, a file `CNAME` in the content folder stops the build. Remove your file.
+- GitHub Pages shows `404.html` for an address that does not exist. The site has this page because it
+  has an address.
+- If a workflow of GitHub Actions publishes the site, GitHub does not read the two files: set the
+  domain in the settings of the repository. The files do no harm.
 
 ### The preview image
 
@@ -622,6 +677,7 @@ necessary: if one is missing, `build` stops and names it.
 | `title` | the name of the folder | The name of the site, in the title and the header of each page. |
 | `language` | `"en"` | The language of the content, as a BCP 47 tag, for example `"en"` or `"de-CH"`. |
 | `url` | `""` | The address of the site on the web, with `/` at the end, or empty. See [The site on the web](#the-site-on-the-web). |
+| `github_pages` | `false` | Make the site ready for GitHub Pages: the files `.nojekyll` and, for a domain of your own, `CNAME`. See [GitHub Pages](#github-pages). |
 | `content` | `"content"` | The folder with the Markdown files, relative to `site.toml`. |
 | `theme` | `"theme"` | The folder of the theme, relative to `site.toml`. |
 | `footer` | `""` | The Markdown file with the text at the end of each page, relative to the content folder, or empty. |
@@ -712,7 +768,7 @@ Each message starts with the path of `site.toml`.
 | `... follows a heading of level 1. Do not skip a level.` | Use the next level: `##` after `#`, `###` after `##`. |
 | `the link '...' has no target in the content folder` | Correct the path of the link or of the image, or add the file. |
 | `its WebP image gets the name ..., but ... has this name` | Two files would get the same name in the site, for example `a.png` and `a.jpg`. Rename one. |
-| `the site makes ... itself` | A site with `url` makes `feed.xml`, `sitemap.xml`, `404.html` and, with `preview_cards`, the folder `cards/`. Rename your file or folder. |
+| `the site makes ... itself` | A site with `url` makes `feed.xml`, `sitemap.xml`, `404.html` and, with `preview_cards`, the folder `cards/`. Rename your file or folder. With `github_pages` and a domain of your own, the site makes `CNAME`: remove your file. |
 | `the file of the setting footer does not exist` | Make the Markdown file that `footer` names, or set `footer = ""`. |
 | `the text at the end of each page cannot contain a heading` | Remove the heading from the file of `footer`. |
 | `the site has ... already from ...` | Two files get the same name, for example `01-a.md` and `a.md`. Rename one. |

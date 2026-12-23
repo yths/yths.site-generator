@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from html import escape
 from pathlib import Path, PurePosixPath
+from urllib.parse import urlsplit
 
 from yths_site_generator import card, content, feed, images, markdown, theme
 from yths_site_generator.config import SiteConfig
@@ -26,6 +27,16 @@ HOME = PurePosixPath("index.html")
 
 #: The list of the addresses of all pages. Only a site with an address has it.
 SITEMAP = PurePosixPath("sitemap.xml")
+
+#: The files of a site for GitHub Pages. ``.nojekyll`` tells GitHub Pages to publish each file as it is:
+#: without it, GitHub Pages runs Jekyll, which changes some files and leaves out others. ``CNAME`` has the
+#: name of the domain of the user. GitHub Pages keeps the domain of a site in this file, thus each build
+#: must write it.
+NO_JEKYLL = PurePosixPath(".nojekyll")
+CNAME = PurePosixPath("CNAME")
+
+#: The domain at which GitHub gives each user and each organization an address.
+GITHUB_DOMAIN = ".github.io"
 
 
 @dataclass(frozen=True)
@@ -45,7 +56,7 @@ class State:
     tree: Tree | None = None
     #: The HTML of the text at the end of each page, by the path of the page. Its links are relative to the page.
     footers: dict[PurePosixPath, str] | None = None
-    #: The files that the build makes for a site with an address: the feed, the sitemap and the preview images.
+    #: The files that the build makes: for GitHub Pages, and the feed, the sitemap and the preview images.
     made: dict[PurePosixPath, bytes] | None = None
 
 
@@ -77,6 +88,21 @@ def load_theme(state: State) -> State:
     return replace(state, theme=theme.load(state.base / state.config.theme))
 
 
+def domain(config: SiteConfig) -> str:
+    """The domain of the user at which GitHub Pages serves the site. Empty if the site has no such domain.
+
+    A domain of the user serves one repository, at the top of the domain. Thus an address with a path
+    is a site below the domain of another repository, and it has no domain of its own. An address at
+    ``github.io`` is not a domain of the user.
+    """
+    if not (config.github_pages and config.url):
+        return ""
+    parts = urlsplit(config.url)
+    host = parts.netloc.lower()
+    own = parts.path == "/" and ":" not in host and "@" not in host and not host.endswith(GITHUB_DOMAIN)
+    return host if own else ""
+
+
 def discover(state: State) -> State:
     """Find the pages, the sections and the other files."""
     root, assets = content.discover(state.base / state.config.content)
@@ -85,7 +111,7 @@ def discover(state: State) -> State:
     clashes = [f"{folder / a.source}: the font files use {a.output}" for a in assets if a.output in fonts]
     if state.config.url:
         # The names of the files that the build makes for a site with an address.
-        names = {FEED, SITEMAP, NOT_FOUND}
+        names = {FEED, SITEMAP, NOT_FOUND} | ({CNAME} if domain(state.config) else set())
         folders = {CARDS} if state.config.preview_cards else set()
         sources = [(page.source, page.output) for page in content.all_pages(root)]
         sources += [(asset.source, asset.output) for asset in assets]
@@ -266,13 +292,22 @@ def footer(state: State) -> State:
 
 
 def publish(state: State) -> State:
-    """Make the files of a site with an address: the feed, the sitemap and the preview image of each page."""
+    """Make the files that are not pages and not files of the writer.
+
+    For GitHub Pages: ``.nojekyll`` and, for a domain of the user, ``CNAME``. For a site with an
+    address: the feed, the sitemap and the preview image of each page.
+    """
     assert state.theme is not None
     config = state.config
+    made: dict[PurePosixPath, bytes] = {}
+    if config.github_pages:
+        made[NO_JEKYLL] = b""
+        if name := domain(config):
+            made[CNAME] = f"{name}\n".encode()
     if not config.url:
-        return replace(state, made={})
+        return replace(state, made=made)
     pages = [page for page in state.rendered if page.output != NOT_FOUND]
-    made = {SITEMAP: feed.sitemap(config, pages).encode()}
+    made[SITEMAP] = feed.sitemap(config, pages).encode()
     if _has_feed(state):
         subtitle = next((feed.summary(page) for page in pages if page.output == HOME), "")
         made[FEED] = feed.atom(config, pages, address(config.url, FEED), subtitle).encode()

@@ -513,6 +513,42 @@ def test_the_names_that_the_site_makes_itself(make_site: MakeSite) -> None:
     assert "the folder cards" not in "\n".join(_problems(config, url="https://example.org/", preview_cards=False))
 
 
+def test_a_site_for_github_pages(make_site: MakeSite) -> None:
+    config = make_site({"index.md": "# Home\n"})
+    # Without an address, GitHub Pages publishes each file as it is, and the site has no domain.
+    assert run(config, github_pages=True).files == {PurePosixPath(".nojekyll"): b""}
+    assert run(config, url="https://example.org/", preview_cards=False).files.keys() == {PurePosixPath("sitemap.xml")}
+
+    def files(url: str) -> dict[str, bytes | Path]:
+        site = run(config, github_pages=True, url=url, preview_cards=False)
+        return {str(output): data for output, data in site.files.items()}
+
+    # A domain of the user: the site tells GitHub Pages its name.
+    assert files("https://Example.org/")["CNAME"] == b"example.org\n"
+    own = files("https://example.org/")
+    assert sorted(own) == [".nojekyll", "CNAME", "sitemap.xml"] and own["CNAME"] == b"example.org\n"
+    assert files("https://www.example.org/")["CNAME"] == b"www.example.org\n"
+    # GitHub gives each other address itself: the address of a user, of a repository, and a path below a domain.
+    for url in (
+        "https://name.github.io/",
+        "https://name.github.io/repository/",
+        "https://example.org/blog/",
+        "http://localhost:8000/",
+    ):
+        assert sorted(files(url)) == [".nojekyll", "sitemap.xml"], url
+
+
+def test_the_domain_file_of_the_writer(make_site: MakeSite) -> None:
+    config = make_site({"index.md": "# Home\n"})
+    (config.parent / "content" / "CNAME").write_text("other.example\n", encoding="utf-8")
+    # The site contains the file of the writer as it is, if the site does not make the file.
+    for change in ({}, {"url": "https://example.org/"}, {"url": "https://name.github.io/", "github_pages": True}):
+        site = run(config, preview_cards=False, **change)
+        assert site.files[PurePosixPath("CNAME")] == config.parent / "content" / "CNAME"
+    problems = _problems(config, url="https://example.org/", github_pages=True, preview_cards=False)
+    assert len(problems) == 1 and "CNAME: the site makes CNAME itself" in problems[0]
+
+
 def _problems(config: Path, **change: object) -> list[str]:
     with pytest.raises(BuildError) as error:
         run(config, **change)

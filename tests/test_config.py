@@ -40,6 +40,7 @@ def test_unknown_parameters_are_rejected() -> None:
         {"url": "ftp://example.org/"},
         {"url": "https://example.org/a page/"},
         {"url": 1},
+        {"github_pages": "yes"},
         {"footer": 1},
         {"preview_cards": "yes"},
         {"label_not_found": ""},

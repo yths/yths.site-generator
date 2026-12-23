@@ -14,6 +14,7 @@ defaults: if a setting is missing, the build stops and names it.
 | `title` | `"Example"` | The name of the site, in the title of each page and in the header. |
 | `language` | `"en"` | The language of the content. |
 | `url` | `"https://example.org/"` | The address of the site. With it, the site has a feed, a sitemap, a page for an address that does not exist, and the address of each page. |
+| `github_pages` | `false` | The site has no files for GitHub Pages. With `true`, it gets `.nojekyll` and, for a domain of your own, `CNAME`. |
 | `content` | `"content"` | The folder with the Markdown files. |
 | `theme` | `"theme"` | The folder with the colours and the font. |
 | `footer` | `"_footer.md"` | The file with the text at the end of each page. |

@@ -164,6 +164,14 @@ PARAMETERS: tuple[Parameter, ...] = (
         optional=True,
     ),
     Parameter(
+        "github_pages",
+        False,
+        "Make the site ready for GitHub Pages",
+        "The site then gets the file .nojekyll: GitHub Pages publishes each file as it is. If url is the address "
+        "of your own domain without a path, for example https://example.org/, the site also gets the file CNAME "
+        "with the name of that domain. Select no for each other server.",
+    ),
+    Parameter(
         "content",
         "content",
         "Folder with the Markdown files, relative to this file",
@@ -355,6 +363,7 @@ class SiteConfig:
     title: str
     language: str
     url: str
+    github_pages: bool
     content: str
     theme: str
     footer: str

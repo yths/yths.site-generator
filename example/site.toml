@@ -4,6 +4,7 @@
 title = "Example"
 language = "en"
 url = "https://example.org/"
+github_pages = false
 content = "content"
 theme = "theme"
 footer = "_footer.md"
