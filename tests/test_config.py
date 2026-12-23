@@ -109,5 +109,32 @@ def test_file_round_trip(tmp_path: Path) -> None:
 def test_file_with_a_syntax_error(tmp_path: Path) -> None:
     path = tmp_path / "site.toml"
     path.write_text("title = = 1", encoding="utf-8")
-    with pytest.raises(ConfigError, match="not valid TOML"):
+    with pytest.raises(ConfigError, match="not valid TOML") as error:
         load(path)
+    # The command adds the path: the message does not have it.
+    assert str(path) not in str(error.value)
+
+
+def test_the_encoding_of_the_file(tmp_path: Path) -> None:
+    path = tmp_path / "site.toml"
+    text = render_toml(PROPOSED)
+    # A byte order mark is not part of the text.
+    path.write_bytes(b"\xef\xbb\xbf" + text.encode())
+    assert load(path) == PROPOSED
+    path.write_bytes(text.replace('"Site"', '"Caf\u00e9"').encode("latin-1"))
+    with pytest.raises(ConfigError, match="the file is not UTF-8 text"):
+        load(path)
+
+
+def test_each_problem_of_the_file_shows_at_one_time() -> None:
+    values = {**PROPOSED.to_dict(), "titel": "x", "url": "https://example.org", "image_quality": 500}
+    del values["language"]
+    with pytest.raises(ConfigError) as error:
+        SiteConfig.from_mapping(values)
+    assert str(error.value).splitlines() == [
+        "the configuration does not set: language",
+        "the configuration has unknown parameters: titel",
+        "url is not valid: 'https://example.org'. Write an http or https address with / at the end, "
+        "for example https://example.org/.",
+        "image_quality must be an integer from 1 to 100, got 500",
+    ]

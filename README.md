@@ -129,7 +129,7 @@ To publish the site, copy the contents of `out/` to a web server. To publish it 
 | `yths-site-generator init --proposed` | Write the proposed value of each setting, without questions. |
 | `yths-site-generator init --force` | Replace a `site.toml` that exists. |
 | `yths-site-generator build` | Build the site and write it to the folder of the setting `output`. |
-| `yths-site-generator build --force` | Delete the folder for the site if it is not empty, then write the site. |
+| `yths-site-generator build --force` | Delete each file in the folder for the site, then write the site. A site with a problem deletes nothing. |
 | `--config path/to/site.toml` | With `init` and `build`: use this file. Its folder is the folder of the site. |
 | `--out path/to/folder` | With `build`: write the site to this folder, not to the folder of the setting `output`. The path is relative to the current folder. |
 | `yths-site-generator --help` | Show the commands. `yths-site-generator build --help` shows the options of a command. |
@@ -157,9 +157,9 @@ my-site/
 | Rule | Effect |
 |---|---|
 | A `.md` file is a page. | `name.md` becomes `name.html`. `index.md` becomes `index.html`. |
-| The `# ` heading is the title of the page. | Each page has exactly one `# ` heading, and it is the first heading. Do not skip a level: `###` cannot follow `#`. |
+| The `# ` heading is the title of the page. | Each page has exactly one `# ` heading, and it is the first heading. It cannot be in a list or a quotation. Do not skip a level: `###` cannot follow `#`. |
 | A folder with a `.md` file is a section. | If the folder has no `index.md`, the site gets a page with a list of the pages in the folder. Its title is the folder name with a capital first letter: `notes` becomes `Notes`. For a different title, write an `index.md`. |
-| A number prefix such as `01-` sets the sequence. | In the site, the names of pages and folders do not have the prefix. Without a prefix, the sequence is alphabetical. |
+| A number prefix such as `01-` sets the sequence. | The value of the number sets the sequence: `2-` is before `10-`. A name without a prefix comes after these, in the sequence of the alphabet. In the site, the names of pages and folders do not have the prefix. |
 | A name that starts with `.` or `_` is not in the site. | Use `_draft.md` for a page that is not ready. |
 | The site contains each other file as it is. | Downloads and other files keep their names. An image can get the WebP format: see [Images](#images). |
 
@@ -175,7 +175,8 @@ in an editor or on a code hosting site:
 [Home](/index.md)                       <!-- a link that starts with / starts at content/ -->
 ```
 
-A link to a page, a folder or a file that does not exist stops the build.
+A link to a page, a folder or a file that does not exist stops the build. An image must be a file of the
+content folder: an image at a different address also stops the build.
 
 An image alone in a paragraph, with a title, becomes a figure with a caption:
 
@@ -184,7 +185,8 @@ An image alone in a paragraph, with a title, becomes a figure with a caption:
 ```
 
 Each image gets its width and height (PNG, GIF, JPEG and WebP), thus the page does not move while it
-loads.
+loads. If a tag of a photograph tells the browser to turn it, the page has the width and the height that
+the browser shows.
 
 ### Images
 
@@ -749,12 +751,13 @@ value.
 
 ### The settings
 
-Each message starts with the path of `site.toml`.
+Each message starts with the path of `site.toml`. The command shows each problem of the file at one time.
 
 | Message | Correction |
 |---|---|
 | ``... does not exist. Run `yths-site-generator init` first.`` | Run `init`, or give the path of the file with `--config`. |
-| `... is not valid TOML: ...` | Correct the syntax at the line that the message gives. Put each text in double quotes. |
+| `the file is not valid TOML: ...` | Correct the syntax at the line that the message gives. Put each text in double quotes. |
+| `the file is not UTF-8 text` | Save the file with the encoding UTF-8. The same message can name a Markdown file or a file of the theme. |
 | `the configuration does not set: ...` | Add each named setting. The table in [Settings](#settings) gives a value for each. |
 | `the configuration has unknown parameters: ...` | Remove each named setting, or correct its name. |
 | `... must be true or false` | Write `true` or `false`, without quotes. |
@@ -762,6 +765,7 @@ Each message starts with the path of `site.toml`.
 | `... must not be empty` | Give the setting a text. |
 | `... must be one of ...` | Use one of the values in the message. |
 | `language is not valid: ...` | Use a BCP 47 tag, for example `"en"` or `"de-CH"`. |
+| `url is not valid: ...` | Write an `http` or `https` address with `/` at the end, for example `"https://example.org/"`, or `""`. |
 | `... must contain {...}` | Put each name in braces into the label, for example `{index}`. |
 | `... can contain only {...}` | Remove each other brace from the label. |
 | `font_files must be a list of tables` | Write the list as in [Font files](#font-files). |
@@ -801,8 +805,10 @@ Each message starts with the path of `site.toml`.
 | `the page must have exactly one '# ' heading` | Give the page one `# ` heading. Make the other headings `##` or lower. |
 | `the '# ' heading has no text` | Write the title after `# `. |
 | `the first heading must be the '# ' heading` | Move the `# ` heading to the start of the page. |
+| `the '# ' heading cannot be in a list or a quotation` | Write the `# ` heading at the start of a line, without `>` or `-` before it. |
 | `... follows a heading of level 1. Do not skip a level.` | Use the next level: `##` after `#`, `###` after `##`. |
 | `the link '...' has no target in the content folder` | Correct the path of the link or of the image, or add the file. |
+| `the image '...' is not a file of the content folder` | A page loads only files of the site. Put the image into the content folder, and write its path. |
 | `its WebP image gets the name ..., but ... has this name` | Two files get the same name in the site, for example `a.png` and `a.jpg`. Rename one. |
 | `the site makes ... itself` | Each site makes the files of the icon: `favicon.ico`, `icon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` and `manifest.webmanifest`. A site with `url` also makes `feed.xml`, `sitemap.xml`, `404.html` and, with `preview_cards`, the folder `cards/`. Rename your file or folder. For an icon of your own, use the setting `icon`. With `github_pages` and a domain of your own, the site makes `CNAME`: remove your file. |
 | `the file of the setting icon does not exist` | Put the PNG image that `icon` names into the content folder, or set `icon = ""`. |
@@ -810,8 +816,12 @@ Each message starts with the path of `site.toml`.
 | `the icon is ... px. Use a square of 512 px or more` | Make the image a square with a width of 512 px or more. |
 | `the file of the setting footer does not exist` | Make the Markdown file that `footer` names, or set `footer = ""`. |
 | `the text at the end of each page cannot contain a heading` | Remove the heading from the file of `footer`. |
-| `the site has ... already from ...` | Two files get the same name, for example `01-a.md` and `a.md`. Rename one. |
+| `the text at the end of each page cannot contain a footnote` | Remove the footnote from the file of `footer`. The numbers of the footnotes are those of the page. |
+| `the site has ... already from ...` | Two files get the same name, for example `01-a.md` and `a.md`, or `index.md` and `00-index.md`. Rename one. |
+| `the site has a folder with the name ...` | A file and a folder get the same name, for example the file `notes` and the folder `01-notes/`. Rename one. |
+| `this link goes to a folder that contains it` | A link in the content folder goes to a folder above it, thus the content has no end. Remove the link. |
 | `a margin note (<aside>) cannot contain a heading` | Remove the heading from the margin note. |
+| `a margin note (<aside>) cannot contain a footnote` | Write the text of the footnote into the margin note. |
 
 ### The front matter
 
@@ -832,7 +842,8 @@ Each message starts with the path of `site.toml`.
 | Message | Correction |
 |---|---|
 | `... is not empty. Use --force to replace it.` | Use `build --force`, or a different folder: change the setting `output` or use `--out`. |
-| `... contains the site sources. Use a different folder.` | The folder for the site is the folder of `site.toml`, a folder above it, or a folder in the content folder or the theme folder. Change the setting `output` or use `--out`. |
+| `... contains the site sources. Use a different folder.` | The folder for the site contains `site.toml`, the content folder, the theme folder or a font file. Or it is in the content folder or the theme folder. `--force` deletes each file in the folder for the site, thus the tool does not use such a folder. Change the setting `output` or use `--out`. |
+| `... is a file. The folder for the site cannot have the name of a file.` | Change the setting `output`, or delete the file. |
 | `... exists. Use --force to replace it.` | `init` found a `site.toml`. Use `init --force`, or a different `--config` path. |
 
 ## License

@@ -131,3 +131,27 @@ def test_an_image_stays_if_webp_is_not_smaller(tmp_path: Path) -> None:
     path = tmp_path / "a.jpg"
     picture(width=320, height=240).save(path, quality=5)
     assert images.webp(path, 100) is None
+
+
+@pytest.mark.parametrize("name", SAMPLES)
+def test_a_file_that_ends_early_has_no_size(tmp_path: Path, name: str) -> None:
+    # Before, a file that ended in its header stopped the build with an error of the program.
+    data, expected = SAMPLES[name]
+    path = tmp_path / name
+    for length in range(len(data)):
+        path.write_bytes(data[:length])
+        # A cut file has no size, or the size is complete before the cut.
+        assert images.size(path) in (None, expected), (name, length)
+
+
+@pytest.mark.parametrize(("orientation", "shown"), [(1, (96, 64)), (3, (96, 64)), (6, (64, 96)), (8, (64, 96))])
+def test_a_turned_photograph_has_the_size_that_the_browser_shows(
+    tmp_path: Path, orientation: int, shown: tuple[int, int]
+) -> None:
+    path = tmp_path / "photo.jpg"
+    exif = Image.Exif()
+    exif[0x0112] = orientation
+    picture().save(path, "JPEG", exif=exif)
+    assert images.size(path) == shown
+    # The site contains a turned photograph as it is.
+    assert (images.webp(path, 90) is None) == (orientation != 1)

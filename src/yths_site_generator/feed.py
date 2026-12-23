@@ -49,7 +49,8 @@ def atom(config: SiteConfig, pages: Sequence[Rendered], feed: str, subtitle: str
     if subtitle:
         lines.append(f"<subtitle>{escape(subtitle)}</subtitle>")
     lines += [
-        f"<id>{escape(config.url)}</id>",
+        # The feed has the address of the feed as its identifier: the home page can be an entry with its own.
+        f"<id>{escape(feed)}</id>",
         f'<link rel="self" type="application/atom+xml" href={quoteattr(feed)}/>',
         f'<link rel="alternate" type="text/html" href={quoteattr(config.url)}/>',
         f"<updated>{_time(entries[0].meta['date'])}</updated>",

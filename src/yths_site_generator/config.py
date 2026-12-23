@@ -95,6 +95,8 @@ class Parameter:
     effect: str
     choices: tuple[str, ...] | None = None
     pattern: re.Pattern[str] | None = None
+    #: For a text with a pattern: a sentence that tells the correct form.
+    form: str = ""
     #: For a text template: the names that it must contain, each as ``{name}``.
     placeholders: tuple[str, ...] = ()
     #: For a number: the smallest and the largest value.
@@ -125,7 +127,7 @@ class Parameter:
         if self.choices is not None and value not in self.choices:
             raise ConfigError(f"{self.name} must be one of {', '.join(self.choices)}, got {value!r}")
         if self.pattern is not None and not self.pattern.fullmatch(value):
-            raise ConfigError(f"{self.name} is not valid: {value!r}")
+            raise ConfigError(f"{self.name} is not valid: {value!r}. {self.form}")
         if self.placeholders:
             names = ", ".join("{" + name + "}" for name in self.placeholders)
             try:
@@ -152,6 +154,7 @@ PARAMETERS: tuple[Parameter, ...] = (
         "Language of the content, as a BCP 47 tag",
         "The tag is the lang attribute of each page. Screen readers and hyphenation use it.",
         pattern=_LANGUAGE,
+        form="Write a tag such as en or de-CH.",
     ),
     Parameter(
         "url",
@@ -161,6 +164,7 @@ PARAMETERS: tuple[Parameter, ...] = (
         "image, and the site gets feed.xml (the pages with a date), sitemap.xml and 404.html. Empty: the "
         "site has none of these, for example a site that is only on a disk.",
         pattern=_URL,
+        form="Write an http or https address with / at the end, for example https://example.org/.",
         optional=True,
     ),
     Parameter(
@@ -430,10 +434,20 @@ class SiteConfig:
         """Build a configuration. Each parameter must be present, and no other key."""
         missing = [parameter.name for parameter in PARAMETERS if parameter.name not in values]
         unknown = [name for name in values if name not in BY_NAME]
+        problems = []
         if missing:
-            raise ConfigError(f"the configuration does not set: {', '.join(missing)}")
+            problems.append(f"the configuration does not set: {', '.join(missing)}")
         if unknown:
-            raise ConfigError(f"the configuration has unknown parameters: {', '.join(unknown)}")
+            problems.append(f"the configuration has unknown parameters: {', '.join(unknown)}")
+        # Tell each problem at one time: the user then corrects the file one time.
+        for parameter in PARAMETERS:
+            if parameter.name in values:
+                try:
+                    parameter.check(values[parameter.name])
+                except ConfigError as error:
+                    problems.append(str(error))
+        if problems:
+            raise ConfigError("\n".join(problems))
         return cls(**values)
 
     def to_dict(self) -> dict[str, Any]:
@@ -447,12 +461,14 @@ assert [field.name for field in fields(SiteConfig)] == [parameter.name for param
 
 
 def load(path: Path) -> SiteConfig:
-    """Read a configuration file."""
+    """Read a configuration file. A :class:`ConfigError` has one line for each problem, without the path."""
     try:
-        with path.open("rb") as file:
-            values = tomllib.load(file)
+        # A byte order mark at the start of the file is not part of the text.
+        values = tomllib.loads(path.read_text(encoding="utf-8-sig"))
+    except UnicodeDecodeError as error:
+        raise ConfigError("the file is not UTF-8 text. Save it with the encoding UTF-8") from error
     except tomllib.TOMLDecodeError as error:
-        raise ConfigError(f"{path} is not valid TOML: {error}") from error
+        raise ConfigError(f"the file is not valid TOML: {error}") from error
     return SiteConfig.from_mapping(values)
 
 

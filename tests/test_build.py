@@ -212,6 +212,21 @@ def test_a_folder_without_markdown_is_not_a_section(make_site: MakeSite) -> None
         ("# Title\n\n[x](missing.md)\n", "the link 'missing.md' has no target"),
         ("# Title\n\n![x](missing.png)\n", "the link 'missing.png' has no target"),
         ("# Title\n\n[x](../../outside.md)\n", "has no target"),
+        # A heading in a list or a quotation is not the title of the page.
+        ("> # Quoted\n", "the '# ' heading cannot be in a list or a quotation"),
+        ("- # Listed\n", "the '# ' heading cannot be in a list or a quotation"),
+        # A page loads only files of the site.
+        ("# Title\n\n![x](//cdn.example/x.png)\n", "the image '//cdn.example/x.png' is not a file of the content"),
+        ("# Title\n\n![x](https://example.org/x.png)\n", "is not a file of the content folder"),
+        (
+            "---\nlayout: project\npromise: P.\nimage: http://example.org/x.png\nimage_alt: A\n---\n\n# Title\n",
+            "is not a file",
+        ),
+        # The numbers of the footnotes are those of the page.
+        (
+            "# Title\n\n<aside>\nA note.[^a]\n[^a]: Text.\n</aside>\n",
+            "a margin note \\(<aside>\\) cannot contain a footnote",
+        ),
     ],
 )
 def test_content_problems_stop_the_build(make_site: MakeSite, text: str, message: str) -> None:
@@ -230,6 +245,80 @@ def test_all_problems_are_reported(make_site: MakeSite) -> None:
 def test_two_sources_for_one_output_stop_the_build(make_site: MakeSite) -> None:
     with pytest.raises(BuildError, match=r"the site has a\.html already"):
         run(make_site({"a.md": "# A\n", "01-a.md": "# A\n"}))
+
+
+def test_two_index_pages_in_one_folder_stop_the_build(make_site: MakeSite) -> None:
+    files = {
+        "index.md": "# Home\n",
+        "00-index.md": "# Two\n",
+        "notes/index.md": "# Notes\n",
+        "notes/1-index.md": "# N\n",
+    }
+    found = _problems(make_site(files))
+    assert len(found) == 2
+    assert "index.md: the site has index.html already from 00-index.md" in found[0]
+    assert "index.md: the site has notes/index.html already from notes/1-index.md" in found[1]
+
+
+def test_a_file_cannot_have_the_name_of_a_folder(make_site: MakeSite) -> None:
+    config = make_site({"index.md": "# Home\n", "01-notes/a.md": "# A\n", "notes": "a file"})
+    found = _problems(config)
+    assert found == [
+        f"{config.parent / 'content' / 'notes'}: the site has a folder with the name notes. "
+        "Change the name of the file or of the folder"
+    ]
+
+
+def test_the_number_of_a_prefix_sets_the_sequence(make_site: MakeSite) -> None:
+    names = ("1-one", "2-two", "10-ten", "11-eleven", "Zebra", "apple")
+    files = {f"s/{name}.md": f"# {name}\n" for name in names}
+    site = run(make_site({"index.md": "# Home\n", **files}))
+    page = site.pages[PurePosixPath("s/index.html")]
+    titles = re.findall(r'<li><a href="[^"]+">([^<]+)</a></li>', page.split("<main>")[1])
+    # By the value of the number, then by the alphabet without a difference between capital and small letters.
+    assert titles == ["1-one", "2-two", "10-ten", "11-eleven", "apple", "Zebra"]
+    # The navigation has the same sequence.
+    assert re.findall(r'<a class="mp-sub[^"]*" href="[^"]+" title="([^"]+)"', page) == titles
+
+
+def test_a_link_to_a_folder_above_stops_the_build(make_site: MakeSite) -> None:
+    config = make_site({"index.md": "# Home\n", "sec/a.md": "# A\n", "other/b.md": "# B\n"})
+    content = config.parent / "content"
+    (content / "sec" / "loop").symlink_to("..", target_is_directory=True)
+    assert _problems(config) == [
+        f"{content / 'sec' / 'loop'}: this link goes to a folder that contains it. Remove the link"
+    ]
+    # A link to a folder that does not contain it is a folder of the site.
+    (content / "sec" / "loop").unlink()
+    (content / "sec" / "more").symlink_to("../other", target_is_directory=True)
+    assert PurePosixPath("sec/more/b.html") in run(config).pages
+
+
+def test_the_encoding_of_a_file(make_site: MakeSite) -> None:
+    config = make_site({"index.md": "# Home\n"})
+    content = config.parent / "content"
+    # A byte order mark is not part of the text, with and without front matter.
+    (content / "index.md").write_bytes(b"\xef\xbb\xbf---\nthesis: A thesis.\n---\n\n# Home\n")
+    (content / "a.md").write_bytes(b"\xef\xbb\xbf# A\r\n")
+    site = run(config)
+    assert "\ufeff" not in "".join(site.pages.values()) and "A thesis." in site.pages[PurePosixPath("index.html")]
+    # The character NUL cannot make a mark of the renderer.
+    (content / "a.md").write_bytes(b"# A\n\nOne \x00h2\x00Injected\x00/h2\x00 two\n")
+    page = run(config).pages[PurePosixPath("a.html")]
+    assert check(page).problems == [] and "\x00" not in page and "Injected" in page
+    # A file with a different encoding stops the build, and the message names each such file.
+    (content / "a.md").write_bytes(b"# Caf\xe9\n")
+    (content / "b.md").write_bytes(b"# Stra\xdfe\n")
+    found = _problems(config)
+    assert found == [
+        f"{content / name}: the file is not UTF-8 text. Save it with the encoding UTF-8" for name in ("a.md", "b.md")
+    ]
+
+
+def test_the_text_at_the_end_cannot_have_a_footnote(make_site: MakeSite) -> None:
+    config = make_site({"index.md": "# Home\n", "_footer.md": "Text.[^a]\n\n[^a]: Note.\n"})
+    found = _problems(config, footer="_footer.md")
+    assert len(found) == 1 and "the text at the end of each page cannot contain a footnote" in found[0]
 
 
 def test_links_are_rewritten(make_site: MakeSite) -> None:
@@ -360,7 +449,10 @@ def test_the_head_tells_what_the_page_is(example: build.Site) -> None:
 
 def test_the_feed(example: build.Site) -> None:
     feed = ET.fromstring(file(example, "feed.xml"))
-    assert feed.findtext(f"{ATOM}title") == "Example" and feed.findtext(f"{ATOM}id") == "https://example.org/"
+    assert feed.findtext(f"{ATOM}title") == "Example" and feed.findtext(f"{ATOM}id") == "https://example.org/feed.xml"
+    # No two identifiers are the same: the home page has a date, thus it is an entry with the address of the site.
+    ids = [element.text for element in feed.iter(f"{ATOM}id")]
+    assert len(ids) == len(set(ids)) and "https://example.org/" in ids
     assert (
         feed.findtext(f"{ATOM}subtitle")
         == "A site can be a folder of plain text, and a reader can read it as a well-made book."

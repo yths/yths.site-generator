@@ -1,3 +1,4 @@
+import re
 import shutil
 from pathlib import Path
 
@@ -69,6 +70,98 @@ def test_build_does_not_replace_the_sources(site: Path, out: str) -> None:
     result = CliRunner().invoke(main, args)
     assert result.exit_code != 0 and "contains the site sources" in result.output
     assert (site / "content" / "index.md").is_file()
+
+
+@pytest.mark.parametrize(
+    ("content", "theme", "output"),
+    [("site/content", "site/theme", "site"), ("content", "kept/theme", "kept"), ("pages/content", "theme", "pages")],
+)
+def test_build_does_not_delete_the_sources_in_the_folder_for_the_site(
+    tmp_path: Path, content: str, theme: str, output: str
+) -> None:
+    # Before, --force deleted the content folder or the theme folder if it was in the folder for the site.
+    shutil.copytree(EXAMPLE / "content", tmp_path / content)
+    shutil.copytree(EXAMPLE / "theme", tmp_path / theme)
+    text = (EXAMPLE / "site.toml").read_text(encoding="utf-8")
+    for name, value in (("content", content), ("theme", theme), ("output", output)):
+        text = re.sub(rf'(?m)^{name} = ".*"$', f'{name} = "{value}"', text)
+    config = tmp_path / "site.toml"
+    config.write_text(text, encoding="utf-8")
+    result = CliRunner().invoke(main, ["build", "--config", str(config), "--force"])
+    assert result.exit_code != 0 and "contains the site sources" in result.output
+    assert (tmp_path / content / "index.md").is_file() and (tmp_path / theme / "palette.json").is_file()
+
+
+def test_build_does_not_delete_a_font_file(site: Path) -> None:
+    (site / "fonts").mkdir()
+    (site / "fonts" / "A.woff2").write_bytes(b"wOF2")
+    config = site / "site.toml"
+    text = config.read_text(encoding="utf-8")
+    text = text.replace("font_files = []", 'font_files = [{ path = "fonts/A.woff2", weight = 400, style = "normal" }]')
+    config.write_text(text.replace('output = "out"', 'output = "fonts"'), encoding="utf-8")
+    result = CliRunner().invoke(main, ["build", "--config", str(config), "--force"])
+    assert result.exit_code != 0 and "contains the site sources" in result.output
+    assert (site / "fonts" / "A.woff2").is_file()
+
+
+def test_build_tells_a_problem_of_the_folder_before_it_builds(site: Path) -> None:
+    config = site / "site.toml"
+    # A file with the name of the folder.
+    (site / "out").write_text("a file", encoding="utf-8")
+    result = CliRunner().invoke(main, ["build", "--config", str(config)])
+    assert result.exit_code != 0 and "out is a file" in result.output and "Traceback" not in result.output
+    assert not isinstance(result.exception, OSError)
+    (site / "out").unlink()
+    # A folder that is not empty stops the command before the build: a problem of the content does not show.
+    (site / "out").mkdir()
+    (site / "out" / "old.txt").write_text("old", encoding="utf-8")
+    (site / "content" / "bad.md").write_text("no heading\n", encoding="utf-8")
+    result = CliRunner().invoke(main, ["build", "--config", str(config)])
+    assert result.exit_code != 0 and "is not empty" in result.output and "bad.md" not in result.output
+    # With --force, a site with a problem keeps the old files.
+    result = CliRunner().invoke(main, ["build", "--config", str(config), "--force"])
+    assert result.exit_code != 0 and "bad.md" in result.output and (site / "out" / "old.txt").is_file()
+
+
+def test_build_into_a_link_to_a_folder(site: Path, tmp_path: Path) -> None:
+    real = tmp_path / "real"
+    real.mkdir()
+    (real / "old.txt").write_text("old", encoding="utf-8")
+    (real / "old").mkdir()
+    link = tmp_path / "link"
+    link.symlink_to(real, target_is_directory=True)
+    args = ["build", "--config", str(site / "site.toml"), "--out", str(link), "--force"]
+    result = CliRunner().invoke(main, args)
+    assert result.exit_code == 0, result.output
+    # The link stays, the old files do not.
+    assert link.is_symlink() and (real / "index.html").is_file()
+    assert not (real / "old.txt").exists() and not (real / "old").exists()
+
+
+def test_the_problems_of_the_settings_name_the_file(site: Path) -> None:
+    config = site / "site.toml"
+    text = config.read_text(encoding="utf-8")
+    config.write_text(
+        text.replace('language = "en"', 'language = "english language"') + 'colour = "blue"\n', encoding="utf-8"
+    )
+    result = CliRunner().invoke(main, ["build", "--config", str(config)])
+    lines = [line.removeprefix("Error: ") for line in result.output.splitlines()]
+    assert result.exit_code != 0 and len(lines) == 2 and all(line.startswith(f"{config}: ") for line in lines)
+    assert "unknown parameters: colour" in lines[0] and "language is not valid" in lines[1]
+    config.write_text("title = = 1", encoding="utf-8")
+    result = CliRunner().invoke(main, ["build", "--config", str(config)])
+    assert result.output.count(str(config)) == 1 and "the file is not valid TOML" in result.output
+    config.write_bytes(b'title = "Caf\xe9"\n')
+    result = CliRunner().invoke(main, ["build", "--config", str(config)])
+    assert result.exit_code != 0 and "the file is not UTF-8 text" in result.output
+    assert not isinstance(result.exception, UnicodeDecodeError)
+
+
+def test_init_makes_the_folder_of_the_file(tmp_path: Path) -> None:
+    config = tmp_path / "new" / "folder" / "site.toml"
+    result = CliRunner().invoke(main, ["init", "--config", str(config), "--proposed"])
+    assert result.exit_code == 0, result.output
+    assert load(config).title == "folder" and (config.parent / "content" / "index.md").is_file()
 
 
 def test_build_with_a_problem_writes_nothing(site: Path) -> None:

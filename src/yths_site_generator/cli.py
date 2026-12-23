@@ -70,6 +70,7 @@ def init(config_path: Path, proposed: bool, force: bool) -> None:
         raise click.ClickException(f"{config_path} exists. Use --force to replace it.")
     base = config_path.resolve().parent
     config = SiteConfig.proposed(base.name) if proposed else _interview(base.name)
+    base.mkdir(parents=True, exist_ok=True)
     config_path.write_text(render_toml(config), encoding="utf-8")
     click.echo(config_path)
     content = base / config.content
@@ -85,6 +86,42 @@ def init(config_path: Path, proposed: bool, force: bool) -> None:
         )
 
 
+def _check_folder(out_dir: Path, config_path: Path, config: SiteConfig, force: bool) -> None:
+    """Stop if the build cannot write the site to ``out_dir`` without damage.
+
+    ``--force`` deletes each file in the folder. Thus the folder cannot contain a source of the site: the
+    configuration file, the content folder, the theme folder or a font file. It also cannot be in the
+    content folder or the theme folder, because the next build then reads the site as a source.
+    """
+    base = config_path.resolve().parent
+    out = out_dir.resolve()
+    folders = [(base / config.content).resolve(), (base / config.theme).resolve()]
+    sources = [config_path.resolve(), *folders, *((base / font.path).resolve() for font in config.font_files)]
+    if any(source.is_relative_to(out) for source in sources) or any(out.is_relative_to(folder) for folder in folders):
+        raise click.ClickException(f"{out_dir} contains the site sources. Use a different folder.")
+    if out_dir.exists() and not out_dir.is_dir():
+        raise click.ClickException(f"{out_dir} is a file. The folder for the site cannot have the name of a file.")
+    if out_dir.is_dir() and any(out_dir.iterdir()) and not force:
+        raise click.ClickException(f"{out_dir} is not empty. Use --force to replace it.")
+
+
+def _empty(folder: Path) -> None:
+    """Delete each file and each folder in ``folder``. The folder stays: it can be a link to a different folder."""
+    if not folder.is_dir():
+        return
+    for entry in folder.iterdir():
+        if entry.is_dir() and not entry.is_symlink():
+            shutil.rmtree(entry)
+        else:
+            entry.unlink()
+
+
+def _system_problem(error: OSError) -> str:
+    """The message for a file that the system cannot read or write."""
+    name = f"{error.filename}: " if error.filename else ""
+    return f"{name}{error.strerror or error}"
+
+
 @main.command()
 @config_option
 @click.option(
@@ -94,7 +131,7 @@ def init(config_path: Path, proposed: bool, force: bool) -> None:
     default=None,
     help="The folder for the site, relative to the current folder. [default: the folder of the setting output]",
 )
-@click.option("--force", is_flag=True, help="Delete the folder for the site if it is not empty.")
+@click.option("--force", is_flag=True, help="Delete each file in the folder for the site if it is not empty.")
 def build(config_path: Path, out_dir: Path | None, force: bool) -> None:
     """Build the site and write it to the folder of the setting output."""
     if not config_path.exists():
@@ -102,9 +139,17 @@ def build(config_path: Path, out_dir: Path | None, force: bool) -> None:
     try:
         config = load(config_path)
     except ConfigError as error:
-        raise click.ClickException(f"{config_path}: {error}") from error
+        # Each problem is one line, and each line names the file.
+        lines = "\n".join(f"{config_path}: {line}" for line in str(error).splitlines())
+        raise click.ClickException(lines) from error
 
     base = config_path.resolve().parent
+    if out_dir is None:
+        # The setting is relative to the configuration file, as the content folder and the theme folder.
+        out_dir = config_path.parent / config.output
+    # Before the build: a folder that the tool cannot use stops the command immediately.
+    _check_folder(out_dir, config_path, config, force)
+
     # Import here: --help and --version then do not load the Markdown parser.
     from yths_site_generator import build as builder
     from yths_site_generator.errors import BuildError
@@ -114,19 +159,15 @@ def build(config_path: Path, out_dir: Path | None, force: bool) -> None:
     except BuildError as error:
         # The tool writes nothing: a site with a problem is not a result.
         raise click.ClickException("the site has problems:\n" + "\n".join(error.problems)) from error
+    except OSError as error:
+        raise click.ClickException(_system_problem(error)) from error
 
-    if out_dir is None:
-        # The setting is relative to the configuration file, as the content folder and the theme folder.
-        out_dir = config_path.parent / config.output
-    out = out_dir.resolve()
-    sources = (base / config.content, base / config.theme)
-    if out == base or out in base.parents or any(out.is_relative_to(source) for source in sources):
-        raise click.ClickException(f"{out_dir} contains the site sources. Use a different folder.")
-    if out_dir.exists() and any(out_dir.iterdir()):
-        if not force:
-            raise click.ClickException(f"{out_dir} is not empty. Use --force to replace it.")
-        shutil.rmtree(out_dir)
-    for path in builder.write(site, out_dir):
+    try:
+        _empty(out_dir)
+        written = builder.write(site, out_dir)
+    except OSError as error:
+        raise click.ClickException(_system_problem(error)) from error
+    for path in written:
         click.echo(path)
     if site.converted:
         before = sum(source.stat().st_size for source in site.converted.values())

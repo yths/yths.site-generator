@@ -190,7 +190,15 @@ def render(state: State) -> State:
     """Render each Markdown file. Collect the problems of all files, then stop if there is one."""
     assert state.root is not None
     folder = state.base / state.config.content
-    texts = {page: (folder / page.source).read_text(encoding="utf-8") for page in content.all_pages(state.root)}
+    texts = {}
+    unread: list[str] = []
+    for page in content.all_pages(state.root):
+        try:
+            texts[page] = content.read(folder / page.source)
+        except BuildError as error:
+            unread.extend(error.problems)
+    if unread:
+        raise BuildError(unread)
     # A page can link to the feed, thus the build must know now if the site has one: if a page has a date.
     has_feed = any("date" in markdown.front_matter(text, folder / page.source)[0] for page, text in texts.items())
     targets = _targets(state, has_feed)
@@ -227,17 +235,18 @@ def _listing(section: Section, titles: dict[PurePosixPath, str], site_title: str
         (s.source.name, _section_title(s, titles, site_title), s.index_output) for s in section.sections
     ]
     items = "".join(
-        f'<li><a href="{href(page, output)}">{escape(title)}</a></li>\n' for _, title, output in sorted(children)
+        f'<li><a href="{href(page, output)}">{escape(title)}</a></li>\n'
+        for _, title, output in sorted(children, key=lambda child: content.sequence(child[0]))
     )
     title = _section_title(section, titles, site_title)
     return Rendered(page, title, f"{markdown.marker('h1', escape(title))}\n<ul>\n{items}</ul>\n")
 
 
 def _children(section: Section) -> list[tuple[str, Page | Section]]:
-    """The pages and the subsections of ``section``, in the sequence of their source names."""
+    """The pages and the subsections of ``section``, in the sequence of :func:`content.sequence`."""
     entries: list[tuple[str, Page | Section]] = [(page.source.name, page) for page in section.pages]
     entries += [(child.source.name, child) for child in section.sections]
-    return sorted(entries, key=lambda entry: entry[0])
+    return sorted(entries, key=lambda entry: content.sequence(entry[0]))
 
 
 def _node(entry: Page | Section, titles: dict[PurePosixPath, str], site_title: str, depth: int) -> Node:
@@ -286,7 +295,7 @@ def footer(state: State) -> State:
         return replace(state, footers={})
     targets = _targets(state, _has_feed(state))
     source = PurePosixPath(name)
-    text = (targets.content_root / source).read_text(encoding="utf-8")
+    text = content.read(targets.content_root / source)
     footers = {}
     problems: list[str] = []
     for page in state.rendered:
@@ -373,7 +382,8 @@ def write(site: Site, out: Path) -> list[Path]:
     for output, text in site.pages.items():
         path = out / output
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        # Each system gets the same file: the line ends do not follow the system.
+        path.write_text(text, encoding="utf-8", newline="\n")
         written.append(path)
     for output, source in sorted(site.files.items()):
         path = out / output

@@ -85,6 +85,40 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 
 ### Fixed
 
+- `build --force` does not delete the sources of the site. Before, it deleted the content folder, the theme
+  folder or a font file if that source was in the folder for the site. `build` now stops for such a
+  folder. It does the check of the folder before it builds the site.
+- `build --force` deletes each file in the folder for the site and keeps the folder. Thus the folder can be
+  a link to a different folder.
+- A folder with two index pages, for example `index.md` and `00-index.md`, stops the build. Before, the
+  site lost one of the two pages without a message.
+- A file and a folder that get the same name in the site stop the build with a message, for example the
+  file `notes` and the folder `01-notes/`. Before, the build stopped while it wrote the files.
+- A file that is not UTF-8 text gives a message that names the file: a Markdown file, a file of the theme
+  or `site.toml`. A byte order mark at the start of such a file is not part of its text.
+- `build` gives a message if the folder for the site has the name of a file, or if the system cannot read
+  or write a file. Before, it stopped with an error of the program. `init` makes the folder of `site.toml`
+  if it does not exist.
+- An image file that ends in its first bytes has no size in the page. Before, it stopped the build with an
+  error of the program.
+- The `# ` heading of a page cannot be in a list or a quotation. Before, such a page had two `h1` elements.
+- A photograph with a tag that turns it by a quarter has the width and the height that the browser shows.
+  Before, the two values were those of the file, thus the page kept a space with the incorrect shape.
+- An image at a different address, for example `![](https://example.org/a.png)`, stops the build. Before,
+  the page loaded the image from that address, and the README told that no page does this.
+- The number of a prefix sets the sequence by its value: `2-` is before `10-`. Before, the sequence was that
+  of the text, thus `10-` was before `2-`. A name without a prefix follows in the sequence of the alphabet,
+  without a difference between capital and small letters.
+- `build` shows each problem of `site.toml` at one time, and each line names the file. Before, it showed
+  the first problem only. The message for a `url` or a `language` that is not valid tells the correct form.
+- The feed has the address of the feed as its identifier. Before, the feed and the entry of a home page
+  with a date had the same identifier.
+- A link in the content folder to a folder that contains it stops the build. Before, the site got the same
+  pages again and again, as deep as the system permits.
+- A margin note and the text at the end of each page cannot contain a footnote. Before, two footnotes in one
+  page got the same identifier.
+- The character NUL in a Markdown file cannot damage the structure of a page.
+- Each system writes the pages with the same line ends.
 - In the map navigation, three texts have the muted colour, as the two buttons: the subsections
   where the reader is not, the previous page and the next page. Before, they had the colour of the text.
 - Some browsers make each page dark by force. In such a browser that prefers a dark colour scheme, the

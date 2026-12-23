@@ -62,6 +62,9 @@ _FRONT_LINE = re.compile(r"([a-z_]+):\s*(.*)")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _PLUGINS = ["table", "strikethrough", "footnotes", "url", "mark"]
 
+# The start of the reference of a footnote in the HTML of mistune.
+_FOOTNOTE = '<sup class="footnote-ref"'
+
 #: The keys of the front matter of each layout. ``layout`` is a key of each layout.
 FRONT_MATTER: dict[str, tuple[str, ...]] = {
     # The thesis of the page (one sentence), its author and its date. The date is year-month-day, thus the
@@ -135,6 +138,8 @@ class Targets:
 class Heading:
     level: int
     text: str
+    #: True if the heading is not in a different block, for example a list or a quotation.
+    top: bool = True
 
 
 @dataclass
@@ -172,6 +177,15 @@ class Resolver:
         relative = posixpath.relpath(str(target), str(self.output.parent))
         return quote(relative) + suffix, content
 
+    def image(self, url: str) -> tuple[str, PurePosixPath | None]:
+        """As :func:`resolve`, for an image: a page shows only an image that is a file of the content."""
+        if not url or url.startswith(("#", "//")) or _SCHEME.match(url):
+            self.problems.append(
+                f"{self.targets.content_root / self.source}: the image {url!r} is not a file of the content "
+                "folder. A page loads only files of the site: put the image into the content folder"
+            )
+        return self.resolve(url)
+
 
 class SiteRenderer(mistune.HTMLRenderer):
     """The HTML renderer of mistune with the changes that the module docstring gives."""
@@ -184,7 +198,7 @@ class SiteRenderer(mistune.HTMLRenderer):
         self._figures: dict[str, str] = {}
 
     def heading(self, text: str, level: int, **attrs: Any) -> str:
-        self.headings.append(Heading(level, plain(text)))
+        self.headings.append(Heading(level, plain(text), bool(attrs.get("top"))))
         if attrs.get("top") and level in (1, 2):
             return marker("h1" if level == 1 else "h2", text) + "\n"
         return f"<h{level}>{text}</h{level}>\n"
@@ -196,9 +210,12 @@ class SiteRenderer(mistune.HTMLRenderer):
         note = SiteRenderer(self.resolver)
         html = _markdown(note)(match.group(1).strip())
         assert isinstance(html, str)
+        path = self.resolver.targets.content_root / self.resolver.source
         if note.headings:
-            path = self.resolver.targets.content_root / self.resolver.source
             self.resolver.problems.append(f"{path}: a margin note (<aside>) cannot contain a heading")
+        if _FOOTNOTE in html:
+            # The numbers of the footnotes are those of the page: a note has no numbers of its own.
+            self.resolver.problems.append(f"{path}: a margin note (<aside>) cannot contain a footnote")
         return marker("aside", html) + "\n"
 
     def link(self, text: str, url: str, title: str | None = None) -> str:
@@ -207,7 +224,7 @@ class SiteRenderer(mistune.HTMLRenderer):
         return f"<a{self.render_attrs(attrs)}>{text}</a>"
 
     def image(self, text: str, url: str, title: str | None = None) -> str:
-        src, content = self.resolver.resolve(url)
+        src, content = self.resolver.image(url)
         attrs: dict[str, object] = {"src": self.sanitize_url(src), "alt": plain(text)}
         if content is not None and content.suffix.lower() in _IMAGE_EXTENSIONS:
             found = images.size(self.resolver.targets.content_root / content)
@@ -397,6 +414,8 @@ def check_outline(path: Path, headings: list[Heading]) -> list[str]:
         problems.append(f"{path}: the '# ' heading has no text")
     elif headings[0].level != 1:
         problems.append(f"{path}: the first heading must be the '# ' heading, not {headings[0].text!r}")
+    elif not headings[0].top:
+        problems.append(f"{path}: the '# ' heading cannot be in a list or a quotation")
     for previous, heading in pairwise(headings):
         if heading.level > previous.level + 1:
             problems.append(
@@ -447,7 +466,7 @@ def _resolve_meta(meta: dict[str, str], resolver: Resolver) -> tuple[dict[str, s
                 )
             meta[key], _ = resolver.resolve(meta[key])
     if "image" in meta:
-        meta["image"], content = resolver.resolve(meta["image"])
+        meta["image"], content = resolver.image(meta["image"])
         if content is not None and content.suffix.lower() in _IMAGE_EXTENSIONS:
             size = images.size(resolver.targets.content_root / content)
     return meta, size
@@ -485,7 +504,9 @@ def fragment(text: str, resolver: Resolver) -> str:
     renderer = SiteRenderer(resolver)
     html = mistune.create_markdown(renderer=renderer, plugins=_PLUGINS)(text)
     assert isinstance(html, str)
+    path = resolver.targets.content_root / resolver.source
     if renderer.headings:
-        path = resolver.targets.content_root / resolver.source
         resolver.problems.append(f"{path}: the text at the end of each page cannot contain a heading")
+    if _FOOTNOTE in html:
+        resolver.problems.append(f"{path}: the text at the end of each page cannot contain a footnote")
     return html

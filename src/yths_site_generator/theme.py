@@ -34,9 +34,11 @@ class Theme:
 
 def _read_json(path: Path) -> Any:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8-sig"))
     except FileNotFoundError as error:
         raise BuildError(f"{path}: the theme does not have this file") from error
+    except UnicodeDecodeError as error:
+        raise BuildError(f"{path}: the file is not UTF-8 text. Save it with the encoding UTF-8") from error
     except json.JSONDecodeError as error:
         raise BuildError(f"{path}: not valid JSON: {error}") from error
 

@@ -27,19 +27,23 @@ _MODES = frozenset({"1", "L", "LA", "P", "RGB", "RGBA"})
 #: and WebP cannot keep that.
 _SRGB_GAMMA = 0.45455
 
+# The tag of a photograph that tells how to turn it, and its values for a quarter turn.
+_ORIENTATION = 0x0112
+_QUARTER_TURNS = frozenset({5, 6, 7, 8})
+
 # JPEG markers that start a frame and carry the size. 0xC4, 0xC8 and 0xCC are other segments.
 _JPEG_FRAMES = frozenset(range(0xC0, 0xD0)) - {0xC4, 0xC8, 0xCC}
 
 
 def _png(data: bytes) -> tuple[int, int] | None:
-    if data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
+    if len(data) >= 24 and data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
         width, height = struct.unpack(">II", data[16:24])
         return width, height
     return None
 
 
 def _gif(data: bytes) -> tuple[int, int] | None:
-    if data[:6] in (b"GIF87a", b"GIF89a"):
+    if len(data) >= 10 and data[:6] in (b"GIF87a", b"GIF89a"):
         width, height = struct.unpack("<HH", data[6:10])
         return width, height
     return None
@@ -49,6 +53,9 @@ def _webp(data: bytes) -> tuple[int, int] | None:
     if data[:4] != b"RIFF" or data[8:12] != b"WEBP":
         return None
     chunk = data[12:16]
+    # A file that ends before the size is not an image.
+    if len(data) < (25 if chunk == b"VP8L" else 30):
+        return None
     if chunk == b"VP8 " and data[23:26] == b"\x9d\x01\x2a":
         width, height = struct.unpack("<HH", data[26:30])
         return width & 0x3FFF, height & 0x3FFF
@@ -95,8 +102,8 @@ def _kept(image: Image.Image, head: bytes) -> bool:
         return False
     if "icc_profile" not in image.info and abs(image.info.get("gamma", _SRGB_GAMMA) - _SRGB_GAMMA) > 0.001:
         return False
-    # The browser turns a photograph as its orientation tag tells. The size in the page is that of the file.
-    return bool(image.getexif().get(0x0112, 1) == 1)
+    # The browser turns a photograph as its orientation tag tells. WebP from this build does not have the tag.
+    return bool(image.getexif().get(_ORIENTATION, 1) == 1)
 
 
 def _same(image: Image.Image, data: bytes) -> bool:
@@ -142,8 +149,21 @@ def webp(path: Path, quality: int) -> bytes | None:
     return data if len(data) < path.stat().st_size else None
 
 
+def _on_its_side(path: Path) -> bool:
+    """True if the browser shows the image turned by a quarter: the orientation tag of a photograph tells it."""
+    try:
+        with Image.open(path) as image:
+            return image.getexif().get(_ORIENTATION, 1) in _QUARTER_TURNS
+    except OSError, ValueError, SyntaxError, Image.DecompressionBombError:
+        return False
+
+
 def size(path: Path) -> tuple[int, int] | None:
-    """The width and the height of the image in pixels, or ``None`` for an unknown format."""
+    """The width and the height of the image as the browser shows it, in pixels, or ``None`` for an unknown format.
+
+    A photograph can have a tag that tells the browser to turn it by a quarter. The browser then shows the
+    height of the file as the width.
+    """
     with path.open("rb") as file:
         head = file.read(32)
     found = _png(head) or _gif(head) or _webp(head)
@@ -151,4 +171,4 @@ def size(path: Path) -> tuple[int, int] | None:
         found = _jpeg(path)
     if found is None or found[0] == 0 or found[1] == 0:
         return None
-    return found
+    return (found[1], found[0]) if _on_its_side(path) else found
