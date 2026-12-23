@@ -39,7 +39,9 @@ class Checker(HTMLParser):
         for name, value in attrs:
             if name in {"href", "src"} and value is not None:
                 self.urls.append(value)
-                if name == "src" or tag == "link":
+                # The address of the page and of the feed are links that the browser does not load.
+                names = dict(attrs).get("rel") in ("canonical", "alternate")
+                if name == "src" or (tag == "link" and not names):
                     self.loads.append(value)
         if tag not in VOID:
             self.stack.append(tag)

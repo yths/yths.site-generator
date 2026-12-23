@@ -1,7 +1,7 @@
 ---
 thesis: If the structure is visible, the interface can be quiet.
 author: A. Writer
-date: 16 November 2026
+date: 2026-11-16
 ---
 
 # A rule is the smallest map

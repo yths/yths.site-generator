@@ -1,7 +1,7 @@
 ---
 thesis: A column of text should be narrow enough that the eye finds the next line without searching.
 author: A. Writer
-date: 9 November 2026
+date: 2026-11-09
 ---
 
 # The measure of a line

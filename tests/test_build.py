@@ -1,10 +1,14 @@
+import io
 import posixpath
 import re
 import shutil
+import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from pathlib import Path, PurePosixPath
+from urllib.parse import unquote
 
 import pytest
+from PIL import Image
 
 from yths_site_generator import build
 from yths_site_generator.config import FontFile, SiteConfig, load
@@ -31,6 +35,7 @@ def run(config_path: Path, **change: object) -> build.Site:
 def test_the_structure_of_the_example(example: build.Site) -> None:
     pages = sorted(str(page) for page in example.pages if page.parent.name != "glossary")
     assert pages == [
+        "404.html",
         "about-this-site/index.html",
         "index.html",
         "notes/figures.html",
@@ -59,8 +64,9 @@ def test_the_structure_of_the_example(example: build.Site) -> None:
     assert len(glossary) > 60
     # A draft is not on the site.
     assert not any("draft" in str(page) for page in example.pages)
-    assert sorted(map(str, example.files)) == [
+    assert sorted(str(file) for file in example.files if file.parts[0] != "cards") == [
         "downloads/checklist.txt",
+        "feed.xml",
         "images/contrast.webp",
         "images/dots.webp",
         "images/dusk.webp",
@@ -78,6 +84,7 @@ def test_the_structure_of_the_example(example: build.Site) -> None:
         "images/projects/spanner-hero.webp",
         "images/site-map.webp",
         "images/square.webp",
+        "sitemap.xml",
     ]
 
 
@@ -296,3 +303,227 @@ def test_no_script_with_the_list_navigation_and_no_mode_button(make_site: MakeSi
     assert "--pad-x:" in page
     assert '<nav aria-label="Site">\n<ul>\n<li><a href="a.html" aria-current="page">A</a></li>' in page
     assert check(page).problems == []
+
+
+# ---------- a site with an address ----------
+
+ATOM = "{http://www.w3.org/2005/Atom}"
+SITEMAP = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+PART = PurePosixPath("notes/series/part-3.html")
+
+
+def file(site: build.Site, path: str) -> bytes:
+    data = site.files[PurePosixPath(path)]
+    assert isinstance(data, bytes)
+    return data
+
+
+def test_the_head_tells_what_the_page_is(example: build.Site) -> None:
+    page = example.pages[PART]
+    thesis = "If the structure is visible, the interface can be quiet."
+    assert f'<meta name="description" content="{thesis}">' in page
+    assert '<link rel="canonical" href="https://example.org/notes/series/part-3.html">' in page
+    assert '<link rel="alternate" type="application/atom+xml" title="Example" href="../../feed.xml">' in page
+    for name, content in [
+        ("og:title", "A rule is the smallest map"),
+        ("og:site_name", "Example"),
+        ("og:type", "article"),
+        ("og:url", "https://example.org/notes/series/part-3.html"),
+        ("og:description", thesis),
+        ("article:published_time", "2026-11-16"),
+        ("og:image", "https://example.org/cards/notes/series/part-3.png"),
+        ("og:image:width", "1200"),
+        ("og:image:height", "630"),
+    ]:
+        assert f'<meta property="{name}" content="{content}">' in page, name
+    assert '<meta name="twitter:card" content="summary_large_image">' in page
+    # An index page has the address of its folder. A page without a date is not an article.
+    home = example.pages[PurePosixPath("index.html")]
+    assert '<link rel="canonical" href="https://example.org/">' in home
+    glossary = example.pages[PurePosixPath("reference/glossary/index.html")]
+    assert '<link rel="canonical" href="https://example.org/reference/glossary/">' in glossary
+    assert '<meta property="og:type" content="website">' in glossary and "article:published_time" not in glossary
+    assert 'name="description"' not in example.pages[PurePosixPath("notes/first.html")]
+
+
+def test_the_icon_is_in_the_page(example: build.Site) -> None:
+    page = example.pages[PART]
+    match = re.search(r'<link rel="icon" href="(data:image/svg\+xml,[^"]+)">', page)
+    assert match is not None and "/" not in match.group(1).split(",", 1)[1]
+    svg = ET.fromstring(unquote(match.group(1).split(",", 1)[1]))
+    assert svg.tag == "{http://www.w3.org/2000/svg}svg"
+    text = svg.find("{http://www.w3.org/2000/svg}text")
+    assert text is not None and text.text == "E" and text.get("font-family") == "monospace"
+    # The colours of the two modes of the theme.
+    style = svg.find("{http://www.w3.org/2000/svg}style")
+    assert style is not None and style.text is not None
+    assert "rect{fill:#c20082}" in style.text and "prefers-color-scheme:dark" in style.text
+
+
+def test_the_feed(example: build.Site) -> None:
+    feed = ET.fromstring(file(example, "feed.xml"))
+    assert feed.findtext(f"{ATOM}title") == "Example" and feed.findtext(f"{ATOM}id") == "https://example.org/"
+    assert (
+        feed.findtext(f"{ATOM}subtitle")
+        == "A site can be a folder of plain text, and still read like a well-made book."
+    )
+    links = {link.get("rel"): link.get("href") for link in feed.findall(f"{ATOM}link")}
+    assert links == {"self": "https://example.org/feed.xml", "alternate": "https://example.org/"}
+    entries = feed.findall(f"{ATOM}entry")
+    dated = [text for text in example.pages.values() if "article:published_time" in text]
+    assert len(entries) == len(dated) == 9
+    # The newest first, and the date of the newest is the date of the feed.
+    dates = [entry.findtext(f"{ATOM}updated", "") for entry in entries]
+    assert (
+        dates == sorted(dates, reverse=True) and feed.findtext(f"{ATOM}updated") == dates[0] == "2026-12-04T00:00:00Z"
+    )
+    part = next(entry for entry in entries if entry.findtext(f"{ATOM}title") == "A rule is the smallest map")
+    assert part.findtext(f"{ATOM}id") == "https://example.org/notes/series/part-3.html"
+    assert part.findtext(f"{ATOM}published") == "2026-11-16T00:00:00Z"
+    assert part.findtext(f"{ATOM}author/{ATOM}name") == "A. Writer"
+    assert part.findtext(f"{ATOM}summary") == "If the structure is visible, the interface can be quiet."
+    # A page without an author has the name of the site.
+    assert all(entry.findtext(f"{ATOM}author/{ATOM}name") for entry in entries)
+
+
+def test_the_sitemap(example: build.Site) -> None:
+    urls = ET.fromstring(file(example, "sitemap.xml")).findall(f"{SITEMAP}url")
+    addresses = [url.findtext(f"{SITEMAP}loc") for url in urls]
+    assert len(addresses) == len(example.pages) - 1 and not any("404" in str(address) for address in addresses)
+    assert "https://example.org/" in addresses and "https://example.org/reference/glossary/spanner.html" in addresses
+    dates = {url.findtext(f"{SITEMAP}loc"): url.findtext(f"{SITEMAP}lastmod") for url in urls}
+    assert dates["https://example.org/notes/series/part-3.html"] == "2026-11-16"
+    assert dates["https://example.org/notes/first.html"] is None
+
+
+def test_the_page_for_an_address_that_does_not_exist(example: build.Site) -> None:
+    page = example.pages[PurePosixPath("404.html")]
+    assert check(page).problems == []
+    assert "<title>Page not found – Example</title>" in page
+    # A server shows the page at each address: each link starts at the address of the site.
+    assert '<base href="https://example.org/">\n<meta name="robots" content="noindex">' in page
+    assert '<li><a href="index.html">Example</a></li>\n<li><a href="notes/index.html">Notes</a></li>' in page
+    assert "canonical" not in page and "og:" not in page and "aria-current" not in page
+    assert PurePosixPath("cards/404.png") not in example.files
+
+
+def test_the_text_at_the_end_of_each_page(example: build.Site) -> None:
+    page = example.pages[PART]
+    assert "</main>\n<footer>\n<p>An example site of yths-site-generator." in page
+    assert '<a href="../../about-this-site/index.html">About this site</a>' in page
+    assert '<a href="../../feed.xml">Feed</a></p>\n</footer>\n<script>' in page
+    assert "body>footer{margin:0 var(--pad-x);" in page
+    home = example.pages[PurePosixPath("index.html")]
+    assert '<a href="about-this-site/index.html">About this site</a>' in home and '<a href="feed.xml">Feed</a>' in home
+    # The file of the text is not a page of the site.
+    assert not any("footer" in str(output) for output in example.pages)
+
+
+def test_each_page_has_a_preview_image(example: build.Site) -> None:
+    cards = {output for output in example.files if output.parts[0] == "cards"}
+    assert cards == {PurePosixPath("cards") / page.with_suffix(".png") for page in example.pages} - {
+        PurePosixPath("cards/404.png")
+    }
+    with Image.open(io.BytesIO(file(example, "cards/notes/series/part-3.png"))) as image:
+        assert image.format == "PNG" and image.size == (1200, 630)
+        # The highlight colour of the light mode, and some text in the colour of the page.
+        colours = {colour for _, colour in image.convert("RGB").getcolors() or []}
+        assert image.convert("RGB").getpixel((0, 0)) == (0xC2, 0x00, 0x82) and (0xFF, 0xFA, 0xF9) in colours
+    assert all(len(file(example, str(output))) < 30_000 for output in cards)
+
+
+def test_a_site_without_an_address(make_site: MakeSite) -> None:
+    config = make_site({"index.md": "---\nthesis: One sentence.\ndate: 2027-03-01\n---\n\n# Home\n", "a.md": "# A\n"})
+    site = run(config)
+    assert sorted(map(str, site.pages)) == ["a.html", "index.html"] and site.files == {}
+    home = site.pages[PurePosixPath("index.html")]
+    # The description and the icon need no address.
+    assert '<meta name="description" content="One sentence.">' in home and '<link rel="icon" href="data:' in home
+    for text in ("canonical", "og:", "twitter:", "feed.xml", "<base", "<footer"):
+        assert text not in home, text
+    # With an address but without preview images, and a feed only if a page has a date.
+    site = run(config, url="https://example.org/blog/", preview_cards=False)
+    assert sorted(map(str, site.files)) == ["feed.xml", "sitemap.xml"]
+    home = site.pages[PurePosixPath("index.html")]
+    assert '<link rel="canonical" href="https://example.org/blog/">' in home and "og:image" not in home
+    assert '<meta name="twitter:card" content="summary">' in home
+    assert '<base href="https://example.org/blog/">' in site.pages[PurePosixPath("404.html")]
+    assert "https://example.org/blog/a.html" in file(site, "sitemap.xml").decode()
+
+
+def test_a_site_without_a_date_has_no_feed(make_site: MakeSite) -> None:
+    site = run(make_site({"index.md": "# Home\n"}), url="https://example.org/", preview_cards=False)
+    assert list(map(str, site.files)) == ["sitemap.xml"]
+    assert "application/atom+xml" not in site.pages[PurePosixPath("index.html")]
+
+
+def test_a_page_can_link_to_the_feed_and_the_sitemap(make_site: MakeSite) -> None:
+    files = {
+        "index.md": "---\ndate: 2027-03-01\n---\n\n# Home\n",
+        "a/b.md": "# B\n\n[Feed](/feed.xml) [Map](../sitemap.xml)\n",
+    }
+    config = make_site(files)
+    page = run(config, url="https://example.org/", preview_cards=False).pages[PurePosixPath("a/b.html")]
+    assert '<a href="../feed.xml">Feed</a> <a href="../sitemap.xml">Map</a>' in page
+    # A site without an address has no such files, and a site without a date has no feed.
+    assert "the link '/feed.xml' has no target" in "\n".join(_problems(config))
+    (config.parent / "content" / "index.md").write_text("# Home\n", encoding="utf-8")
+    problems = _problems(config, url="https://example.org/", preview_cards=False)
+    assert len(problems) == 1 and "the link '/feed.xml' has no target" in problems[0]
+
+
+def test_a_date_is_year_month_day(make_site: MakeSite) -> None:
+    for date in ("1 March 2027", "2027-3-1", "2027-02-30"):
+        config = make_site({"index.md": f"---\ndate: {date}\n---\n\n# Home\n"})
+        with pytest.raises(
+            BuildError, match=rf"index\.md: the date '{date}' must be year-month-day, for example 2027-03-01"
+        ):
+            run(config)
+        shutil.rmtree(config.parent / "content")
+        shutil.rmtree(config.parent / "theme")
+
+
+def test_the_problems_of_the_text_at_the_end(make_site: MakeSite) -> None:
+    config = make_site({"index.md": "# Home\n", "a/b.md": "# B\n", "_end.md": "## A heading\n\n[Nothing](none.md)\n"})
+    with pytest.raises(BuildError, match="the file of the setting footer does not exist"):
+        run(config, footer="_footer.md")
+    with pytest.raises(BuildError) as error:
+        run(config, footer="_end.md")
+    # Each problem one time, not one time for each page.
+    assert len(error.value.problems) == 2
+    assert "_end.md: the link 'none.md' has no target in the content folder" in error.value.problems[0]
+    assert "_end.md: the text at the end of each page cannot contain a heading" in error.value.problems[1]
+    # Without the design of a navigation or of a layout, the text has no style.
+    (config.parent / "content" / "_end.md").write_text("[Home](index.md)\n", encoding="utf-8")
+    page = run(config, footer="_end.md", navigation="list", layout="plain").pages[PurePosixPath("a/b.html")]
+    assert '<footer>\n<p><a href="../index.html">Home</a></p>\n</footer>' in page and "body>footer" not in page
+
+
+def test_the_names_that_the_site_makes_itself(make_site: MakeSite) -> None:
+    config = make_site({"index.md": "# Home\n", "404.md": "# Gone\n", "cards/a.md": "# A\n"})
+    (config.parent / "content" / "feed.xml").write_text("<feed/>", encoding="utf-8")
+    # Without an address, the site makes none of these files.
+    assert sorted(map(str, run(config).pages)) == ["404.html", "cards/a.html", "cards/index.html", "index.html"]
+    with pytest.raises(BuildError) as error:
+        run(config, url="https://example.org/")
+    problems = "\n".join(error.value.problems)
+    assert "404.md: the site makes 404.html itself" in problems
+    assert "feed.xml: the site makes feed.xml itself" in problems
+    assert "a.md: the site makes the folder cards itself" in problems
+    assert "the folder cards" not in "\n".join(_problems(config, url="https://example.org/", preview_cards=False))
+
+
+def _problems(config: Path, **change: object) -> list[str]:
+    with pytest.raises(BuildError) as error:
+        run(config, **change)
+    return list(error.value.problems)
+
+
+def test_a_font_file_that_the_preview_images_cannot_use(make_site: MakeSite) -> None:
+    config = make_site({"index.md": "# Home\n"})
+    (config.parent / "fonts").mkdir()
+    (config.parent / "fonts" / "A.woff2").write_bytes(b"wOF2")
+    fonts = [{"path": "fonts/A.woff2", "weight": 400, "style": "normal"}]
+    assert run(config, font_files=fonts).files  # Without an address, the build does not read the font.
+    with pytest.raises(BuildError, match=r"A\.woff2: the preview images cannot use this font file"):
+        run(config, font_files=fonts, url="https://example.org/")

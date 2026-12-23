@@ -5,7 +5,7 @@ import pytest
 from click.testing import CliRunner
 
 from yths_site_generator.cli import main
-from yths_site_generator.config import load
+from yths_site_generator.config import SiteConfig, load
 
 from conftest import EXAMPLE
 
@@ -31,16 +31,20 @@ def test_init_proposed(tmp_path: Path) -> None:
 def test_init_asks(tmp_path: Path) -> None:
     config = tmp_path / "site.toml"
     answers = (
-        "My site\nde\n\n\nserif\noriginal\n80\nlist\nn\nn\nStöbern\nZurück\nWeiter\nplain\n"
-        + "\n" * 7
-        + "n\nDunkel\nHell\n"
+        "My site\nde\nhttps://example.org/blog/\n\n\n_footer.md\nserif\noriginal\n80\nn\n"
+        "list\nn\nn\nStöbern\nZurück\nWeiter\nplain\n" + "\n" * 7 + "Nicht gefunden\nn\nDunkel\nHell\n"
     )
     result = CliRunner().invoke(main, ["init", "--config", str(config)], input=answers)
     assert result.exit_code == 0, result.output
     loaded = load(config)
     assert (loaded.title, loaded.language, loaded.font_fallback) == ("My site", "de", "serif")
+    assert (loaded.url, loaded.footer, loaded.label_not_found) == (
+        "https://example.org/blog/",
+        "_footer.md",
+        "Nicht gefunden",
+    )
+    assert (loaded.image_format, loaded.image_quality, loaded.preview_cards) == ("original", 80, False)
     assert (loaded.navigation, loaded.label_browse, loaded.label_next) == ("list", "Stöbern", "Weiter")
-    assert (loaded.image_format, loaded.image_quality) == ("original", 80)
     assert loaded.navigation_sticky is False and loaded.navigation_title_case is False
     assert loaded.layout == "plain"
     assert (loaded.mode_toggle, loaded.mode_toggle_label, loaded.mode_toggle_label_light) == (False, "Dunkel", "Hell")
@@ -77,3 +81,12 @@ def test_build_with_a_problem_writes_nothing(site: Path) -> None:
 def test_build_without_configuration(tmp_path: Path) -> None:
     result = CliRunner().invoke(main, ["build", "--config", str(tmp_path / "site.toml")])
     assert result.exit_code != 0 and "init" in result.output
+
+
+def test_init_takes_each_proposed_value(tmp_path: Path) -> None:
+    config = tmp_path / "site.toml"
+    result = CliRunner().invoke(main, ["init", "--config", str(config)], input="\n" * 40)
+    assert result.exit_code == 0, result.output
+    # A site without an address and without a text at the end of each page: the two proposed values are empty.
+    assert load(config) == SiteConfig.proposed(tmp_path.name)
+    assert (load(config).url, load(config).footer) == ("", "")

@@ -2,7 +2,7 @@
 layout: project
 promise: Show the whole site, quietly, on every page.
 kind: Component
-date: 20 November 2026
+date: 2026-11-20
 image: /images/projects/spanner-hero.jpg
 image_alt: A phone with the map of this site open under the site name
 cta_label: Read the source

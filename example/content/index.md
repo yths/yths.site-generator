@@ -1,7 +1,7 @@
 ---
 thesis: A site can be a folder of plain text, and still read like a well-made book.
 author: A. Writer
-date: 28 November 2026
+date: 2026-11-28
 ---
 
 # Example

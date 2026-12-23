@@ -33,6 +33,7 @@ top-level ``h2``) and each margin note with :func:`marker`. A layout reads
 the marks: :mod:`yths_site_generator.layout`.
 """
 
+import datetime
 import posixpath
 import re
 from dataclasses import dataclass, field
@@ -58,10 +59,13 @@ _DASHES = ("—", "–", "--")
 _LINK_SCHEMES = frozenset({"http:", "https:", "mailto:"})
 _ASIDE = re.compile(r"<aside>(.*)</aside>\s*", re.DOTALL)
 _FRONT_LINE = re.compile(r"([a-z_]+):\s*(.*)")
+_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_PLUGINS = ["table", "strikethrough", "footnotes", "url", "mark"]
 
 #: The keys of the front matter of each layout. ``layout`` is a key of each layout.
 FRONT_MATTER: dict[str, tuple[str, ...]] = {
-    # The thesis of the page (one sentence), its author and its date.
+    # The thesis of the page (one sentence), its author and its date. The date is year-month-day, thus the
+    # feed and the sitemap can use it.
     "essay": ("thesis", "author", "date"),
     # The promise (one sentence), the kind of project, the date, the main image and its alternative text,
     # the one main link to the project with a note on where it goes, an optional second link, and the
@@ -376,9 +380,7 @@ def _mark_project_blocks(markdown: mistune.Markdown, state: Any) -> None:
 
 
 def _markdown(renderer: SiteRenderer, project: bool = False) -> mistune.Markdown:
-    markdown = mistune.create_markdown(
-        renderer=renderer, plugins=["table", "strikethrough", "footnotes", "url", "mark"]
-    )
+    markdown = mistune.create_markdown(renderer=renderer, plugins=_PLUGINS)
     markdown.before_render_hooks.append(_mark_top_level)
     if project:
         markdown.before_render_hooks.append(_mark_project_blocks)
@@ -415,7 +417,20 @@ def check_meta(meta: dict[str, str], layout: str, path: Path) -> list[str]:
         missing = [need for need in _NEEDS.get(key, ()) if need not in meta]
         if missing:
             problems.append(f"{path}: the front matter key {key!r} needs {', '.join(map(repr, missing))}")
+    if "date" in meta and not is_date(meta["date"]):
+        problems.append(f"{path}: the date {meta['date']!r} must be year-month-day, for example 2027-03-01")
     return problems
+
+
+def is_date(text: str) -> bool:
+    """True if ``text`` is a date of the calendar as year-month-day."""
+    if not _DATE.fullmatch(text):
+        return False
+    try:
+        datetime.date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
 
 
 def _resolve_meta(meta: dict[str, str], resolver: Resolver) -> tuple[dict[str, str], tuple[int, int] | None]:
@@ -459,3 +474,18 @@ def render(text: str, resolver: Resolver, layout: str = "essay") -> Document:
         raise BuildError(problems)
     title = next(heading.text for heading in renderer.headings if heading.level == 1)
     return Document(title=title, body=body, meta=meta, layout=layout, image_size=size)
+
+
+def fragment(text: str, resolver: Resolver) -> str:
+    """Render Markdown that is not a page: the text at the end of each page.
+
+    The links are relative to the page of ``resolver``. The text cannot have a heading, because the
+    headings of a page are its outline. Each problem goes to ``resolver.problems``.
+    """
+    renderer = SiteRenderer(resolver)
+    html = mistune.create_markdown(renderer=renderer, plugins=_PLUGINS)(text)
+    assert isinstance(html, str)
+    if renderer.headings:
+        path = resolver.targets.content_root / resolver.source
+        resolver.problems.append(f"{path}: the text at the end of each page cannot contain a heading")
+    return html

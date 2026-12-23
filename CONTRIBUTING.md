@@ -59,11 +59,13 @@ src/yths_site_generator/
   markdown.py     Markdown to HTML (mistune), front matter, links, images, margin notes, the check of
                   the outline, and the marks of the title, the parts and the margin notes
   images.py       the size of an image from its header, and an image as a smaller WebP file
-  links.py        relative links between the files of the site
+  feed.py         the feed and the sitemap of a site with an address
+  card.py         the preview image of a page
+  links.py        relative links between the files of the site, and the address of a page on the web
   scale.py        the spaces and the rules that the spanner navigation and the layouts share
   navigation.py   the tree of the site, and the two navigations: spanner and list
   layout.py       the layout of the content: essay, project and plain
-  html.py         the frame of a page: head, scripts, style sheet, header
+  html.py         the frame of a page: head, icon, scripts, style sheet, header, the text at the end
   build.py        the sequence of the steps, and the step that writes the files
 tests/            the tests, and htmlcheck.py: a strict check of the HTML structure
 example/          a complete site, which the tests build

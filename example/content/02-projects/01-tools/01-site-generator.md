@@ -2,7 +2,7 @@
 layout: project
 promise: A folder of Markdown becomes a fast site, with nothing loaded from elsewhere.
 kind: Case study
-date: 4 December 2026
+date: 2026-12-04
 image: /images/projects/generator-hero.jpg
 image_alt: An essay page of this site in the dark mode, with the map of the site above the title
 cta_label: Get the code

@@ -1,7 +1,7 @@
 ---
 thesis: A page that moves while it loads breaks the trust of the reader before they begin.
 author: A. Writer
-date: 27 November 2026
+date: 2026-11-27
 ---
 
 # Pages that do not move

@@ -10,6 +10,9 @@ structure of the site.
   [yths.dot-files](https://github.com/yths/yths.dot-files). Each page follows the light or the dark mode
   of the system of the visitor.
 - The site contains each image in the WebP format if that file is smaller and shows the same picture.
+- With the address of the site, each page tells its address and its preview image, and the site gets a
+  feed, a sitemap and a page for an address that does not exist. Each page has an icon and can end with
+  your text: the contact, the licence, the imprint.
 - Each page works without JavaScript. With JavaScript, the visitor can select the mode, and the navigation
   is more compact on a phone.
 
@@ -56,6 +59,7 @@ my-site/
     palette.json
   content/          the Markdown files    step 3
     index.md
+    _footer.md      the text at the end of each page (optional)
   out/              the site              step 4
 ```
 
@@ -231,7 +235,7 @@ A page can start with front matter. Each line is `key: value`:
 ---
 thesis: If the structure is visible, the interface can be quiet.
 author: A. Writer
-date: 12 March 2027
+date: 2027-03-12
 ---
 
 # A rule is the smallest map
@@ -241,11 +245,80 @@ date: 12 March 2027
 |---|---|
 | `thesis` | The page in one sentence. The essay layout shows it in a block under the title. |
 | `author` | The author, in the line above the title. |
-| `date` | The date as you write it, in the line above the title. |
+| `date` | The date as year-month-day, for example `2027-03-12`. It shows in the line above the title. A page with a date is in the [feed](#the-site-on-the-web). |
 
 Each key is optional. The keys above are those of the essay layout. The key `layout` selects the layout
 of one page, for example `layout: project`, and the [project layout](#project) has keys of its own. A key
 that is not for the layout of the page stops the build. The title is always the `# ` heading.
+
+## The site on the web
+
+### The description and the icon
+
+Each page with a `thesis` or a `promise` has that sentence as its description: a search engine shows it
+below the title of the page. Write the sentence one time, and the page, the description, the feed and the
+preview image use it.
+
+Each page has the icon of the site: the first letter of the title on the highlight colour, in the colours
+of the mode of the system. The icon is in the page, thus the browser does not ask for a file. The letter
+has the family of `font_fallback`, because an icon cannot load the font of the theme.
+
+### The address
+
+Set `url` to the address of the site, with `/` at the end, for example `url = "https://example.org/"` or
+`"https://example.org/blog/"`. Then:
+
+| The site gets | Effect |
+|---|---|
+| The address of each page, in the page | A search engine knows the one address of the page. The index page of a folder has the address of the folder: `guide/index.html` is `https://example.org/guide/`. |
+| `feed.xml` | A feed (Atom) with one entry for each page with a `date`, the newest first. A person who follows the site in a feed reader sees each new page. An entry has the title, the address, the date, the author and the thesis. A page without `author` has the title of the site as its author. Each page links to the feed, thus a feed reader finds it from each address. A site without a page with a date has no feed. |
+| `sitemap.xml` | The address of each page, and its date. To tell the search engines, add the line `Sitemap: https://example.org/sitemap.xml` to the file `robots.txt` of your server. The generator does not write `robots.txt`: put your own into `content/`. |
+| `404.html` | The page for an address that does not exist: the title of `label_not_found`, the map of the site and a list of the sections. Most servers and hosts show `404.html` of the top folder for such an address. Each link of this page starts at `url`, thus the page works at each address. |
+| A preview image for each page, with `preview_cards = true` | See below. |
+
+A page and the text at the end of each page can link to `feed.xml` and `sitemap.xml`, as to a file in the
+top folder of the content: `[Feed](/feed.xml)`.
+
+With `url = ""`, the site has none of these. Use this for a site that is only on a disk. The names
+`feed.xml`, `sitemap.xml`, `404.html` and the folder `cards/` belong to the generator if the site has an
+address: a file of the content with such a name stops the build.
+
+Consider these effects:
+
+- The files do not contain the time of the build: the same content gives the same files. Thus the date
+  of the feed is the date of the newest page, and each entry has the start of its day (UTC) as its time.
+- The feed has the thesis of a page, not the full text.
+- The address in each page is the address that you set. If you move the site, change `url` and build
+  again.
+
+### The preview image
+
+A messenger or a social network that shows a link to a page shows an image with it. With
+`preview_cards = true` and an address, the site has such an image for each page: the title of the site on
+a rule, the title of the page and its thesis or promise, on the highlight colour of the light mode. The
+images are PNG files of 1200 × 630 pixels in the folder `cards/`, approximately 10 kB each.
+
+The text has the regular face of [`font_files`](#font-files), with the bold face for the title of the
+site and the italic face for the thesis, if you give them. Without font files, the generator has no file
+of the theme font: the images then have the font that Pillow contains (Aileron). This is the only place
+where the generator selects a font, and only in an image, not in a page. Give font files to have the font
+of the theme in the images.
+
+### The text at the end of each page
+
+Set `footer` to a Markdown file in the content folder, for example `footer = "_footer.md"`. A name that
+starts with `_` is not a page of the site. Each page then ends with this text:
+
+```markdown
+© 2027 A. Writer. The text is free to use: CC BY 4.0.
+
+[Contact](about/contact.md) · [Imprint](about/imprint.md) · [Privacy](about/privacy.md) · [Feed](feed.xml)
+```
+
+A link is relative to the file, as in a page, and each page gets the correct path. The text cannot have a
+heading. With the
+spanner navigation or with the essay or project layout, the text is small, in the muted colour, below a
+rule. With `footer = ""`, a page has no such text.
 
 ## Page layout
 
@@ -293,7 +366,7 @@ and then sends them to the project with one main link.
 layout: project
 promise: Show the whole site, quietly, on every page.
 kind: Case study
-date: 12 March 2027
+date: 2027-03-12
 image: /images/hero.jpg
 image_alt: The menu on a phone
 cta_label: Get the code
@@ -327,7 +400,7 @@ A paragraph with ==the point of this part==.
 |---|---|
 | `promise` | The project in one sentence, in a block of the text colour under the title. |
 | `kind` | The kind of page, for example `Case study`, in the line above the title. |
-| `date` | The date as you write it, in the line above the title. |
+| `date` | The date as year-month-day, for example `2027-03-12`. It shows in the line above the title. A page with a date is in the [feed](#the-site-on-the-web). |
 | `image`, `image_alt` | The main image and its alternative text. It stands beside the title, cropped to its height. |
 | `cta_label`, `cta_url` | The one main link: a button in the highlight colour, in a closing block at the end of the page. |
 | `cta_note` | A note under the button that says where it goes. |
@@ -529,12 +602,15 @@ necessary: if one is missing, `build` stops and names it.
 |---|---|---|
 | `title` | the name of the folder | The name of the site, in the title and the header of each page. |
 | `language` | `"en"` | The language of the content, as a BCP 47 tag, for example `"en"` or `"de-CH"`. |
+| `url` | `""` | The address of the site on the web, with `/` at the end, or empty. See [The site on the web](#the-site-on-the-web). |
 | `content` | `"content"` | The folder with the Markdown files, relative to `site.toml`. |
 | `theme` | `"theme"` | The folder of the theme, relative to `site.toml`. |
+| `footer` | `""` | The Markdown file with the text at the end of each page, relative to the content folder, or empty. |
 | `font_fallback` | `"sans-serif"` | The family if the browser does not have the theme font: `serif`, `sans-serif`, `monospace`, `system-ui`, `ui-serif`, `ui-sans-serif` or `ui-monospace`. |
 | `font_files` | `[]` | The WOFF2 files of the theme font. |
 | `image_format` | `"webp"` | The format of the images in the site: `webp` or `original`. See [Images](#images). |
 | `image_quality` | `90` | The quality of a WebP image that comes from a JPEG image, from 1 to 100. |
+| `preview_cards` | `true` | Make a preview image for each page. Only a site with `url` has them. |
 | `navigation` | `"spanner"` | The navigation: `spanner` or `list`. |
 | `navigation_sticky` | `true` | Keep the spanner navigation at the top of the window while the page scrolls. |
 | `navigation_title_case` | `true` | Show each word of the spanner navigation with a capital first letter. |
@@ -549,6 +625,7 @@ necessary: if one is missing, `build` stops and names it.
 | `label_get` | `"Get it"` | The heading of the closing block of a project page. |
 | `label_get_subtitle` | `"Where it lives"` | The subtitle of the closing block in the map of the parts. |
 | `label_closing` | `"The project itself lives outside this site."` | The sentence of the closing block, if the page has no `closing`. |
+| `label_not_found` | `"Page not found"` | The title of `404.html`, the page for an address that does not exist. |
 | `mode_toggle` | `true` | Show the mode button. |
 | `mode_toggle_label` | `"Dark mode"` | The text of the mode button while the page shows the light mode. |
 | `mode_toggle_label_light` | `"Light mode"` | The text of the mode button while the page shows the dark mode. |
@@ -588,6 +665,7 @@ Each message starts with the path of `site.toml`.
 | Message | Correction |
 |---|---|
 | `the theme folder does not exist` | Make the folder of the setting `theme`, and put the two files into it. |
+| `the preview images cannot use this font file` | The file is not a font that the generator can read. Use a correct WOFF2 file, or set `preview_cards = false`. |
 | `the theme does not have this file` | Add the named file: `config.json` or `palette.json`. |
 | `not valid JSON: ...` | Correct the syntax at the position that the message gives. |
 | `the key "font" must be an object with "family" and "size"` | Write the font as in [Theme](#theme). |
@@ -615,6 +693,9 @@ Each message starts with the path of `site.toml`.
 | `... follows a heading of level 1. Do not skip a level.` | Use the next level: `##` after `#`, `###` after `##`. |
 | `the link '...' has no target in the content folder` | Correct the path of the link or of the image, or add the file. |
 | `its WebP image gets the name ..., but ... has this name` | Two files would get the same name in the site, for example `a.png` and `a.jpg`. Rename one. |
+| `the site makes ... itself` | A site with `url` makes `feed.xml`, `sitemap.xml`, `404.html` and, with `preview_cards`, the folder `cards/`. Rename your file or folder. |
+| `the file of the setting footer does not exist` | Make the Markdown file that `footer` names, or set `footer = ""`. |
+| `the text at the end of each page cannot contain a heading` | Remove the heading from the file of `footer`. |
 | `the site has ... already from ...` | Two files get the same name, for example `01-a.md` and `a.md`. Rename one. |
 | `a margin note (<aside>) cannot contain a heading` | Remove the heading from the margin note. |
 
@@ -628,6 +709,7 @@ Each message starts with the path of `site.toml`.
 | `the front matter key '...' has no value` | Give the key a value, or remove the line. |
 | `the layout '...' is not known` | Use `essay`, `project` or `plain`. |
 | `the front matter key '...' is not for the ... layout` | Use the keys of the layout of the page, or select another layout with `layout`. |
+| `the date '...' must be year-month-day` | Write the date as `2027-03-01`: four digits, two digits, two digits, and a day that the calendar has. |
 | `the front matter key '...' needs '...'` | Add the named key, for example `image_alt` for `image`. |
 | `the front matter key '...' must be a path, an http(s) or a mailto URL` | Give a path in the content folder, or a URL that starts with `http://`, `https://` or `mailto:`. |
 

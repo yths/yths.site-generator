@@ -136,7 +136,11 @@ def _meta(prefix: str, where: Context, rendered: Rendered, keys: tuple[str, ...]
     if where.position is not None:
         index, count = where.position
         bits.append(escape(config.label_position.format(index=index, count=count)))
-    bits += [escape(rendered.meta[key]) for key in keys if key in rendered.meta]
+    for key in keys:
+        if key in rendered.meta:
+            text = escape(rendered.meta[key])
+            # A date is year-month-day: a ``time`` element with such a text needs no attribute.
+            bits.append(f"<time>{text}</time>" if key == "date" else text)
     return f'<p class="{prefix}-meta">{" · ".join(bits)}</p>\n' if bits else ""
 
 

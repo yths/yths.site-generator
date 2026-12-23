@@ -18,6 +18,16 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
   WebP file, if that file is smaller and shows the same picture. A PNG or GIF image keeps each pixel. A
   JPEG image gets the quality of `image_quality`. Each link follows the new file name. The `build`
   command tells how many images it converted and how much smaller they are. Pillow is a new dependency.
+- The parameter `url`, the address of the site on the web. With it, each page tells its address and its
+  preview image to other programs, and the site gets `feed.xml` (an Atom feed of the pages with a date),
+  `sitemap.xml` and `404.html`, the page for an address that does not exist. The parameter
+  `label_not_found` is its title.
+- The parameter `preview_cards`: a preview image for each page, with the title and the thesis on the
+  highlight colour. A messenger or a social network shows it with a link to the page.
+- The parameter `footer`: a Markdown file with the text at the end of each page, for example the
+  contact, the licence and the link to the imprint.
+- In each page: the thesis or the promise as its description, and the icon of the site (the first
+  letter of the title on the highlight colour). The icon is in the page and needs no request.
 - The spanner navigation, the default: a map of the sections and subsections, with the pages of the
   current subsection as a row of ticks. On a phone, the map opens from the current path and the ticks
   become a slider. The parameters `navigation`, `label_browse`, `label_previous` and `label_next` are new.
@@ -41,6 +51,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 
 ### Changed
 
+- The `date` of the front matter must be year-month-day, for example `2027-03-01`. Before, it was a text
+  that the page showed as it was. The feed and the sitemap need a date that a program can read. The page
+  shows the date in a `time` element.
 - The spanner navigation, the essay layout and the project layout use one scale of spaces and rules. The
   navigation and the content start on the same line. The two layouts have the same spaces, the same rules
   and the same caption of a figure (below a rule) for each element that they have in common.

@@ -13,14 +13,19 @@ defaults: if a setting is missing, the build stops and names it.
 |---|---|---|
 | `title` | `"Example"` | The name of the site, in the title of each page and in the header. |
 | `language` | `"en"` | The language of the content. |
+| `url` | `"https://example.org/"` | The address of the site. With it, the site has a feed, a sitemap, a page for an address that does not exist, and the address of each page. |
 | `content` | `"content"` | The folder with the Markdown files. |
 | `theme` | `"theme"` | The folder with the colours and the font. |
+| `footer` | `"_footer.md"` | The file with the text at the end of each page. |
 | `font_fallback` | `"monospace"` | The font family if the reader does not have the theme font. |
 | `font_files` | `[]` | The font files that the site brings with it. |
 | `image_format` | `"webp"` | Each image is a WebP file, if that file is smaller and shows the same picture. |
 | `image_quality` | `90` | The quality of a WebP image that comes from a JPEG image. |
+| `preview_cards` | `true` | Each page has a preview image for a messenger or a social network. |
 
 ==The theme gives the colours and the font; the settings give everything else.==
+
+<aside>**On the web.** The thesis of a page is also its description for a search engine, its summary in the [feed](../feed.xml) and the text of its preview image.</aside>
 
 ## The layout
 
@@ -47,6 +52,7 @@ in another language can give them in that language.
 | `label_short_version` | `"The short version"` |
 | `label_contents` | `"On this page"` |
 | `label_position` | `"{index} of {count}"` |
+| `label_not_found` | `"Page not found"` |
 | `mode_toggle_label` | `"Dark mode"` |
 | `mode_toggle_label_light` | `"Light mode"` |
 

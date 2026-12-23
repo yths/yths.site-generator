@@ -35,6 +35,14 @@ def test_unknown_parameters_are_rejected() -> None:
         {"title": ""},
         {"title": "   "},
         {"title": 1},
+        {"url": "example.org"},
+        {"url": "https://example.org"},
+        {"url": "ftp://example.org/"},
+        {"url": "https://example.org/a page/"},
+        {"url": 1},
+        {"footer": 1},
+        {"preview_cards": "yes"},
+        {"label_not_found": ""},
         {"language": "english language"},
         {"language": "e"},
         {"font_fallback": "fantasy"},
@@ -66,6 +74,13 @@ def test_unknown_parameters_are_rejected() -> None:
 def test_values_that_are_not_valid_are_rejected(change: dict[str, object]) -> None:
     with pytest.raises(ConfigError):
         replace(PROPOSED, **change)  # type: ignore[arg-type]
+
+
+def test_a_site_can_be_without_an_address_and_without_a_footer() -> None:
+    assert (PROPOSED.url, PROPOSED.footer) == ("", "")
+    assert replace(PROPOSED, url="  ", footer=" ").url == ""
+    for url in ("https://example.org/", "http://localhost:8000/", "https://example.org/blog/2027/"):
+        assert replace(PROPOSED, url=url).url == url
 
 
 def test_a_template_can_have_other_text() -> None:

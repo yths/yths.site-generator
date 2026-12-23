@@ -20,7 +20,7 @@ ESSAY = """\
 ---
 thesis: "The short version: <one> line."
 author: A. Writer
-date: 1 March 2027
+date: 2027-03-01
 ---
 
 # The title with `code`
@@ -93,7 +93,7 @@ def test_each_page_is_valid(essay_site: build.Site) -> None:
 
 def test_the_essay(essay_site: build.Site) -> None:
     html = article(essay_site, "s/c/a.html")
-    assert '<p class="es-meta">Section / Sub · 1 of 2 · A. Writer · 1 March 2027</p>' in html
+    assert '<p class="es-meta">Section / Sub · 1 of 2 · A. Writer · <time>2027-03-01</time></p>' in html
     assert '<h1 class="es-title">The title with <code>code</code></h1>' in html
     assert '<h2 id="es-short">The short version</h2>\n<p>The short version: &lt;one&gt; line.</p>' in html
     assert html.count('<a href="#es-') == 2 and 'aria-label="On this page"' in html
@@ -176,7 +176,7 @@ def test_labels_follow_the_configuration(make_site: MakeSite) -> None:
         "s/c/02-b.md": "# B\n",
     }
     html = article(build_site(make_site(files), **change), "s/c/a.html")
-    assert "2/2 · A. Writer · 1 March 2027</p>" in html
+    assert "2/2 · A. Writer · <time>2027-03-01</time></p>" in html
     assert ">Kurz</h2>" in html and 'aria-label="Inhalt"' in html
 
 

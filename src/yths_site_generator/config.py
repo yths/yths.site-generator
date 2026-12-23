@@ -38,6 +38,9 @@ IMAGE_FORMATS = ("webp", "original")
 #: The values of the CSS property ``font-style`` that a font file can have.
 FONT_STYLES = ("normal", "italic", "oblique")
 
+# The address of a site: http or https, a host, an optional path, and / at the end.
+_URL = re.compile(r"https?://[^\s/?#]+(/[^\s?#]*)?/")
+
 # A BCP 47 language tag: a primary subtag, then optional subtags.
 _LANGUAGE = re.compile(r"[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*")
 
@@ -96,6 +99,8 @@ class Parameter:
     placeholders: tuple[str, ...] = ()
     #: For a number: the smallest and the largest value.
     limits: tuple[int, int] | None = None
+    #: For a text: true if it can be empty. An empty text tells that the site does not have the thing.
+    optional: bool = False
 
     def check(self, value: object) -> Value:
         """Return ``value`` if it is valid for this parameter, or raise :class:`ConfigError`."""
@@ -114,6 +119,8 @@ class Parameter:
         if not isinstance(value, str):
             raise ConfigError(f"{self.name} must be a string, got {value!r}")
         if not value.strip():
+            if self.optional:
+                return ""
             raise ConfigError(f"{self.name} must not be empty")
         if self.choices is not None and value not in self.choices:
             raise ConfigError(f"{self.name} must be one of {', '.join(self.choices)}, got {value!r}")
@@ -147,6 +154,16 @@ PARAMETERS: tuple[Parameter, ...] = (
         pattern=_LANGUAGE,
     ),
     Parameter(
+        "url",
+        "",
+        "Address of the site on the web, with / at the end, or empty",
+        "For example https://example.org/. With an address, each page names its address and its preview "
+        "image, and the site gets feed.xml (the pages with a date), sitemap.xml and 404.html. Empty: the "
+        "site has none of these, for example a site that is only on a disk.",
+        pattern=_URL,
+        optional=True,
+    ),
+    Parameter(
         "content",
         "content",
         "Folder with the Markdown files, relative to this file",
@@ -157,6 +174,15 @@ PARAMETERS: tuple[Parameter, ...] = (
         "theme",
         "Folder of the theme bundle, relative to this file",
         "The folder has config.json (the font) and palette.json (the colours) in the format of yths.dot-files.",
+    ),
+    Parameter(
+        "footer",
+        "",
+        "Markdown file with the text at the end of each page, relative to the content folder, or empty",
+        "For example _footer.md: a name that starts with _ is not a page of the site. Write there who makes "
+        "the site, the licence, and the links to the contact, the imprint and the privacy page. The text "
+        "cannot have a heading.",
+        optional=True,
     ),
     Parameter(
         "font_fallback",
@@ -189,6 +215,14 @@ PARAMETERS: tuple[Parameter, ...] = (
         "A higher value keeps more of the picture and gives a larger file. Only image_format = webp uses this "
         "setting, and only for JPEG images.",
         limits=(1, 100),
+    ),
+    Parameter(
+        "preview_cards",
+        True,
+        "Make a preview image for each page",
+        "A messenger or a social network that shows a link to a page shows this image: the title and the "
+        "thesis of the page on the highlight colour. Each page adds one PNG file to the site. Only a site "
+        "with url has preview images.",
     ),
     Parameter(
         "navigation",
@@ -285,6 +319,12 @@ PARAMETERS: tuple[Parameter, ...] = (
         "Only the project layout uses this text.",
     ),
     Parameter(
+        "label_not_found",
+        "Page not found",
+        "Title of the page for an address that does not exist, in the language of the content",
+        "Most servers show 404.html for such an address. Only a site with url has this page.",
+    ),
+    Parameter(
         "mode_toggle",
         True,
         "Show a button that switches between the light mode and the dark mode",
@@ -314,12 +354,15 @@ class SiteConfig:
 
     title: str
     language: str
+    url: str
     content: str
     theme: str
+    footer: str
     font_fallback: str
     font_files: tuple[FontFile, ...]
     image_format: str
     image_quality: int
+    preview_cards: bool
     navigation: str
     navigation_sticky: bool
     navigation_title_case: bool
@@ -334,6 +377,7 @@ class SiteConfig:
     label_get: str
     label_get_subtitle: str
     label_closing: str
+    label_not_found: str
     mode_toggle: bool
     mode_toggle_label: str
     mode_toggle_label_light: str

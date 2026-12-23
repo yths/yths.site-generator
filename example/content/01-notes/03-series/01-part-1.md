@@ -1,7 +1,7 @@
 ---
 thesis: A reader judges a page by its shape before they read a single word of it.
 author: A. Writer
-date: 2 November 2026
+date: 2026-11-02
 ---
 
 # Reading before reading

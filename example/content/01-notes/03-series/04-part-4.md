@@ -1,7 +1,7 @@
 ---
 thesis: Colour is strongest when a page uses it for one thing only.
 author: A. Writer
-date: 23 November 2026
+date: 2026-11-23
 ---
 
 # Colour as the last resort

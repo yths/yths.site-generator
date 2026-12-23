@@ -3,12 +3,15 @@
 
 title = "Example"
 language = "en"
+url = "https://example.org/"
 content = "content"
 theme = "theme"
+footer = "_footer.md"
 font_fallback = "monospace"
 font_files = []
 image_format = "webp"
 image_quality = 90
+preview_cards = true
 navigation = "spanner"
 navigation_sticky = true
 navigation_title_case = true
@@ -23,6 +26,7 @@ label_promise = "The promise"
 label_get = "Get it"
 label_get_subtitle = "Where it lives"
 label_closing = "The project itself lives outside this site."
+label_not_found = "Page not found"
 mode_toggle = true
 mode_toggle_label = "Dark mode"
 mode_toggle_label_light = "Light mode"

@@ -12,17 +12,20 @@ from dataclasses import dataclass, replace
 from html import escape
 from pathlib import Path, PurePosixPath
 
-from yths_site_generator import content, images, markdown, theme
+from yths_site_generator import card, content, feed, images, markdown, theme
 from yths_site_generator.config import SiteConfig
 from yths_site_generator.css import font_url
 from yths_site_generator.errors import BuildError
-from yths_site_generator.html import document
-from yths_site_generator.links import href
+from yths_site_generator.html import CARDS, FEED, NOT_FOUND, card_path, document
+from yths_site_generator.links import address, href
 from yths_site_generator.model import Asset, Page, Rendered, Section
 from yths_site_generator.navigation import Node, Tree
 
 #: The root of the site.
 HOME = PurePosixPath("index.html")
+
+#: The list of the addresses of all pages. Only a site with an address has it.
+SITEMAP = PurePosixPath("sitemap.xml")
 
 
 @dataclass(frozen=True)
@@ -40,6 +43,10 @@ class State:
     #: Each page, by its path in the site.
     rendered: tuple[Rendered, ...] = ()
     tree: Tree | None = None
+    #: The HTML of the text at the end of each page, by the path of the page. Its links are relative to the page.
+    footers: dict[PurePosixPath, str] | None = None
+    #: The files that the build makes for a site with an address: the feed, the sitemap and the preview images.
+    made: dict[PurePosixPath, bytes] | None = None
 
 
 @dataclass(frozen=True)
@@ -76,6 +83,20 @@ def discover(state: State) -> State:
     fonts = {PurePosixPath(font_url(font)) for font in state.config.font_files}
     folder = state.base / state.config.content
     clashes = [f"{folder / a.source}: the font files use {a.output}" for a in assets if a.output in fonts]
+    if state.config.url:
+        # The names of the files that the build makes for a site with an address.
+        names = {FEED, SITEMAP, NOT_FOUND}
+        folders = {CARDS} if state.config.preview_cards else set()
+        sources = [(page.source, page.output) for page in content.all_pages(root)]
+        sources += [(asset.source, asset.output) for asset in assets]
+        clashes += [
+            f"{folder / source}: the site makes {output if output in names else f'the folder {CARDS}'} itself. "
+            "Change the name"
+            for source, output in sources
+            if output in names or (output.parts[:1] == CARDS.parts and bool(folders))
+        ]
+    if state.config.footer and not (folder / state.config.footer).is_file():
+        clashes.append(f"{folder / state.config.footer}: the file of the setting footer does not exist")
     if clashes:
         raise BuildError(clashes)
     return replace(state, root=root, assets=assets)
@@ -120,10 +141,13 @@ def convert(state: State) -> State:
     return replace(state, assets=tuple(assets), converted=converted)
 
 
-def _targets(state: State) -> markdown.Targets:
+def _targets(state: State, has_feed: bool) -> markdown.Targets:
+    """What a link can point to: the pages, the other files and, for a site with an address, the files it makes."""
     assert state.root is not None
     files = {page.source: page.output for page in content.all_pages(state.root)}
     files.update({asset.source: asset.output for asset in state.assets})
+    if state.config.url:
+        files.update({path: path for path in ((SITEMAP, FEED) if has_feed else (SITEMAP,))})
     folders = {section.source: section.index_output for section in content.all_sections(state.root)}
     return markdown.Targets(state.base / state.config.content, files, folders)
 
@@ -131,12 +155,15 @@ def _targets(state: State) -> markdown.Targets:
 def render(state: State) -> State:
     """Render each Markdown file. Collect the problems of all files, then stop if there is one."""
     assert state.root is not None
-    targets = _targets(state)
+    folder = state.base / state.config.content
+    texts = {page: (folder / page.source).read_text(encoding="utf-8") for page in content.all_pages(state.root)}
+    # A page can link to the feed, thus the build must know now if the site has one: if a page has a date.
+    has_feed = any("date" in markdown.front_matter(text, folder / page.source)[0] for page, text in texts.items())
+    targets = _targets(state, has_feed)
     rendered = []
     problems: list[str] = []
-    for page in content.all_pages(state.root):
+    for page, text in texts.items():
         resolver = markdown.Resolver(targets, page.source, page.output)
-        text = (targets.content_root / page.source).read_text(encoding="utf-8")
         try:
             result = markdown.render(text, resolver, state.config.layout)
         except BuildError as error:
@@ -199,13 +226,75 @@ def navigate(state: State) -> State:
     # Sections, subsections and items: two levels of children below a section.
     sections = tuple(_node(entry, titles, title, 2) for _, entry in _children(state.root))
     tree = Tree(title, HOME, sections)
+    if state.config.url:
+        generated.append(_not_found(tree, state.config.label_not_found))
     return replace(state, rendered=state.rendered + tuple(generated), tree=tree)
+
+
+def _not_found(tree: Tree, title: str) -> Rendered:
+    """The page for an address that does not exist: its title and a list of the sections."""
+    items = "".join(
+        f'<li><a href="{href(NOT_FOUND, section.output)}">{escape(section.title)}</a></li>\n'
+        for section in (Node(tree.title, tree.home), *tree.sections)
+    )
+    return Rendered(NOT_FOUND, title, f"{markdown.marker('h1', escape(title))}\n<ul>\n{items}</ul>\n")
+
+
+def _has_feed(state: State) -> bool:
+    """True if the site has a feed: it has an address and a page with a date."""
+    return bool(state.config.url) and any("date" in page.meta for page in state.rendered)
+
+
+def footer(state: State) -> State:
+    """Render the text at the end of each page. Each page gets its own text, because the links are relative."""
+    name = state.config.footer
+    if not name:
+        return replace(state, footers={})
+    targets = _targets(state, _has_feed(state))
+    source = PurePosixPath(name)
+    text = (targets.content_root / source).read_text(encoding="utf-8")
+    footers = {}
+    problems: list[str] = []
+    for page in state.rendered:
+        resolver = markdown.Resolver(targets, source, page.output)
+        footers[page.output] = markdown.fragment(text, resolver)
+        # Each page has the same problems: tell them one time.
+        problems = problems or resolver.problems
+    if problems:
+        raise BuildError(problems)
+    return replace(state, footers=footers)
+
+
+def publish(state: State) -> State:
+    """Make the files of a site with an address: the feed, the sitemap and the preview image of each page."""
+    assert state.theme is not None
+    config = state.config
+    if not config.url:
+        return replace(state, made={})
+    pages = [page for page in state.rendered if page.output != NOT_FOUND]
+    made = {SITEMAP: feed.sitemap(config, pages).encode()}
+    if _has_feed(state):
+        subtitle = next((feed.summary(page) for page in pages if page.output == HOME), "")
+        made[FEED] = feed.atom(config, pages, address(config.url, FEED), subtitle).encode()
+    if config.preview_cards:
+        found = card.faces(config.font_files, state.base)
+        if problems := card.check(found):
+            raise BuildError(problems)
+        light = state.theme.palette["light"]
+        paper, ink = light["highlight"], light["background"]
+
+        def draw(page: Rendered) -> bytes:
+            return card.render(config.title, page.title, feed.summary(page), paper, ink, found)
+
+        with ThreadPoolExecutor() as pool:
+            made.update(zip((card_path(page.output) for page in pages), pool.map(draw, pages), strict=True))
+    return replace(state, made=made)
 
 
 type Step = Callable[[State], State]
 
 #: The build, in sequence.
-STEPS: tuple[Step, ...] = (load_theme, discover, convert, render, navigate)
+STEPS: tuple[Step, ...] = (load_theme, discover, convert, render, navigate, footer, publish)
 
 
 def run(config: SiteConfig, base: Path) -> Site:
@@ -214,8 +303,11 @@ def run(config: SiteConfig, base: Path) -> Site:
     for step in STEPS:
         state = step(state)
     assert state.theme is not None and state.tree is not None and state.converted is not None
+    assert state.footers is not None and state.made is not None
     pages = {
-        page.output: document(page, config, state.theme, state.tree)
+        page.output: document(
+            page, config, state.theme, state.tree, state.footers.get(page.output, ""), FEED in state.made
+        )
         for page in sorted(state.rendered, key=lambda page: page.output)
     }
     content_root = base / config.content
@@ -223,6 +315,7 @@ def run(config: SiteConfig, base: Path) -> Site:
         asset.output: state.converted.get(asset.source) or content_root / asset.source for asset in state.assets
     }
     files.update({PurePosixPath(font_url(font)): base / font.path for font in config.font_files})
+    files.update(state.made)
     sources = {asset.output: content_root / asset.source for asset in state.assets if asset.source in state.converted}
     return Site(pages=pages, files=files, converted=sources)
 

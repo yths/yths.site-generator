@@ -1,7 +1,7 @@
 ---
 thesis: An essay explains an idea; a project page persuades the reader to go where the project lives.
 author: A. Writer
-date: 4 December 2026
+date: 2026-12-04
 ---
 
 # Projects
