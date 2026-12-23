@@ -6,7 +6,7 @@ Each parameter has a proposed value, which the interactive mode offers and the
 user confirms or replaces.
 
 The colours and the font family are not parameters here. They come from the
-theme bundle that the parameter ``theme`` names.
+theme that the parameter ``theme`` names.
 """
 
 import re
@@ -172,8 +172,8 @@ PARAMETERS: tuple[Parameter, ...] = (
     Parameter(
         "theme",
         "theme",
-        "Folder of the theme bundle, relative to this file",
-        "The folder has config.json (the font) and palette.json (the colours) in the format of yths.dot-files.",
+        "Folder of the theme, relative to this file",
+        "The folder has config.json (the font) and palette.json (the colours). The README tells the format.",
     ),
     Parameter(
         "footer",

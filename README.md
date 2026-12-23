@@ -6,9 +6,8 @@ structure of the site.
 - Each page is one HTML file with its style inside. A browser needs one request for a page.
 - No page loads a file from another location. Each link is relative, thus the site works from a folder
   on a disk and from each path of a server.
-- The colours and the font come from a theme in the format of
-  [yths.dot-files](https://github.com/yths/yths.dot-files). Each page follows the light or the dark mode
-  of the system of the visitor.
+- The colours and the font come from a theme: a folder with two files. Each page follows the light or the
+  dark mode of the system of the visitor.
 - The site contains each image in the WebP format if that file is smaller and shows the same picture.
 - With the address of the site, each page tells its address and its preview image, and the site gets a
   feed, a sitemap and a page for an address that does not exist. Each page has an icon and can end with
@@ -558,6 +557,26 @@ Then build the site. If a file of the theme has a problem, `build` stops and nam
 `cyan`, `magenta`, `yellow`, `warning`, `red_variant`, `green_variant`, `blue_variant`, `cyan_variant`,
 `magenta_variant`, `yellow_variant`, `neutral`, `foreground_variant`, `surface`, `surface_variant`,
 `foreground_muted`. Each colour is `#rrggbb`.
+
+A token has a meaning, not a colour. A style uses a token only for that meaning, thus each theme gives a
+correct page:
+
+| Token | Meaning |
+|---|---|
+| `background` | The ground of the page. |
+| `foreground` | The text. |
+| `foreground_variant` | Text with more weight than `foreground`. |
+| `foreground_muted` | Text that is not read first. |
+| `highlight` | Where the focus is. |
+| `neutral` | Borders and dividers. |
+| `surface` | A wash behind a part of the page. |
+| `surface_variant` | A second wash, with more weight. |
+| `success`, `failure`, `warning`, `notification` | The state of a thing. |
+| `red`, `green`, `blue`, `cyan`, `magenta`, `yellow` | The six hues. |
+| `red_variant` to `yellow_variant` | A second step of each hue. |
+
+The states, the hues and `foreground_variant` have no use in a page at this time. A palette must have
+them all the same, because the format is one fixed set of names.
 
 ```json
 { "light": { "background": "#fffaf9", "foreground": "#535151", ... },

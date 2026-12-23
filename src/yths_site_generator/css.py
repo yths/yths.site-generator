@@ -2,7 +2,7 @@
 
 The style sheet sets the theme and nothing more. Each palette token is a
 custom property. A rule uses a token only for the meaning that
-``docs/palette-semantics.md`` of yths.dot-files gives it:
+:mod:`yths_site_generator.vocabulary` gives it:
 
 - ``background`` and ``foreground``: the ground and the text.
 - ``highlight``: where the focus is.
@@ -10,8 +10,8 @@ custom property. A rule uses a token only for the meaning that
 - ``surface``: a wash, here behind code.
 - ``foreground_muted``: text that is not read first, here captions and quotations.
 
-The hues have no meaning in that contract, thus no rule uses them. The style
-sheet sets no width, no spacing and no layout: these are decisions of a design.
+The hues, the states and ``foreground_variant`` have no use in a page, thus no
+rule uses them. The style sheet sets no width, no spacing and no layout: these are decisions of a design.
 """
 
 from collections.abc import Sequence

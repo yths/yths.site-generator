@@ -34,7 +34,7 @@ inside it, so the browser needs one request to show it.==
 The generator checks everything before it writes anything. A broken link, a missing image or a page
 without a title stops the build, with the file and the problem.
 
-<aside>**Theme.** The colours and the font come from a bundle in the format of yths.dot-files. The generator invents none of its own.</aside>
+<aside>**Theme.** The colours and the font come from a theme folder with two files. The generator invents none of its own.</aside>
 
 ## The proof | What can be checked
 

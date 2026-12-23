@@ -80,8 +80,8 @@ def init(config_path: Path, proposed: bool, force: bool) -> None:
         click.echo(index)
     if not (base / config.theme).is_dir():
         click.echo(
-            f"\nPut a theme bundle in {base / config.theme}: config.json with the font and palette.json with "
-            "the colours, in the format of yths.dot-files."
+            f"\nPut a theme in {base / config.theme}: config.json with the font and palette.json with the "
+            "colours. The README tells the format, and the folder example/theme of the repository is a theme."
         )
 
 

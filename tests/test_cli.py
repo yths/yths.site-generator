@@ -23,7 +23,7 @@ def test_init_proposed(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     assert load(config).title == "my-site"
     assert (tmp_path / "my-site" / "content" / "index.md").read_text(encoding="utf-8") == "# my-site\n"
-    assert "Put a theme bundle in" in result.output
+    assert "Put a theme in" in result.output
     again = CliRunner().invoke(main, ["init", "--config", str(config), "--proposed"])
     assert again.exit_code != 0 and "--force" in again.output
 

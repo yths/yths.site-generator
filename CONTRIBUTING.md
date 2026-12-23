@@ -15,7 +15,7 @@ uv run pytest
 
 1. **No design decision in the content style.** The generator does not choose a colour, a font, a width or
    a spacing for the content. A colour or a font comes from the theme. A rule in `css.py` uses a token only
-   for its meaning in `docs/palette-semantics.md` of yths.dot-files. The spanner navigation is a fixed
+   for its meaning in `vocabulary.py`. The spanner navigation is a fixed
    design: its sizes are part of it, but its colours are theme tokens and its font is the theme font. The
    same is true of the essay and the project layout. These three take each space and each rule from the
    scale in `scale.py`: do not write a length for a margin, a padding, a gap or a border into their styles.
@@ -30,9 +30,9 @@ uv run pytest
 5. **JavaScript is an addition.** Each page works without JavaScript. A script is inline and small. The
    scripts are the mode button and the phone behaviour of the spanner navigation.
 6. **One request for a page.** The style sheet is in the page. Images have a width and a height.
-7. **No dependency on a theme.** Only the token names, their sequence and the file format come from
-   yths.dot-files. `vocabulary.TOKENS` and `helper/palette_tokens.py` in that repository are the same tuple.
-   A test compares the two if that repository is next to this one.
+7. **No dependency on a theme.** The generator has no theme of its own. `vocabulary.py` gives the names of
+   the tokens and the meaning of each, and `theme.py` checks a theme against them. The format is one fixed
+   set of names: do not add a token for one design.
 
 ## Text
 
@@ -51,8 +51,8 @@ src/yths_site_generator/
   cli.py          the command line: read the configuration, ask questions, write files
   config.py       the parameters that the user sets, and the configuration file
   errors.py       BuildError: a problem that the user can correct
-  vocabulary.py   the token names of yths.dot-files
-  theme.py        read and check a theme bundle
+  vocabulary.py   the token names of a theme palette, and the meaning of each
+  theme.py        read and check a theme
   css.py          the style sheet: the tokens as custom properties, and the rules that use them
   content.py      find the pages, the sections and the other files
   model.py        Page, Asset, Section and Rendered

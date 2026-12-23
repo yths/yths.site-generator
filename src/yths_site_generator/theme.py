@@ -1,10 +1,10 @@
-"""The theme: a bundle in the format of yths.dot-files.
+"""The theme: a folder with the colours and the font of a site.
 
-A bundle is a folder with ``config.json`` and ``palette.json``. Only the key
+A theme is a folder with ``config.json`` and ``palette.json``. Only the key
 ``font`` of ``config.json`` is read: ``{"family": str, "size": number}``. The
 palette is ``{"light": {token: "#rrggbb"}, "dark": {token: "#rrggbb"}}`` with
 exactly the tokens of :data:`~yths_site_generator.vocabulary.TOKENS` in each
-mode. chromalytica writes this palette as ``out/palette.json``.
+mode.
 """
 
 import json
@@ -26,7 +26,7 @@ class Theme:
     """The font and the two palettes of a theme."""
 
     family: str
-    #: The font size of the bundle. The size of the browser default (16) is 100 %.
+    #: The font size of the theme. The size of the browser default (16) is 100 %.
     size: float
     #: Mode → token → colour, each as ``#rrggbb`` in lower case, in the sequence of the tokens.
     palette: dict[str, dict[str, str]]
@@ -86,7 +86,7 @@ def _palette(path: Path, data: Any) -> dict[str, dict[str, str]]:
 
 
 def load(directory: Path) -> Theme:
-    """Read and check a theme bundle."""
+    """Read and check a theme."""
     if not directory.is_dir():
         raise BuildError(f"{directory}: the theme folder does not exist")
     config_path, palette_path = directory / "config.json", directory / "palette.json"

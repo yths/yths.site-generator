@@ -10,7 +10,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 - The `build` command: a folder of Markdown files becomes a static site with the same structure.
 - The `init` command: it asks for each parameter and writes `site.toml` and `content/index.md`.
 - A configuration file, `site.toml`, with all parameters and no hidden defaults.
-- The colours and the font from a theme bundle in the format of yths.dot-files.
+- The colours and the font from a theme: a folder with `config.json` (the font) and `palette.json` (24
+  colour tokens for the light mode and for the dark mode).
 - Pages with an inline style sheet, no JavaScript and only relative links.
 - Checks of the outline and of the links. A build with a problem writes nothing.
 - The width and the height of PNG, GIF, JPEG and WebP images.

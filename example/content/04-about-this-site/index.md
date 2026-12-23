@@ -4,7 +4,7 @@ thesis: The theme gives every colour and the font; the design only decides where
 
 # About this site
 
-The colours and the font come from `theme/`, a bundle in the format of yths.dot-files. Each page follows
+The colours and the font come from `theme/`, a folder with two files. Each page follows
 the light or the dark mode of the system, and the button in the header lets the reader choose.
 
 ## The font
@@ -17,7 +17,7 @@ not have the family, the browser uses the fallback of the settings.
 
 ## The colours
 
-`theme/palette.json` gives 24 colours for the light mode and 24 for the dark mode. The design uses six of
+`theme/palette.json` gives 24 colours for the light mode and 24 for the dark mode. The design uses seven of
 them:
 
 | Token | Use |
@@ -26,6 +26,7 @@ them:
 | `foreground` | The text, and the heavy rules. |
 | `foreground_muted` | Labels, captions and margin notes. |
 | `highlight` | The thesis, the key sentences, the site name and the current place in the map. |
+| `neutral` | The borders of a table, and a step of the map that has no page. |
 | `surface` | Code, and the thin rules of the map. |
 | `surface_variant` | The thin rules between the entries of a list. |
 
