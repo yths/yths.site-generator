@@ -103,14 +103,14 @@ def _current(on: bool) -> str:
 # ---------- list ----------
 
 
-def plain(page: PurePosixPath, tree: Tree, mode_button: str) -> str:
+def plain(page: PurePosixPath, tree: Tree, config: SiteConfig, mode_button: str) -> str:
     """The ``list`` navigation: the site name, a list of the sections and the mode button."""
     at = locate(tree, page)
     items = ""
     for s, section in enumerate(tree.sections):
         state = _current(page == section.output) or (' aria-current="true"' if at.section == s else "")
         items += f'<li><a href="{href(page, section.output)}"{state}>{escape(section.title)}</a></li>\n'
-    nav = f'<nav aria-label="Site">\n<ul>\n{items}</ul>\n</nav>\n' if items else ""
+    nav = f'<nav aria-label="{escape(config.label_navigation)}">\n<ul>\n{items}</ul>\n</nav>\n' if items else ""
     root = f'<a href="{href(page, tree.home)}"{_current(page == tree.home)}>{escape(tree.title)}</a>\n'
     return f"<header>\n{root}{nav}{mode_button}</header>\n"
 
@@ -179,7 +179,7 @@ def full_map(page: PurePosixPath, tree: Tree, config: SiteConfig, mode_button: s
     path = " / ".join(names) or config.label_browse
 
     site = escape(tree.title)
-    html = '<nav class="mp" aria-label="Site">\n<div class="mp-top">\n'
+    html = f'<nav class="mp" aria-label="{escape(config.label_navigation)}">\n<div class="mp-top">\n'
     html += (
         f'<a class="mp-root" href="{href(page, tree.home)}" title="{site}"{_current(page == tree.home)}>'
         f'<span class="mp-trunc">{site}</span></a>\n'
@@ -389,7 +389,7 @@ def render(page: PurePosixPath, tree: Tree, config: SiteConfig, mode_button: str
     """The header with the navigation of ``page``."""
     if config.navigation == "map":
         return full_map(page, tree, config, mode_button)
-    return plain(page, tree, mode_button)
+    return plain(page, tree, config, mode_button)
 
 
 def stylesheet(config: SiteConfig) -> str:

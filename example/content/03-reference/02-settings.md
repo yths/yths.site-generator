@@ -49,6 +49,7 @@ in a different language can give them in that language.
 
 | Setting | This site |
 |---|---|
+| `label_navigation` | `"Site"` |
 | `label_browse` | `"Browse"` |
 | `label_previous` | `"Previous"` |
 | `label_next` | `"Next"` |

@@ -168,8 +168,16 @@ def test_the_colour_of_a_text_tells_its_state(site: build.Site) -> None:
 
 
 def test_labels_follow_the_configuration(make_site: MakeSite) -> None:
-    site = build_site(make_site(FILES), label_browse="Stöbern", label_previous="Zurück", label_next="Weiter")
+    labels = {
+        "label_navigation": "Seite",
+        "label_browse": "Stöbern",
+        "label_previous": "Zurück",
+        "label_next": "Weiter",
+    }
+    site = build_site(make_site(FILES), **labels)
     assert '<span class="mp-trunc">Stöbern</span>' in page(site, "index.html")
+    # A screen reader tells the name of the navigation in the language of the content.
+    assert '<nav class="mp" aria-label="Seite">' in page(site, "index.html")
     two = page(site, "guide/topics/two.html")
     assert 'aria-label="Zurück: One"' in two and 'aria-label="Weiter: Three"' in two
 

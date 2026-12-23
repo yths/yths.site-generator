@@ -550,8 +550,9 @@ folder at the top level. A subsection is a page or a folder in a section. A page
 in a subsection. A page in a deeper folder is a page of the site, but it is not in the map. Its nearest
 subsection shows as the current one.
 
-The navigation uses the words of the settings `label_browse`, `label_previous` and `label_next`. Write
-them in the language of the content.
+The navigation uses the words of the settings `label_navigation`, `label_browse`, `label_previous` and
+`label_next`. Write them in the language of the content. `label_navigation` is the name of the
+navigation for a screen reader: it is not visible. The list navigation uses it also.
 
 Without JavaScript, the map and the ticks stay visible on each screen.
 
@@ -727,6 +728,7 @@ necessary: if one is missing, `build` stops and names it.
 | `navigation` | `"map"` | The navigation: `map` or `list`. |
 | `navigation_sticky` | `true` | Keep the map navigation at the top of the window while the page scrolls. |
 | `navigation_title_case` | `true` | Show each word of the map navigation with a capital first letter. |
+| `label_navigation` | `"Site"` | The name of the navigation for a screen reader. It is not visible. |
 | `label_browse` | `"Browse"` | The text of the map button on a phone, on a page that is not in a section. |
 | `label_previous` | `"Previous"` | The word for the previous page. |
 | `label_next` | `"Next"` | The word for the next page. |

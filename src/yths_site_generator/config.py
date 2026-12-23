@@ -278,6 +278,12 @@ PARAMETERS: tuple[Parameter, ...] = (
         "in this manner, for example German. The list navigation does not use this setting.",
     ),
     Parameter(
+        "label_navigation",
+        "Site",
+        "Name of the navigation for a screen reader, in the language of the content",
+        "A screen reader tells this name when the reader goes to the navigation. The name is not visible.",
+    ),
+    Parameter(
         "label_browse",
         "Browse",
         "Text of the map button on a phone when the page is not in a section, in the language of the content",
@@ -401,6 +407,7 @@ class SiteConfig:
     navigation: str
     navigation_sticky: bool
     navigation_title_case: bool
+    label_navigation: str
     label_browse: str
     label_previous: str
     label_next: str

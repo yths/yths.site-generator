@@ -42,6 +42,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 - The map navigation, the default: a map of the sections and subsections, with the pages of the
   current subsection as a row of ticks. On a phone, the map opens from the current path and the ticks
   become a slider. The parameters `navigation`, `label_browse`, `label_previous` and `label_next` are new.
+- The parameter `label_navigation`: the name of the navigation for a screen reader, in the language of the
+  content. Before, the name was the English word "Site" in each site.
 - The parameter `navigation_sticky`: the map navigation stays at the top of the window while the page
   scrolls. A link to a part of the page stops below the navigation. In a window lower than 560 px and
   without JavaScript, the navigation moves with the page.

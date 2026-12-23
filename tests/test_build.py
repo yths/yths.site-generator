@@ -397,12 +397,16 @@ def test_no_mode_button(make_site: MakeSite) -> None:
 
 
 def test_no_script_with_the_list_navigation_and_no_mode_button(make_site: MakeSite) -> None:
-    site = run(make_site({"index.md": "# Home\n", "a.md": "# A\n"}), mode_toggle=False, navigation="list")
+    config = make_site({"index.md": "# Home\n", "a.md": "# A\n"})
+    site = run(config, mode_toggle=False, navigation="list")
     page = site.pages[PurePosixPath("a.html")]
     assert "<script" not in page and "<button" not in page and "mp-" not in page
     # The list navigation has no design, but the essay layout has: the page has the scale.
     assert "--pad-x:" in page
     assert '<nav aria-label="Site">\n<ul>\n<li><a href="a.html" aria-current="page">A</a></li>' in page
+    # The name of the navigation is a setting, in the language of the content.
+    german = run(config, navigation="list", label_navigation="Seite").pages[PurePosixPath("a.html")]
+    assert '<nav aria-label="Seite">' in german and 'aria-label="Site"' not in german
     assert check(page).problems == []
 
 

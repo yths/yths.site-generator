@@ -33,7 +33,7 @@ def test_init_asks(tmp_path: Path) -> None:
     config = tmp_path / "site.toml"
     answers = (
         "My site\nde\nhttps://example.org/blog/\ny\n\n\ndocs\n_footer.md\n_icon.png\nserif\noriginal\n80\nn\n"
-        "list\nn\nn\nStöbern\nZurück\nWeiter\nplain\n" + "\n" * 7 + "Nicht gefunden\nn\nDunkel\nHell\n"
+        "list\nn\nn\nSeite\nStöbern\nZurück\nWeiter\nplain\n" + "\n" * 7 + "Nicht gefunden\nn\nDunkel\nHell\n"
     )
     result = CliRunner().invoke(main, ["init", "--config", str(config)], input=answers)
     assert result.exit_code == 0, result.output
@@ -47,6 +47,7 @@ def test_init_asks(tmp_path: Path) -> None:
     assert loaded.github_pages is True and loaded.output == "docs" and loaded.icon == "_icon.png"
     assert (loaded.image_format, loaded.image_quality, loaded.preview_cards) == ("original", 80, False)
     assert (loaded.navigation, loaded.label_browse, loaded.label_next) == ("list", "Stöbern", "Weiter")
+    assert loaded.label_navigation == "Seite"
     assert loaded.navigation_sticky is False and loaded.navigation_title_case is False
     assert loaded.layout == "plain"
     assert (loaded.mode_toggle, loaded.mode_toggle_label, loaded.mode_toggle_label_light) == (False, "Dunkel", "Hell")
