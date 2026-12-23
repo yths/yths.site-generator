@@ -86,12 +86,24 @@ def init(config_path: Path, proposed: bool, force: bool) -> None:
         )
 
 
+#: The file that tells that this tool made a folder. ``--force`` deletes the files of such a folder only.
+MARKER = ".yths-site-generator"
+
+_MARKER_TEXT = (
+    "yths-site-generator made this folder.\n"
+    "The command `build --force` deletes each file in a folder that has this file.\n"
+)
+
+
 def _check_folder(out_dir: Path, config_path: Path, config: SiteConfig, force: bool) -> None:
     """Stop if the build cannot write the site to ``out_dir`` without damage.
 
     ``--force`` deletes each file in the folder. Thus the folder cannot contain a source of the site: the
     configuration file, the content folder, the theme folder or a font file. It also cannot be in the
     content folder or the theme folder, because the next build then reads the site as a source.
+
+    The tool deletes only the files of a folder that it made: such a folder has the file :data:`MARKER`.
+    A folder with other files, for example a repository or the documents of the user, stays as it is.
     """
     base = config_path.resolve().parent
     out = out_dir.resolve()
@@ -101,7 +113,14 @@ def _check_folder(out_dir: Path, config_path: Path, config: SiteConfig, force: b
         raise click.ClickException(f"{out_dir} contains the site sources. Use a different folder.")
     if out_dir.exists() and not out_dir.is_dir():
         raise click.ClickException(f"{out_dir} is a file. The folder for the site cannot have the name of a file.")
-    if out_dir.is_dir() and any(out_dir.iterdir()) and not force:
+    if not out_dir.is_dir() or not any(out_dir.iterdir()):
+        return
+    if not (out_dir / MARKER).is_file():
+        raise click.ClickException(
+            f"{out_dir} is not empty, and this tool did not make it: the folder does not have the file {MARKER}. "
+            "The tool does not delete files that it did not make. Empty the folder, or use a different folder."
+        )
+    if not force:
         raise click.ClickException(f"{out_dir} is not empty. Use --force to replace it.")
 
 
@@ -165,6 +184,9 @@ def build(config_path: Path, out_dir: Path | None, force: bool) -> None:
     try:
         _empty(out_dir)
         written = builder.write(site, out_dir)
+        marker = out_dir / MARKER
+        marker.write_text(_MARKER_TEXT, encoding="utf-8", newline="\n")
+        written.append(marker)
     except OSError as error:
         raise click.ClickException(_system_problem(error)) from error
     for path in written:

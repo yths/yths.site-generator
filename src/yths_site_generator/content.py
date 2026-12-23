@@ -8,16 +8,41 @@ The folder structure is the structure of the site:
   ``2-`` is before ``10-``. A name without a prefix comes after these, in the
   sequence of the alphabet. In the site, the name of a Markdown file or of a
   folder does not have the prefix. Other files keep their names.
+- A date such as ``2027-03-01-`` is one prefix, and the sequence is that of the
+  dates. A name that is only a date keeps its name.
 - A name that starts with ``.`` or ``_`` is not in the site.
+- Two names of the site cannot be the same without the difference between
+  capital and small letters. Some disks and some servers do not see that
+  difference, and the site must be the same on each of them.
 """
 
 import re
+import unicodedata
 from pathlib import Path, PurePosixPath
 
 from yths_site_generator.errors import BuildError
 from yths_site_generator.model import Asset, Page, Section
 
-_PREFIX = re.compile(r"\d+-(?=.)")
+_PREFIX = re.compile(r"(\d+)-(?=.)")
+
+# A date of the calendar as year-month-day, before ``-`` and a name, or before the end of the name.
+_DATE = re.compile(r"(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(?:-(?=.)|(?=\.|$))")
+
+
+def _split(name: str) -> tuple[int | None, str]:
+    """The number of the prefix of ``name`` and the name without the prefix. Without a prefix: no number."""
+    if date := _DATE.match(name):
+        number = int("".join(date.groups()))
+        # A name that is only a date has the date as its sequence and as its name.
+        return number, name[date.end() :] if name[date.end() - 1 : date.end()] == "-" else name
+    if prefix := _PREFIX.match(name):
+        return int(prefix.group(1)), name[prefix.end() :]
+    return None, name
+
+
+def key(path: PurePosixPath) -> str:
+    """``path`` as a disk sees it that does not see the difference between capital and small letters."""
+    return unicodedata.normalize("NFC", str(path)).casefold()
 
 
 def read(path: Path) -> str:
@@ -39,15 +64,15 @@ def _visible(path: Path) -> bool:
 
 def sequence(name: str) -> tuple[int, int, str, str]:
     """The place of the file or folder ``name`` in its folder: the number of the prefix, then the alphabet."""
-    prefix = _PREFIX.match(name)
-    if prefix is None:
+    number, rest = _split(name)
+    if number is None:
         return 1, 0, name.casefold(), name
-    return 0, int(prefix.group(0)[:-1]), name[prefix.end() :].casefold(), name
+    return 0, number, rest.casefold(), name
 
 
 def output_name(name: str) -> str:
     """The name in the site of a Markdown file or a folder: without the number prefix."""
-    return _PREFIX.sub("", name, count=1)
+    return _split(name)[1]
 
 
 def _walk(
@@ -105,21 +130,40 @@ def discover(root: Path) -> tuple[Section, tuple[Asset, ...]]:
     section = _walk(root, PurePosixPath("."), PurePosixPath("."), assets, frozenset())
     if section is None:
         raise BuildError(f"{root}: the content folder has no Markdown file")
-    outputs: dict[PurePosixPath, PurePosixPath] = {}
+    # Each name of the site as :func:`key` gives it → the name, and the source of a file with that name.
+    outputs: dict[str, tuple[PurePosixPath, PurePosixPath]] = {}
     problems = []
     generated = [(s.source, s.index_output) for s in all_sections(section) if s.index is None]
     items = [(p.source, p.output) for p in all_pages(section)] + [(a.source, a.output) for a in assets] + generated
     for item_source, item_output in items:
-        if item_output in outputs:
-            problems.append(f"{root / item_source}: the site has {item_output} already from {outputs[item_output]}")
-        else:
-            outputs[item_output] = item_source
-    # A file cannot have the name of a folder of the site.
-    folders = {parent for item_output in outputs for parent in item_output.parents}
+        found = outputs.setdefault(key(item_output), (item_output, item_source))
+        if found[1] == item_source:
+            continue
+        if found[0] == item_output:
+            problems.append(f"{root / item_source}: the site has {item_output} already from {found[1]}")
+        elif found[0].name != item_output.name:
+            problems.append(
+                f"{root / item_source}: the site has {found[0]} from {found[1]}. The two names are the same "
+                "without the difference between capital and small letters. Change one name"
+            )
+        # If only a folder has other letters, the check of the folders tells the problem one time.
+    # A file cannot have the name of a folder of the site. Two folders with one name become one folder.
+    folders: dict[str, PurePosixPath] = {}
+    pairs: set[tuple[PurePosixPath, PurePosixPath]] = set()
+    for item_output, _ in outputs.values():
+        for parent in item_output.parents:
+            other = folders.setdefault(key(parent), parent)
+            if other != parent:
+                pairs.add((other, parent))
     problems += [
-        f"{root / outputs[name]}: the site has a folder with the name {name}. Change the name of the file "
-        "or of the folder"
-        for name in sorted(folders & outputs.keys())
+        f"{root}: the site has the folders {one} and {two}. The two names are the same without the difference "
+        "between capital and small letters. Change one name"
+        for one, two in sorted(pairs)
+    ]
+    problems += [
+        f"{root / outputs[name][1]}: the site has a folder with the name {folders[name]}. Change the name of the "
+        "file or of the folder"
+        for name in sorted(folders.keys() & outputs.keys())
     ]
     if problems:
         raise BuildError(problems)

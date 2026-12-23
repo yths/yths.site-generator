@@ -106,23 +106,33 @@ def domain(config: SiteConfig) -> str:
 def discover(state: State) -> State:
     """Find the pages, the sections and the other files."""
     root, assets = content.discover(state.base / state.config.content)
-    fonts = {PurePosixPath(font_url(font)) for font in state.config.font_files}
     folder = state.base / state.config.content
-    clashes = [f"{folder / a.source}: the font files use {a.output}" for a in assets if a.output in fonts]
     # The names of the files that the build makes: the icon, and more for a site with an address.
     names = icon.outputs(own=bool(state.config.icon))
     cards = False
     if state.config.url:
         names |= {FEED, SITEMAP, NOT_FOUND} | ({CNAME} if domain(state.config) else set())
         cards = state.config.preview_cards
+    # A name of the writer cannot be such a name, also with other capital and small letters: see content.key.
+    made = {content.key(name): name for name in names}
+    fonts = {content.key(PurePosixPath(font_url(font))): font_url(font) for font in state.config.font_files}
+    font_folders = {content.key(PurePosixPath(name).parent): PurePosixPath(name).parent for name in fonts.values()}
     sources = [(page.source, page.output) for page in content.all_pages(root)]
     sources += [(asset.source, asset.output) for asset in assets]
-    clashes += [
-        f"{folder / source}: the site makes {output if output in names else f'the folder {CARDS}'} itself. "
-        "Change the name"
-        for source, output in sources
-        if output in names or (cards and output.parts[:1] == CARDS.parts)
-    ]
+    clashes = []
+    for source, output in sources:
+        name, top = content.key(output), PurePosixPath(output.parts[0])
+        if name in fonts:
+            clashes.append(f"{folder / source}: the font files use {fonts[name]}")
+        elif name in made:
+            clashes.append(f"{folder / source}: the site makes {made[name]} itself. Change the name")
+        elif cards and content.key(top) == content.key(CARDS):
+            clashes.append(f"{folder / source}: the site makes the folder {CARDS} itself. Change the name")
+        elif font_folders.get(content.key(top), top) != top:
+            clashes.append(
+                f"{folder / source}: the font files use the folder {font_folders[content.key(top)]}. The two "
+                "names are the same without the difference between capital and small letters. Change the name"
+            )
     if state.config.icon:
         image = folder / state.config.icon
         if image.is_file():

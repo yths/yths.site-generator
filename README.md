@@ -118,6 +118,12 @@ a folder that is not empty, thus build again with `--force`:
 yths-site-generator build --force
 ```
 
+`--force` deletes each file in the folder for the site. Thus the tool does this only in a folder that it
+made: each build writes the file `.yths-site-generator` into the folder, and this file is necessary for
+`--force`. A
+folder with other files and without this file stays as it is, for example a folder with your documents
+or a repository. Empty such a folder before the first build, or use a different folder.
+
 To publish the site, copy the contents of `out/` to a web server. To publish it with GitHub Pages, see
 [GitHub Pages](#github-pages).
 
@@ -129,7 +135,7 @@ To publish the site, copy the contents of `out/` to a web server. To publish it 
 | `yths-site-generator init --proposed` | Write the proposed value of each setting, without questions. |
 | `yths-site-generator init --force` | Replace a `site.toml` that exists. |
 | `yths-site-generator build` | Build the site and write it to the folder of the setting `output`. |
-| `yths-site-generator build --force` | Delete each file in the folder for the site, then write the site. A site with a problem deletes nothing. |
+| `yths-site-generator build --force` | Delete each file in the folder for the site, then write the site. A site with a problem deletes nothing. The folder must have the file `.yths-site-generator`: only a build writes it. |
 | `--config path/to/site.toml` | With `init` and `build`: use this file. Its folder is the folder of the site. |
 | `--out path/to/folder` | With `build`: write the site to this folder, not to the folder of the setting `output`. The path is relative to the current folder. |
 | `yths-site-generator --help` | Show the commands. `yths-site-generator build --help` shows the options of a command. |
@@ -160,6 +166,8 @@ my-site/
 | The `# ` heading is the title of the page. | Each page has exactly one `# ` heading, and it is the first heading. It cannot be in a list or a quotation. Do not skip a level: `###` cannot follow `#`. |
 | A folder with a `.md` file is a section. | If the folder has no `index.md`, the site gets a page with a list of the pages in the folder. Its title is the folder name with a capital first letter: `notes` becomes `Notes`. For a different title, write an `index.md`. |
 | A number prefix such as `01-` sets the sequence. | The value of the number sets the sequence: `2-` is before `10-`. A name without a prefix comes after these, in the sequence of the alphabet. In the site, the names of pages and folders do not have the prefix. |
+| A date such as `2027-03-01-` is one prefix. | `2027-03-01-spring.md` becomes `spring.html`, and the sequence is that of the dates. A name that is only a date keeps its name: `2027-03-01.md` becomes `2027-03-01.html`. The date of the name is not the date of the page: write `date` in the front matter. |
+| Two names cannot be the same without the difference between capital and small letters. | `About.md` and `about.md` stop the build. Some disks and some servers do not see the difference, and the site must be the same on each of them. |
 | A name that starts with `.` or `_` is not in the site. | Use `_draft.md` for a page that is not ready. |
 | The site contains each other file as it is. | Downloads and other files keep their names. An image can get the WebP format: see [Images](#images). |
 
@@ -349,6 +357,9 @@ my-site/            the repository
    ```bash
    yths-site-generator build --force
    ```
+
+   If `docs/` has files that this tool did not make, for example an old site, the build stops. Delete
+   those files first.
 
 3. Commit the folder `docs/` and push it.
 
@@ -820,6 +831,8 @@ Each message starts with the path of `site.toml`. The command shows each problem
 | `the text at the end of each page cannot contain a heading` | Remove the heading from the file of `footer`. |
 | `the text at the end of each page cannot contain a footnote` | Remove the footnote from the file of `footer`. The numbers of the footnotes are those of the page. |
 | `the site has ... already from ...` | Two files get the same name, for example `01-a.md` and `a.md`, or `index.md` and `00-index.md`. Rename one. |
+| `the site has ... from .... The two names are the same without the difference between capital and small letters` | Two files have names such as `About.md` and `about.md`. Some disks and some servers keep only one of them. Rename one. |
+| `the site has the folders ... and ...` | Two folders have names such as `Notes/` and `notes/`. Rename one, or put the files into one folder. |
 | `the site has a folder with the name ...` | A file and a folder get the same name, for example the file `notes` and the folder `01-notes/`. Rename one. |
 | `this link goes to a folder that contains it` | A link in the content folder goes to a folder above it, thus the content has no end. Remove the link. |
 | `a margin note (<aside>) cannot contain a heading` | Remove the heading from the margin note. |
@@ -844,6 +857,7 @@ Each message starts with the path of `site.toml`. The command shows each problem
 | Message | Correction |
 |---|---|
 | `... is not empty. Use --force to replace it.` | Use `build --force`, or a different folder: change the setting `output` or use `--out`. |
+| `... is not empty, and this tool did not make it` | The folder has files, but not the file `.yths-site-generator` that each build writes. The tool does not delete files that it did not make. Empty the folder, or use a different folder: change the setting `output` or use `--out`. |
 | `... contains the site sources. Use a different folder.` | The folder for the site contains `site.toml`, the content folder, the theme folder or a font file. Or it is in the content folder or the theme folder. `--force` deletes each file in the folder for the site, thus the tool does not use such a folder. Change the setting `output` or use `--out`. |
 | `... is a file. The folder for the site cannot have the name of a file.` | Change the setting `output`, or delete the file. |
 | `... exists. Use --force to replace it.` | `init` found a `site.toml`. Use `init --force`, or a different `--config` path. |

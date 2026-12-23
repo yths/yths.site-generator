@@ -87,6 +87,14 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 
 ### Fixed
 
+- `build --force` deletes the files of a folder only if the tool made that folder. Each build writes the
+  file `.yths-site-generator` into the folder for the site, and this file is necessary for `--force`. Before,
+  `--out` with `--force` deleted each file of each folder, for example a repository.
+- Two names of the site cannot be the same without the difference between capital and small letters, for
+  example `About.md` and `about.md`. Before, one file replaced the other on a disk that does not see the
+  difference.
+- A date at the start of a name is one prefix: `2027-03-01-spring.md` becomes `spring.html`. Before, only
+  the year was the prefix, and the page was `03-01-spring.html`.
 - `build --force` does not delete the sources of the site. Before, it deleted the content folder, the theme
   folder or a font file if that source was in the folder for the site. `build` now stops for such a
   folder. It does the check of the folder before it builds the site.
@@ -94,12 +102,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
   a link to a different folder.
 - A folder with two index pages, for example `index.md` and `00-index.md`, stops the build. Before, the
   site lost one of the two pages without a message.
-- A file and a folder that get the same name in the site stop the build with a message, for example the
+- A file and a folder that get the same name in the site stop the build with a message. An example is the
   file `notes` and the folder `01-notes/`. Before, the build stopped while it wrote the files.
 - A file that is not UTF-8 text gives a message that names the file: a Markdown file, a file of the theme
   or `site.toml`. A byte order mark at the start of such a file is not part of its text.
-- `build` gives a message if the folder for the site has the name of a file, or if the system cannot read
-  or write a file. Before, it stopped with an error of the program. `init` makes the folder of `site.toml`
+- `build` gives a message if the folder for the site has the name of a file. It also gives a message if the
+  system cannot read or write a file. Before, it stopped with an error of the program. `init` makes the folder of `site.toml`
   if it does not exist.
 - An image file that ends in its first bytes has no size in the page. Before, it stopped the build with an
   error of the program.

@@ -260,6 +260,74 @@ def test_two_index_pages_in_one_folder_stop_the_build(make_site: MakeSite) -> No
     assert "index.md: the site has notes/index.html already from notes/1-index.md" in found[1]
 
 
+def test_a_date_is_one_prefix(make_site: MakeSite) -> None:
+    names = ("2027-03-01-spring", "2026-12-24-winter", "2027-03-01", "3-third", "10-tenth", "1234-56-78-number")
+    files = {f"log/{name}.md": f"# {name}\n" for name in names}
+    site = run(make_site({"index.md": "# Home\n", **files, "2026-01-02-notes/a.md": "# A\n"}))
+    # Before, the page of 2027-03-01-spring.md was 03-01-spring.html.
+    outputs = {str(page) for page in site.pages if page.parts[0] == "log"}
+    assert outputs == {
+        "log/index.html",
+        "log/spring.html",
+        "log/winter.html",
+        # A name that is only a date keeps its name.
+        "log/2027-03-01.html",
+        "log/third.html",
+        "log/tenth.html",
+        # Not a date of the calendar: the first number is the prefix.
+        "log/56-78-number.html",
+    }
+    assert PurePosixPath("notes/a.html") in site.pages
+    page = site.pages[PurePosixPath("log/index.html")]
+    titles = re.findall(r'<li><a href="[^"]+">([^<]+)</a></li>', page.split("<main>")[1])
+    # The numbers first, then the dates in the sequence of the calendar.
+    assert titles == [
+        "3-third",
+        "10-tenth",
+        "1234-56-78-number",
+        "2026-12-24-winter",
+        "2027-03-01",
+        "2027-03-01-spring",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("files", "message"),
+    [
+        (
+            {"About.md": "# A\n", "about.md": "# B\n"},
+            "about.md: the site has About.html from About.md. The two names are the same without",
+        ),
+        ({"Data.TXT": "a", "data.txt": "b"}, "data.txt: the site has Data.TXT from Data.TXT. The two names"),
+        ({"Notes/a.md": "# A\n", "notes/b.md": "# B\n"}, "the site has the folders Notes and notes. The two names"),
+        ({"NOTES": "a file", "notes/a.md": "# A\n"}, "NOTES: the site has a folder with the name notes"),
+        ({"Favicon.ICO": "x"}, "Favicon.ICO: the site makes favicon.ico itself"),
+        ({"Stra\u00dfe.md": "# A\n", "STRASSE.md": "# B\n"}, "The two names are the same without the difference"),
+    ],
+)
+def test_two_names_cannot_differ_only_in_capital_and_small_letters(
+    make_site: MakeSite, files: dict[str, str], message: str
+) -> None:
+    # Some disks and some servers do not see the difference. On them, one file replaced the other.
+    found = _problems(make_site({"index.md": "# Home\n", **files}))
+    assert len(found) == 1 and message in found[0], found
+
+
+def test_a_made_name_with_other_letters(make_site: MakeSite) -> None:
+    config = make_site({"index.md": "# Home\n", "Cards/a.md": "# A\n", "FEED.xml": "x", "Fonts/b.txt": "b"})
+    (config.parent / "fonts").mkdir()
+    (config.parent / "fonts" / "A.woff2").write_bytes(b"wOF2")
+    fonts = [{"path": "fonts/A.woff2", "weight": 400, "style": "normal"}]
+    found = _problems(config, url="https://example.org/", font_files=fonts)
+    text = "\n".join(found)
+    assert len(found) == 3
+    assert "FEED.xml: the site makes feed.xml itself" in text
+    assert "Cards/a.md: the site makes the folder cards itself" in text
+    assert "Fonts/b.txt: the font files use the folder fonts. The two names are the same" in text
+    # A name with the same letters as a folder of the site is that folder.
+    assert not any("the font files" in problem for problem in _problems(config, url="https://example.org/"))
+
+
 def test_a_file_cannot_have_the_name_of_a_folder(make_site: MakeSite) -> None:
     config = make_site({"index.md": "# Home\n", "01-notes/a.md": "# A\n", "notes": "a file"})
     found = _problems(config)

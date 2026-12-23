@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from yths_site_generator.cli import main
+from yths_site_generator.cli import MARKER, main
 from yths_site_generator.config import SiteConfig, load
 
 from conftest import EXAMPLE
@@ -116,6 +116,7 @@ def test_build_tells_a_problem_of_the_folder_before_it_builds(site: Path) -> Non
     # A folder that is not empty stops the command before the build: a problem of the content does not show.
     (site / "out").mkdir()
     (site / "out" / "old.txt").write_text("old", encoding="utf-8")
+    (site / "out" / MARKER).write_text("", encoding="utf-8")
     (site / "content" / "bad.md").write_text("no heading\n", encoding="utf-8")
     result = CliRunner().invoke(main, ["build", "--config", str(config)])
     assert result.exit_code != 0 and "is not empty" in result.output and "bad.md" not in result.output
@@ -124,11 +125,40 @@ def test_build_tells_a_problem_of_the_folder_before_it_builds(site: Path) -> Non
     assert result.exit_code != 0 and "bad.md" in result.output and (site / "out" / "old.txt").is_file()
 
 
+def test_build_deletes_only_the_files_of_a_folder_that_the_tool_made(site: Path, tmp_path: Path) -> None:
+    config = site / "site.toml"
+    # A folder of the user: a repository and a document. Before, --force deleted them.
+    work = tmp_path / "work"
+    (work / ".git").mkdir(parents=True)
+    (work / ".git" / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
+    (work / "thesis.txt").write_text("a document", encoding="utf-8")
+    for force in ([], ["--force"]):
+        result = CliRunner().invoke(main, ["build", "--config", str(config), "--out", str(work), *force])
+        assert result.exit_code != 0 and "this tool did not make it" in result.output and MARKER in result.output
+    assert (work / ".git" / "HEAD").is_file() and (work / "thesis.txt").read_text(encoding="utf-8") == "a document"
+    assert not (work / "index.html").exists()
+    # A folder that the tool made has the file, and --force replaces its files.
+    out = tmp_path / "out"
+    first = CliRunner().invoke(main, ["build", "--config", str(config), "--out", str(out)])
+    assert first.exit_code == 0 and (out / MARKER).is_file() and str(out / MARKER) in first.output
+    (out / "old.txt").write_text("old", encoding="utf-8")
+    assert (
+        "Use --force to replace it"
+        in CliRunner().invoke(main, ["build", "--config", str(config), "--out", str(out)]).output
+    )
+    again = CliRunner().invoke(main, ["build", "--config", str(config), "--out", str(out), "--force"])
+    assert again.exit_code == 0 and not (out / "old.txt").exists() and (out / MARKER).is_file()
+    # An empty folder, and a folder that does not exist, need no file.
+    (tmp_path / "empty").mkdir()
+    assert CliRunner().invoke(main, ["build", "--config", str(config), "--out", str(tmp_path / "empty")]).exit_code == 0
+
+
 def test_build_into_a_link_to_a_folder(site: Path, tmp_path: Path) -> None:
     real = tmp_path / "real"
     real.mkdir()
     (real / "old.txt").write_text("old", encoding="utf-8")
     (real / "old").mkdir()
+    (real / MARKER).write_text("", encoding="utf-8")
     link = tmp_path / "link"
     link.symlink_to(real, target_is_directory=True)
     args = ["build", "--config", str(site / "site.toml"), "--out", str(link), "--force"]
