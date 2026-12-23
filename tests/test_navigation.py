@@ -5,7 +5,7 @@ import pytest
 
 from yths_site_generator import build
 from yths_site_generator.config import SiteConfig, load
-from yths_site_generator.navigation import TICK_LIMIT, Location, Node, Tree, locate
+from yths_site_generator.navigation import Location, Node, Tree, locate
 
 from htmlcheck import check
 
@@ -103,7 +103,10 @@ def test_the_map_is_the_same_on_each_page(site: build.Site) -> None:
 
 def test_home(site: build.Site) -> None:
     home = page(site, "index.html")
-    assert '<a class="sn-root" href="index.html" title="Test" aria-current="page">' in home
+    assert (
+        '<a class="sn-root" href="index.html" title="Test" aria-current="page"><span class="sn-trunc">Test</span></a>'
+        in home
+    )
     assert "is-open" not in home and "is-on" not in home
     # The row of the scrubber stays, so the page does not move.
     assert '<div class="sn-scrub sn-scrub--empty"></div>' in home
@@ -144,12 +147,24 @@ def test_a_page_below_the_tree_is_in_its_subsection(site: build.Site) -> None:
     assert ">Topics · 3</span>" in deep and 'is-on" href="../one.html' not in deep
 
 
-def test_many_items_become_a_slider(make_site: MakeSite) -> None:
+def test_many_items_are_ticks_too(make_site: MakeSite) -> None:
     files = {"index.md": "# Home\n", "s/index.md": "# S\n", "s/c/index.md": "# C\n"}
-    files |= {f"s/c/{n:03}.md": f"# Item {n}\n" for n in range(TICK_LIMIT + 1)}
+    files |= {f"s/c/{n:03}.md": f"# Item {n}\n" for n in range(200)}
     text = page(build_site(make_site(files)), "s/c/index.html")
-    assert 'class="sn-scrub sn-scrub--long"' in text and "sn-tick" not in text
-    assert f'max="{TICK_LIMIT + 1}"' in text
+    assert text.count('class="sn-tick"') == 200 and '<div class="sn-scrub">' in text
+    assert 'max="200"' in text
+
+
+def test_the_colour_of_a_text_tells_its_state(site: build.Site) -> None:
+    style = site.pages[P("index.html")]
+    style = style[style.index("body{margin:0}") : style.index("@media (prefers-reduced-motion")]
+    # The rule for each link of the navigation must not win against the rule for the muted texts.
+    muted = ".sn .sn-sub,.sn .sn-step,.sn .sn-toggle,.sn .sn-mode{color:var(--sn-muted)"
+    assert style.index(".sn a{color:inherit") < style.index(muted)
+    assert ".sn-root,.sn-sec{font-weight:600}" in style
+    # The site name is on a block of the highlight colour, with the colour of the page as its text.
+    assert "background:var(--sn-accent);color:var(--sn-on-accent)}" in style and "sn-dot" not in style
+    assert style.count("font-weight") == 2 and style.count("font-size") == 1 and style.count("{color:var(--sn-") == 3
 
 
 def test_labels_follow_the_configuration(make_site: MakeSite) -> None:
@@ -172,6 +187,40 @@ def test_the_style_uses_the_theme(site: build.Site) -> None:
     text = site.pages[P("index.html")]
     assert "--sn-ink:var(--foreground)" in text and "--sn-accent:var(--highlight)" in text
     assert "font-family:var(--font)" in text and "#" not in text.split(".sn{", 1)[1].split("}", 1)[0]
+
+
+def test_the_navigation_stays_at_the_top(make_site: MakeSite) -> None:
+    config = make_site(FILES)
+    text = build_site(config).pages[P("index.html")]
+    # Only with JavaScript, and only in a window that is high enough.
+    assert "@media (min-height:560px){\n.sn-js body>header{position:sticky;top:0;z-index:1}" in text
+    # The target of a link in the page stops below the navigation: the script gives its height.
+    assert "html{scroll-padding-top:var(--sn-height,0px)}" in text and '"--sn-height"' in text
+    assert check(text).problems == [] and text.count("<script>") == 2
+    for change in ({"navigation_sticky": False}, {"navigation": "list"}):
+        other = build_site(config, **change).pages[P("index.html")]
+        assert "position:sticky" not in other and "--sn-height" not in other
+
+
+def test_the_mode_button_looks_like_a_control(site: build.Site) -> None:
+    text = site.pages[P("index.html")]
+    assert '<button type="button" id="mode-toggle" class="sn-mode"' in text
+    # A half disc before the label, and a box around both. The box does not change the height of the row.
+    assert '.sn-mode::before{content:"";display:inline-block;width:.75em;height:.75em;' in text
+    assert '.sn-mode::after{content:"";position:absolute;inset:50% 0 auto;' in text
+    assert "border:var(--line) solid var(--sn-rule);transform:translateY(-50%)" in text
+    # On a phone, the site name and the mode button keep their width: the path gets shorter.
+    assert (
+        ".sn-js .sn-root{flex:0 0 auto;max-width:45%}" in text and ".sn-mode{position:relative;flex:0 0 auto;" in text
+    )
+
+
+def test_each_word_of_the_navigation_has_a_capital(make_site: MakeSite) -> None:
+    config = make_site(FILES)
+    text = build_site(config).pages[P("index.html")]
+    assert ".sn{text-transform:capitalize}\n.sn button{text-transform:inherit}" in text
+    for change in ({"navigation_title_case": False}, {"navigation": "list"}):
+        assert "text-transform" not in build_site(config, **change).pages[P("index.html")]
 
 
 def test_the_style_uses_the_scale(site: build.Site) -> None:

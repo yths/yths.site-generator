@@ -169,6 +169,21 @@ PARAMETERS: tuple[Parameter, ...] = (
         choices=NAVIGATIONS,
     ),
     Parameter(
+        "navigation_sticky",
+        True,
+        "Keep the spanner navigation at the top of the window while the page scrolls",
+        "The navigation then always uses a part of the height of the window. It does not stay at the top in a "
+        "window lower than 560 px or without JavaScript. The list navigation does not use this setting.",
+    ),
+    Parameter(
+        "navigation_title_case",
+        True,
+        "Show each word of the spanner navigation with a capital first letter",
+        "The titles in the content do not change: 'About this site' shows as 'About This Site' in the navigation "
+        "only. Select no for a language that does not write titles in this manner, for example German. The list "
+        "navigation does not use this setting.",
+    ),
+    Parameter(
         "label_browse",
         "Browse",
         "Text of the map button on a phone when the page is not in a section, in the language of the content",
@@ -274,6 +289,8 @@ class SiteConfig:
     font_fallback: str
     font_files: tuple[FontFile, ...]
     navigation: str
+    navigation_sticky: bool
+    navigation_title_case: bool
     label_browse: str
     label_previous: str
     label_next: str

@@ -17,6 +17,11 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 - The spanner navigation, the default: a map of the sections and subsections, with the pages of the
   current subsection as a row of ticks. On a phone, the map opens from the current path and the ticks
   become a slider. The parameters `navigation`, `label_browse`, `label_previous` and `label_next` are new.
+- The parameter `navigation_sticky`: the spanner navigation stays at the top of the window while the page
+  scrolls. A link to a part of the page stops below the navigation. In a window lower than 560 px and
+  without JavaScript, the navigation moves with the page.
+- The parameter `navigation_title_case`: each word of the spanner navigation shows with a capital first
+  letter, thus all entries have the same capitalization. The titles in the content do not change.
 - The essay layout, the default: the thesis, a map of the parts, numbered parts with margin notes,
   highlighted key sentences, ruled lists and tables, and the previous and the next page. The parameters
   `layout`, `label_short_version`, `label_contents` and `label_position` are new.
@@ -38,10 +43,20 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 - The spanner navigation needs about half of its height: each row has one height and each text has one
   size, and a section with a long row of subsections gets more of the width. On a touch screen, each row
   stays 44 px high. Each rule of the navigation stays between the edges of the content.
+- In the spanner navigation, a subsection with more than 60 pages shows a row of ticks, as each other
+  subsection. Before, it showed a slider. On a phone, each subsection keeps the slider.
+- In the spanner navigation, the site name is on a block of the highlight colour, as the thesis and the
+  highlighted sentences of a page. Before, a dot of that colour was before the name.
+- In the spanner navigation, the mode button is in a box and starts with a half disc, thus it does not
+  look like an entry of the map. On a phone, the current path gets shorter before the site name does.
+- The title of a folder without `index.md` is the folder name with a capital first letter. Before, it was
+  the folder name as it is, thus the navigation showed `notes` beside `Projects`.
 - Below the spanner navigation, a page with the plain layout starts on the edges of the navigation, and
   the navigation has the same position as on each other page.
 
 ### Fixed
 
+- In the spanner navigation, the subsections where the reader is not, the previous page and the next page
+  have the muted colour, as the two buttons. Before, they had the colour of the text.
 - In a browser that makes each page dark by force and that prefers a dark colour scheme, the light mode
   that the visitor selects with the mode button stays light. Before, the browser made it dark again.

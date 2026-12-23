@@ -148,7 +148,7 @@ my-site/
 |---|---|
 | A `.md` file is a page. | `name.md` becomes `name.html`. `index.md` becomes `index.html`. |
 | The `# ` heading is the title of the page. | Each page has exactly one `# ` heading, and it is the first heading. Do not skip a level: `###` cannot follow `#`. |
-| A folder with a `.md` file is a section. | If the folder has no `index.md`, the site gets a page with a list of the pages in the folder. Its title is the folder name. |
+| A folder with a `.md` file is a section. | If the folder has no `index.md`, the site gets a page with a list of the pages in the folder. Its title is the folder name with a capital first letter: `notes` becomes `Notes`. For another title, write an `index.md`. |
 | A number prefix such as `01-` sets the sequence. | The prefix is removed from the names of pages and folders. Without a prefix, the sequence is alphabetical. |
 | A name that starts with `.` or `_` is not in the site. | Use `_draft.md` for a page that is not ready. |
 | Each other file is copied as it is. | Images, downloads and other files keep their names. |
@@ -334,13 +334,17 @@ The header of each page has the navigation of the site. You select it with the s
 
 The default. It shows the map of the whole site, the same on each page:
 
-- The site name is on a rule that spans all sections. Each section is on a rule that spans its
+- The site name is on a block of the highlight colour, as the thesis and the highlighted sentences of a
+  page. It is on a rule that spans all sections. Each section is on a rule that spans its
   subsections. The rule of the current section is dark, and the current subsection is underlined.
 - A section with a long row of subsections gets more of the width, thus the row does not break while
   there is space.
 - Each row has one height and each text has one size. On a touch screen, each row is 44 px high.
+- A name on a rule (the site, a section) is bold. Each other text is regular. The place of the reader has
+  the colour of the text. Each other destination and each button has the muted colour.
 - The pages of the current subsection are a row of ticks, with the previous page and the next page. The
-  tick of the current page is a dot. With more than 60 pages, a slider replaces the ticks.
+  tick of the current page is a dot. Each subsection has ticks. With very many pages, the ticks are near
+  together: then use the previous page and the next page.
 - On a screen narrower than 720 px, the header shows the site name and the current path. Touch the path to
   open the map. The ticks become a slider: move it to see the page titles, and release it to open the page.
 
@@ -354,6 +358,27 @@ them in the language of the content.
 
 Without JavaScript, the map and the ticks stay visible on each screen.
 
+With `navigation_title_case = true`, each word of the navigation shows with a capital first letter: the
+title `About this site` shows as `About This Site`, and the label `Dark mode` as `Dark Mode`. Thus all
+entries have the same capitalization. The titles in the content do not change. Consider these effects:
+
+- Each word gets a capital, also a short word such as `of`, and a name that you write in small letters.
+- A word in capitals stays in capitals.
+- Some languages, for example German, do not write titles in this manner. For such a site, set `false`.
+
+With `navigation_sticky = true`, the navigation stays at the top of the window while the page scrolls,
+and the content moves below it. A link to a part of the page stops below the navigation. Consider these
+effects:
+
+- The navigation always uses a part of the height of the window: with the theme of the example,
+  approximately 125 px on a large screen and 120 px on a phone. The reader sees less of the text at one
+  time.
+- In a window lower than 560 px, for example a phone that lies on its side, the navigation does not stay
+  at the top: it would use too much of the height.
+- It needs JavaScript. Without JavaScript, the navigation moves with the page.
+- On a phone, the open map covers the text until the reader closes it. A map that is higher than the
+  window scrolls in itself.
+
 ### list
 
 A plain list of the sections, after the site name.
@@ -361,6 +386,8 @@ A plain list of the sections, after the site name.
 ## Mode button
 
 With `mode_toggle = true`, the header has a button that switches between the light mode and the dark mode.
+In the spanner navigation, the button is in a box and starts with a half disc. Thus it looks like a
+control, not like an entry of the map.
 The button shows the mode that it selects: `mode_toggle_label` while the page shows the light mode, and
 `mode_toggle_label_light` while the page shows the dark mode. The browser keeps the choice for all pages of
 the site. To follow the system again, select the mode of the system. Without JavaScript, the button does
@@ -434,7 +461,7 @@ How the site uses the theme:
 |---|---|
 | `background`, `foreground` | The page and its text. |
 | `foreground_muted` | Quotations, captions, labels, margin notes, and the inactive entries of the navigation. |
-| `highlight` | The focus outline, the current location in the navigation, the thesis block, the highlighted sentences and the main link of a project page. Text on the highlight colour has the `background` colour. |
+| `highlight` | The focus outline, the site name and the current location in the navigation, the thesis block, the highlighted sentences and the main link of a project page. Text on the highlight colour has the `background` colour. |
 | `foreground` on `background` | The promise and the closing block of a project page: the colours of the page, inverted. |
 | `neutral` | Borders and dividers, and a step in the navigation that is not available. |
 | `surface`, `surface_variant` | The background of code and of an image that loads, and the thin rules of the navigation and of the layouts. |
@@ -471,6 +498,8 @@ necessary: if one is missing, `build` stops and names it.
 | `font_fallback` | `"sans-serif"` | The family if the browser does not have the theme font: `serif`, `sans-serif`, `monospace`, `system-ui`, `ui-serif`, `ui-sans-serif` or `ui-monospace`. |
 | `font_files` | `[]` | The WOFF2 files of the theme font. |
 | `navigation` | `"spanner"` | The navigation: `spanner` or `list`. |
+| `navigation_sticky` | `true` | Keep the spanner navigation at the top of the window while the page scrolls. |
+| `navigation_title_case` | `true` | Show each word of the spanner navigation with a capital first letter. |
 | `label_browse` | `"Browse"` | The text of the map button on a phone, on a page that is not in a section. |
 | `label_previous` | `"Previous"` | The word for the previous page. |
 | `label_next` | `"Next"` | The word for the next page. |

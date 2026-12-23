@@ -38,6 +38,8 @@ def test_unknown_parameters_are_rejected() -> None:
         {"language": "english language"},
         {"language": "e"},
         {"font_fallback": "fantasy"},
+        {"navigation_sticky": "yes"},
+        {"navigation_title_case": "yes"},
         {"mode_toggle": "yes"},
         {"mode_toggle": 1},
         {"mode_toggle_label": ""},

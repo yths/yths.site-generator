@@ -5,7 +5,7 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from yths_site_generator import build, navigation
+from yths_site_generator import build
 from yths_site_generator.config import FontFile, SiteConfig, load
 from yths_site_generator.errors import BuildError
 
@@ -53,9 +53,9 @@ def test_the_structure_of_the_example(example: build.Site) -> None:
         "reference/index.html",
         "reference/settings.html",
     ]
-    # The glossary has its index page and more pages than the navigation shows as ticks.
+    # The glossary has its index page and a long row of pages.
     glossary = [page for page in example.pages if page.parent.name == "glossary"]
-    assert len(glossary) > navigation.TICK_LIMIT + 1
+    assert len(glossary) > 60
     # A draft is not on the site.
     assert not any("draft" in str(page) for page in example.pages)
     assert sorted(map(str, example.files)) == [
@@ -105,12 +105,14 @@ def test_no_page_loads_from_another_location(example: build.Site) -> None:
 
 def test_navigation_and_current_page(example: build.Site) -> None:
     page = example.pages[PurePosixPath("notes/first.html")]
-    assert '<div class="sn-col is-open">\n<a class="sn-sec sn-trunc" href="index.html" title="notes">notes</a>' in page
+    assert '<div class="sn-col is-open">\n<a class="sn-sec sn-trunc" href="index.html" title="Notes">Notes</a>' in page
     assert '<a class="sn-sub is-on" href="first.html" title="First note" aria-current="page">' in page
     assert '<a class="sn-root" href="../index.html" title="Example">' in page
     assert '<a href="second.html#lists">' in page
     section = example.pages[PurePosixPath("notes/index.html")]
-    assert 'href="index.html" title="notes" aria-current="page">notes</a>' in section
+    # The folder "notes" has no index.md: its title is the folder name with a capital first letter.
+    assert 'href="index.html" title="Notes" aria-current="page">Notes</a>' in section
+    assert "<title>Notes – Example</title>" in section and ">Notes</h1>" in section
     assert "<title>First note – Example</title>" in page
     assert "<title>Example</title>" in example.pages[PurePosixPath("index.html")]
 

@@ -25,7 +25,7 @@ them:
 | `background` | The page, and the text on the highlight colour. |
 | `foreground` | The text, and the heavy rules. |
 | `foreground_muted` | Labels, captions and margin notes. |
-| `highlight` | The thesis, the key sentences, and the current place in the map. |
+| `highlight` | The thesis, the key sentences, the site name and the current place in the map. |
 | `surface` | Code, and the thin rules of the map. |
 | `surface_variant` | The thin rules between the entries of a list. |
 

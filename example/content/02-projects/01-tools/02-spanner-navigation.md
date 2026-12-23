@@ -38,9 +38,9 @@ its subsections, and the pages inside become a row of ticks.
 
 - **0** clicks to see the whole site on a large screen
 - **3** levels: sections, subsections and pages
-- **60** pages in a row of ticks before it becomes a slider
+- **66** pages in the longest row of ticks of this site
 
 ==Every entry is a plain link, so the map works with JavaScript switched off.== The current place only
 changes colour, so the layout is the same on every page.
 
-The [glossary](../../03-reference/01-glossary/) of this site has 66 pages: open it to see the slider.
+The [glossary](../../03-reference/01-glossary/) of this site has 66 pages: open it to see that row.

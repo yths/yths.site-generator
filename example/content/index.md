@@ -21,8 +21,8 @@ The site has four sections. Each is a folder at the top of `content/`.
   `index.md`, so the generator makes the list of its pages.
 - [Projects](02-projects/) shows the project layout: pages that present a project and send the reader
   to where it lives. Compare them with the essays.
-- [Reference](03-reference/) has a [glossary](03-reference/01-glossary/) of more than sixty terms. With so
-  many pages, the row of ticks in the navigation becomes a slider.
+- [Reference](03-reference/) has a [glossary](03-reference/01-glossary/) of more than sixty terms. The
+  navigation shows one tick for each term.
 - [About this site](04-about-this-site/) tells how the theme gives the colours and the font.
 
 ==Start with the series, then read a project page: the two layouts show the same content in two ways.==

@@ -110,7 +110,9 @@ def _section_title(section: Section, titles: dict[PurePosixPath, str], site_titl
         return titles[section.index.output]
     if section.output == PurePosixPath("."):
         return site_title
-    return section.output.name
+    # A folder name is usually in small letters, but each title that a writer gives starts with a capital.
+    name = section.output.name
+    return name[:1].upper() + name[1:]
 
 
 def _listing(section: Section, titles: dict[PurePosixPath, str], site_title: str) -> Rendered:
