@@ -14,6 +14,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 - Pages with an inline style sheet, no JavaScript and only relative links.
 - Checks of the outline and of the links. A build with a problem writes nothing.
 - The width and the height of PNG, GIF, JPEG and WebP images.
+- The parameters `image_format` and `image_quality`: the site contains each PNG, GIF and JPEG image as a
+  WebP file, if that file is smaller and shows the same picture. A PNG or GIF image keeps each pixel. A
+  JPEG image gets the quality of `image_quality`. Each link follows the new file name. The `build`
+  command tells how many images it converted and how much smaller they are. Pillow is a new dependency.
 - The spanner navigation, the default: a map of the sections and subsections, with the pages of the
   current subsection as a row of ticks. On a phone, the map opens from the current path and the ticks
   become a slider. The parameters `navigation`, `label_browse`, `label_previous` and `label_next` are new.

@@ -40,7 +40,7 @@ without a title stops the build, with the file and the problem.
 
 - **1** request to show a page
 - **0** files from other sites
-- **2** runtime dependencies
+- **3** runtime dependencies
 
 ==The site you are reading is the proof: it is the example of the generator, built from the folder
 `example/` of the repository.== Each page also works without JavaScript, and on a phone.

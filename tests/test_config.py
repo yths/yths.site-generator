@@ -38,6 +38,12 @@ def test_unknown_parameters_are_rejected() -> None:
         {"language": "english language"},
         {"language": "e"},
         {"font_fallback": "fantasy"},
+        {"image_format": "avif"},
+        {"image_quality": 0},
+        {"image_quality": 101},
+        {"image_quality": "90"},
+        {"image_quality": 90.0},
+        {"image_quality": True},
         {"navigation_sticky": "yes"},
         {"navigation_title_case": "yes"},
         {"mode_toggle": "yes"},
@@ -69,7 +75,9 @@ def test_a_template_can_have_other_text() -> None:
 
 def test_file_round_trip(tmp_path: Path) -> None:
     fonts = (FontFile("fonts/A-Regular.woff2", 400, "normal"), FontFile("fonts/A-Italic.woff2", 400, "italic"))
-    changed = replace(PROPOSED, title='A "quoted" site', language="de-CH", font_files=fonts, mode_toggle=False)
+    changed = replace(
+        PROPOSED, title='A "quoted" site', language="de-CH", font_files=fonts, mode_toggle=False, image_quality=77
+    )
     text = render_toml(changed)
     assert tomllib.loads(text) == changed.to_dict()
     path = tmp_path / "site.toml"

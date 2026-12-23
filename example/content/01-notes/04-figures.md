@@ -11,22 +11,25 @@ move. Each image also loads only when it comes near the screen.
 A JPEG is the format for a photograph. This one is wider than the column, so it gets the width of the
 column, and its height follows.
 
-![Hills in four layers under an evening sky with a pale sun](../images/dusk.jpg "JPEG: 1600 × 900 pixels, 23 KB.")
+![Hills in four layers under an evening sky with a pale sun](../images/dusk.jpg "A JPEG file of 1600 × 900 pixels and 23 KB. In the site: a WebP file of 11 KB.")
 
 <aside>**Size.** Make each image no wider than two times the width of the column. A larger file only makes the page slower.</aside>
 
 ## Other formats
 
-WebP is smaller than JPEG for the same quality, and all current browsers show it.
+WebP is smaller than JPEG for the same quality, and all current browsers show it. Thus, with the setting
+`image_format = "webp"`, the site contains each PNG, GIF and JPEG image as a WebP file, if that file is
+smaller and shows the same picture. The files of the writer do not change, and each link follows the new
+name. ==The picture stays, only the file gets smaller.==
 
-![Lines on paper with fibres](../images/paper.webp "WebP: 1200 × 600 pixels.")
+![Lines on paper with fibres](../images/paper.webp "A WebP file of 1200 × 600 pixels. The site contains it as it is.")
 
 GIF and PNG are for drawings with few colours. A small image stays small: the generator does not make an
-image larger than its file.
+image larger than its file. As WebP, such an image keeps each pixel: the build compares the two.
 
-![A grid of black dots of different sizes, with one orange dot](../images/dots.gif "GIF: 600 × 300 pixels.")
+![A grid of black dots of different sizes, with one orange dot](../images/dots.gif "A GIF file of 600 × 300 pixels and 3.3 KB. In the site: WebP, 0.7 KB, with the same pixels.")
 
-![Five panels of text from light grey to black](../images/contrast.png "PNG: 1200 × 300 pixels, 16 colours, 2 KB.")
+![Five panels of text from light grey to black](../images/contrast.png "A PNG file of 1200 × 300 pixels with 16 colours and 1.8 KB. In the site: WebP, 0.5 KB, with the same pixels.")
 
 ## Alternative text
 

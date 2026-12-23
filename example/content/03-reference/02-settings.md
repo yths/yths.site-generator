@@ -17,6 +17,8 @@ defaults: if a setting is missing, the build stops and names it.
 | `theme` | `"theme"` | The folder with the colours and the font. |
 | `font_fallback` | `"monospace"` | The font family if the reader does not have the theme font. |
 | `font_files` | `[]` | The font files that the site brings with it. |
+| `image_format` | `"webp"` | Each image is a WebP file, if that file is smaller and shows the same picture. |
+| `image_quality` | `90` | The quality of a WebP image that comes from a JPEG image. |
 
 ==The theme gives the colours and the font; the settings give everything else.==
 

@@ -9,6 +9,7 @@ structure of the site.
 - The colours and the font come from a theme in the format of
   [yths.dot-files](https://github.com/yths/yths.dot-files). Each page follows the light or the dark mode
   of the system of the visitor.
+- The site contains each image in the WebP format if that file is smaller and shows the same picture.
 - Each page works without JavaScript. With JavaScript, the visitor can select the mode, and the navigation
   is more compact on a phone.
 
@@ -141,7 +142,8 @@ my-site/
       02-topics/            -> guide/topics/       a subsection with pages
         01-colours.md       -> guide/topics/colours.html
         02-fonts.md         -> guide/topics/fonts.html
-    images/photo.png        -> images/photo.png
+    images/photo.png        -> images/photo.webp   an image in a smaller format
+    downloads/list.txt      -> downloads/list.txt
 ```
 
 | Rule | Effect |
@@ -151,7 +153,7 @@ my-site/
 | A folder with a `.md` file is a section. | If the folder has no `index.md`, the site gets a page with a list of the pages in the folder. Its title is the folder name with a capital first letter: `notes` becomes `Notes`. For another title, write an `index.md`. |
 | A number prefix such as `01-` sets the sequence. | The prefix is removed from the names of pages and folders. Without a prefix, the sequence is alphabetical. |
 | A name that starts with `.` or `_` is not in the site. | Use `_draft.md` for a page that is not ready. |
-| Each other file is copied as it is. | Images, downloads and other files keep their names. |
+| Each other file is copied as it is. | Downloads and other files keep their names. An image can get the WebP format: see [Images](#images). |
 
 ### Links and images
 
@@ -175,6 +177,40 @@ An image alone in a paragraph, with a title, becomes a figure with a caption:
 
 Each image gets its width and height (PNG, GIF, JPEG and WebP), thus the page does not move while it
 loads.
+
+### Images
+
+With `image_format = "webp"`, the site contains each PNG, GIF and JPEG image as a WebP file. All current
+browsers show WebP, and the file is smaller. Write the name of your file in each link, for example
+`images/photo.png`: the page then links to `images/photo.webp`. Your files in `content/` do not change.
+
+The picture stays the same:
+
+| Your file | The file in the site |
+|---|---|
+| PNG or GIF | WebP without loss: each pixel is the same. The build compares the two. A drawing is typically less than half as large. |
+| JPEG | WebP with the quality of `image_quality`, from 1 to 100. A higher value keeps more of the picture and gives a larger file. With `90`, the difference is not visible in typical photographs, and the file is 10 % to 50 % smaller. |
+| WebP, SVG and each other file | The file as it is. |
+
+An image stays as it is, with its name, in each of these conditions:
+
+- The WebP file is not smaller. This is frequent for a JPEG that has a low quality already.
+- The image moves (an animated GIF or PNG).
+- WebP cannot show the image in the same manner: print colours (CMYK), 16 bits for each channel, a
+  gamma that is not that of sRGB, or a photograph with an orientation tag that turns it.
+
+Consider these effects:
+
+- A JPEG loses some detail a second time. If you have the picture without loss, give the generator the
+  PNG: the result is then exact.
+- The colour profile stays. Other information of the file does not go into the site, for example the
+  camera and the location of a photograph.
+- The build makes each image again each time. For a site with many large photographs, the build needs
+  more time.
+- Two images with the same name, for example `a.png` and `a.jpg`, would get the same WebP name. The build
+  stops and names the two files.
+
+With `image_format = "original"`, the site contains each image as it is.
 
 ### Markdown
 
@@ -497,6 +533,8 @@ necessary: if one is missing, `build` stops and names it.
 | `theme` | `"theme"` | The folder of the theme, relative to `site.toml`. |
 | `font_fallback` | `"sans-serif"` | The family if the browser does not have the theme font: `serif`, `sans-serif`, `monospace`, `system-ui`, `ui-serif`, `ui-sans-serif` or `ui-monospace`. |
 | `font_files` | `[]` | The WOFF2 files of the theme font. |
+| `image_format` | `"webp"` | The format of the images in the site: `webp` or `original`. See [Images](#images). |
+| `image_quality` | `90` | The quality of a WebP image that comes from a JPEG image, from 1 to 100. |
 | `navigation` | `"spanner"` | The navigation: `spanner` or `list`. |
 | `navigation_sticky` | `true` | Keep the spanner navigation at the top of the window while the page scrolls. |
 | `navigation_title_case` | `true` | Show each word of the spanner navigation with a capital first letter. |
@@ -576,6 +614,7 @@ Each message starts with the path of `site.toml`.
 | `the first heading must be the '# ' heading` | Move the `# ` heading to the start of the page. |
 | `... follows a heading of level 1. Do not skip a level.` | Use the next level: `##` after `#`, `###` after `##`. |
 | `the link '...' has no target in the content folder` | Correct the path of the link or of the image, or add the file. |
+| `its WebP image gets the name ..., but ... has this name` | Two files would get the same name in the site, for example `a.png` and `a.jpg`. Rename one. |
 | `the site has ... already from ...` | Two files get the same name, for example `01-a.md` and `a.md`. Rename one. |
 | `a margin note (<aside>) cannot contain a heading` | Remove the heading from the margin note. |
 

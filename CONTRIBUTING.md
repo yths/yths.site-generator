@@ -58,7 +58,7 @@ src/yths_site_generator/
   model.py        Page, Asset, Section and Rendered
   markdown.py     Markdown to HTML (mistune), front matter, links, images, margin notes, the check of
                   the outline, and the marks of the title, the parts and the margin notes
-  images.py       the size of an image from its header
+  images.py       the size of an image from its header, and an image as a smaller WebP file
   links.py        relative links between the files of the site
   scale.py        the spaces and the rules that the spanner navigation and the layouts share
   navigation.py   the tree of the site, and the two navigations: spanner and list

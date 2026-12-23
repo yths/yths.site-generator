@@ -126,3 +126,7 @@ def build(config_path: Path, out_dir: Path, force: bool) -> None:
         shutil.rmtree(out_dir)
     for path in builder.write(site, out_dir):
         click.echo(path)
+    if site.converted:
+        before = sum(source.stat().st_size for source in site.converted.values())
+        after = sum((out_dir / output).stat().st_size for output in site.converted)
+        click.echo(f"{len(site.converted)} images are WebP now: {before / 1000:.0f} kB before, {after / 1000:.0f} kB.")

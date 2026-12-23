@@ -7,11 +7,12 @@ before :func:`write` writes a file. Thus a build that fails writes nothing.
 
 import shutil
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from html import escape
 from pathlib import Path, PurePosixPath
 
-from yths_site_generator import content, markdown, theme
+from yths_site_generator import content, images, markdown, theme
 from yths_site_generator.config import SiteConfig
 from yths_site_generator.css import font_url
 from yths_site_generator.errors import BuildError
@@ -34,6 +35,8 @@ class State:
     theme: theme.Theme | None = None
     root: Section | None = None
     assets: tuple[Asset, ...] = ()
+    #: The images that the site contains in a smaller format: content path → the new file.
+    converted: dict[PurePosixPath, bytes] | None = None
     #: Each page, by its path in the site.
     rendered: tuple[Rendered, ...] = ()
     tree: Tree | None = None
@@ -44,8 +47,10 @@ class Site:
     """The result: each file of the site, by its path in the site."""
 
     pages: dict[PurePosixPath, str]
-    #: Site path → the file to copy.
-    files: dict[PurePosixPath, Path]
+    #: Site path → the file to copy, or the content of a file that the build made.
+    files: dict[PurePosixPath, Path | bytes]
+    #: For each image that the build converted: site path → the file of the writer.
+    converted: dict[PurePosixPath, Path]
 
 
 def load_theme(state: State) -> State:
@@ -74,6 +79,45 @@ def discover(state: State) -> State:
     if clashes:
         raise BuildError(clashes)
     return replace(state, root=root, assets=assets)
+
+
+def convert(state: State) -> State:
+    """Make a smaller WebP file of each image, if the configuration tells so.
+
+    An image that has a WebP file gets the name of that file in the site. Each link to the image
+    follows, because a link goes to the path of the file in the site.
+    """
+    assert state.root is not None
+    if state.config.image_format != "webp":
+        return replace(state, converted={})
+    folder = state.base / state.config.content
+    quality = state.config.image_quality
+    candidates = [asset for asset in state.assets if asset.source.suffix.lower() in images.CONVERTIBLE]
+    # The encoder works outside of the interpreter lock, thus the images are made at the same time.
+    with ThreadPoolExecutor() as pool:
+        results = list(pool.map(lambda asset: images.webp(folder / asset.source, quality), candidates))
+    converted = {asset.source: data for asset, data in zip(candidates, results, strict=True) if data is not None}
+
+    used = {page.output: page.source for page in content.all_pages(state.root)}
+    used.update({s.index_output: s.source for s in content.all_sections(state.root) if s.index is None})
+    used.update({asset.output: asset.source for asset in state.assets if asset.source not in converted})
+    used.update({PurePosixPath(font_url(font)): PurePosixPath(font.path) for font in state.config.font_files})
+    assets = []
+    problems = []
+    for asset in state.assets:
+        if asset.source in converted:
+            output = asset.output.with_suffix(".webp")
+            if output in used:
+                problems.append(
+                    f"{folder / asset.source}: its WebP image gets the name {output}, "
+                    f"but {used[output]} has this name. Change the name of one of the two files"
+                )
+            used[output] = asset.source
+            asset = replace(asset, output=output)
+        assets.append(asset)
+    if problems:
+        raise BuildError(problems)
+    return replace(state, assets=tuple(assets), converted=converted)
 
 
 def _targets(state: State) -> markdown.Targets:
@@ -161,7 +205,7 @@ def navigate(state: State) -> State:
 type Step = Callable[[State], State]
 
 #: The build, in sequence.
-STEPS: tuple[Step, ...] = (load_theme, discover, render, navigate)
+STEPS: tuple[Step, ...] = (load_theme, discover, convert, render, navigate)
 
 
 def run(config: SiteConfig, base: Path) -> Site:
@@ -169,15 +213,18 @@ def run(config: SiteConfig, base: Path) -> Site:
     state = State(config=config, base=base)
     for step in STEPS:
         state = step(state)
-    assert state.theme is not None and state.tree is not None
+    assert state.theme is not None and state.tree is not None and state.converted is not None
     pages = {
         page.output: document(page, config, state.theme, state.tree)
         for page in sorted(state.rendered, key=lambda page: page.output)
     }
     content_root = base / config.content
-    files = {asset.output: content_root / asset.source for asset in state.assets}
+    files: dict[PurePosixPath, Path | bytes] = {
+        asset.output: state.converted.get(asset.source) or content_root / asset.source for asset in state.assets
+    }
     files.update({PurePosixPath(font_url(font)): base / font.path for font in config.font_files})
-    return Site(pages=pages, files=files)
+    sources = {asset.output: content_root / asset.source for asset in state.assets if asset.source in state.converted}
+    return Site(pages=pages, files=files, converted=sources)
 
 
 def write(site: Site, out: Path) -> list[Path]:
@@ -191,6 +238,9 @@ def write(site: Site, out: Path) -> list[Path]:
     for output, source in sorted(site.files.items()):
         path = out / output
         path.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, path)
+        if isinstance(source, bytes):
+            path.write_bytes(source)
+        else:
+            shutil.copyfile(source, path)
         written.append(path)
     return written

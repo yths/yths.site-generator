@@ -31,6 +31,10 @@ NAVIGATIONS = ("spanner", "list")
 #: project. ``plain`` shows the content as it is.
 LAYOUTS = ("essay", "project", "plain")
 
+#: What the site does with the images. ``webp`` converts each PNG, GIF and JPEG image to WebP if the result
+#: is smaller and shows the same picture. ``original`` copies each image as it is.
+IMAGE_FORMATS = ("webp", "original")
+
 #: The values of the CSS property ``font-style`` that a font file can have.
 FONT_STYLES = ("normal", "italic", "oblique")
 
@@ -59,7 +63,7 @@ class FontFile:
             raise ConfigError(f"font_files: the style of {self.path!r} must be one of {', '.join(FONT_STYLES)}")
 
 
-type Value = str | bool | tuple[FontFile, ...]
+type Value = str | bool | int | tuple[FontFile, ...]
 
 
 def _font_files(value: object) -> tuple[FontFile, ...]:
@@ -90,6 +94,8 @@ class Parameter:
     pattern: re.Pattern[str] | None = None
     #: For a text template: the names that it must contain, each as ``{name}``.
     placeholders: tuple[str, ...] = ()
+    #: For a number: the smallest and the largest value.
+    limits: tuple[int, int] | None = None
 
     def check(self, value: object) -> Value:
         """Return ``value`` if it is valid for this parameter, or raise :class:`ConfigError`."""
@@ -98,6 +104,12 @@ class Parameter:
         if isinstance(self.proposed, bool):
             if type(value) is not bool:
                 raise ConfigError(f"{self.name} must be true or false, got {value!r}")
+            return value
+        if isinstance(self.proposed, int):
+            assert self.limits is not None
+            low, high = self.limits
+            if type(value) is not int or not low <= value <= high:
+                raise ConfigError(f"{self.name} must be an integer from {low} to {high}, got {value!r}")
             return value
         if not isinstance(value, str):
             raise ConfigError(f"{self.name} must be a string, got {value!r}")
@@ -159,6 +171,24 @@ PARAMETERS: tuple[Parameter, ...] = (
         "WOFF2 files of the theme family, relative to this file",
         'Each entry is { path = "fonts/x.woff2", weight = 400, style = "normal" }. '
         "The site contains the files. Without files, the browser uses an installed font.",
+    ),
+    Parameter(
+        "image_format",
+        "webp",
+        "Format of the images in the site",
+        "webp converts each PNG, GIF and JPEG image to WebP, which all current browsers show. The picture stays "
+        "the same: a PNG or GIF image keeps each pixel, and a JPEG image gets the quality of image_quality. An "
+        "image stays as it is if WebP is not smaller or cannot show it in the same manner. The links in the "
+        "pages follow the new file names. original copies each image as it is.",
+        choices=IMAGE_FORMATS,
+    ),
+    Parameter(
+        "image_quality",
+        90,
+        "Quality of a WebP image that comes from a JPEG image, from 1 to 100",
+        "A higher value keeps more of the picture and gives a larger file. Only image_format = webp uses this "
+        "setting, and only for JPEG images.",
+        limits=(1, 100),
     ),
     Parameter(
         "navigation",
@@ -288,6 +318,8 @@ class SiteConfig:
     theme: str
     font_fallback: str
     font_files: tuple[FontFile, ...]
+    image_format: str
+    image_quality: int
     navigation: str
     navigation_sticky: bool
     navigation_title_case: bool
@@ -352,6 +384,8 @@ def load(path: Path) -> SiteConfig:
 def _toml(value: object) -> str:
     if isinstance(value, bool):
         return "true" if value else "false"
+    if isinstance(value, int):
+        return str(value)
     if isinstance(value, str):
         escaped = value.replace("\\", "\\\\").replace('"', '\\"')
         return f'"{escaped}"'
@@ -376,6 +410,8 @@ def render_toml(config: SiteConfig) -> str:
         lines.append(f"# {parameter.effect}")
         if parameter.choices is not None:
             lines.append(f"# Permitted values: {', '.join(parameter.choices)}.")
+        if parameter.limits is not None:
+            lines.append(f"# Permitted values: {parameter.limits[0]} to {parameter.limits[1]}.")
         lines.append(f"# Proposed value: {_toml(parameter.proposed)}")
         lines.append(f"{parameter.name} = {_toml(getattr(config, parameter.name))}")
         lines.append("")

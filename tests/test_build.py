@@ -1,5 +1,6 @@
 import posixpath
 import re
+import shutil
 from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 
@@ -60,24 +61,60 @@ def test_the_structure_of_the_example(example: build.Site) -> None:
     assert not any("draft" in str(page) for page in example.pages)
     assert sorted(map(str, example.files)) == [
         "downloads/checklist.txt",
-        "images/contrast.png",
-        "images/dots.gif",
-        "images/dusk.jpg",
-        "images/layout-shift.png",
-        "images/measure.png",
+        "images/contrast.webp",
+        "images/dots.webp",
+        "images/dusk.webp",
+        "images/layout-shift.webp",
+        "images/measure.webp",
         "images/paper.webp",
-        "images/projects/generator-hero.jpg",
-        "images/projects/palette-dark.png",
-        "images/projects/palette-light.png",
-        "images/projects/phone-dark.jpg",
-        "images/projects/phone-essay.jpg",
-        "images/projects/phone-map.jpg",
-        "images/projects/spanner-after.jpg",
-        "images/projects/spanner-before.png",
-        "images/projects/spanner-hero.jpg",
-        "images/site-map.png",
-        "images/square.png",
+        "images/projects/generator-hero.webp",
+        "images/projects/palette-dark.webp",
+        "images/projects/palette-light.webp",
+        "images/projects/phone-dark.webp",
+        "images/projects/phone-essay.webp",
+        "images/projects/phone-map.webp",
+        "images/projects/spanner-after.webp",
+        "images/projects/spanner-before.webp",
+        "images/projects/spanner-hero.webp",
+        "images/site-map.webp",
+        "images/square.webp",
     ]
+
+
+def test_the_images_of_the_example_are_webp(example: build.Site) -> None:
+    # Each PNG, GIF and JPEG image is smaller as WebP. The WebP image of the writer stays as it is.
+    assert len(example.converted) == 16 and PurePosixPath("images/paper.webp") not in example.converted
+    for output, source in example.converted.items():
+        data = example.files[output]
+        assert isinstance(data, bytes) and data[8:12] == b"WEBP" and len(data) < source.stat().st_size, output
+    assert example.files[PurePosixPath("images/paper.webp")] == EXAMPLE / "content" / "images" / "paper.webp"
+    assert example.files[PurePosixPath("downloads/checklist.txt")] == EXAMPLE / "content/downloads/checklist.txt"
+
+
+def test_an_image_gets_its_new_name_in_each_link(make_site: MakeSite) -> None:
+    config = make_site({"index.md": "# Home\n\n![A picture](img/a.png)\n\n[The file](img/a.png)\n"})
+    image = config.parent / "content" / "img" / "a.png"
+    image.parent.mkdir()
+    shutil.copyfile(EXAMPLE / "content" / "images" / "contrast.png", image)
+    site = run(config)
+    page = site.pages[PurePosixPath("index.html")]
+    assert '<img src="img/a.webp" alt="A picture" width="1200" height="300"' in page
+    assert '<a href="img/a.webp">The file</a>' in page
+    assert list(map(str, site.files)) == ["img/a.webp"] and site.converted == {PurePosixPath("img/a.webp"): image}
+    # With the original format, the site contains the file as it is.
+    original = run(config, image_format="original")
+    assert '<img src="img/a.png"' in original.pages[PurePosixPath("index.html")]
+    assert original.files == {PurePosixPath("img/a.png"): image} and original.converted == {}
+
+
+def test_two_images_with_one_name_stop_the_build(make_site: MakeSite) -> None:
+    config = make_site({"index.md": "# Home\n"})
+    folder = config.parent / "content"
+    shutil.copyfile(EXAMPLE / "content" / "images" / "contrast.png", folder / "a.png")
+    shutil.copyfile(EXAMPLE / "content" / "images" / "paper.webp", folder / "a.webp")
+    with pytest.raises(BuildError, match=r"a\.png: its WebP image gets the name a\.webp, but a\.webp has this name"):
+        run(config)
+    assert sorted(map(str, run(config, image_format="original").files)) == ["a.png", "a.webp"]
 
 
 def test_each_page_is_valid(example: build.Site) -> None:
@@ -119,12 +156,12 @@ def test_navigation_and_current_page(example: build.Site) -> None:
 
 def test_images_and_figures(example: build.Site) -> None:
     home = example.pages[PurePosixPath("index.html")]
-    assert '<figure>\n<img src="images/site-map.png" alt="The navigation as a diagram' in home
+    assert '<figure>\n<img src="images/site-map.webp" alt="The navigation as a diagram' in home
     assert "<figcaption>The map at the top of each page. Each rule spans the rules below it.</figcaption>" in home
     inline = example.pages[PurePosixPath("notes/second.html")]
-    assert '<img src="../images/square.png" alt="a grey square" width="64" height="64" loading="lazy"' in inline
+    assert '<img src="../images/square.webp" alt="a grey square" width="64" height="64" loading="lazy"' in inline
     figures = example.pages[PurePosixPath("notes/figures.html")]
-    for name, width, height in [("dusk.jpg", 1600, 900), ("paper.webp", 1200, 600), ("dots.gif", 600, 300)]:
+    for name, width, height in [("dusk.webp", 1600, 900), ("paper.webp", 1200, 600), ("dots.webp", 600, 300)]:
         assert re.search(
             rf'<img src="../images/{re.escape(name)}" alt="[^"]+" width="{width}" height="{height}"', figures
         )
@@ -226,6 +263,8 @@ def test_write(example: build.Site, tmp_path: Path) -> None:
     written = build.write(example, tmp_path / "out")
     assert len(written) == len(example.pages) + len(example.files)
     assert (tmp_path / "out" / "notes" / "first.html").read_text(encoding="utf-8").startswith("<!doctype html>")
+    assert (tmp_path / "out" / "images" / "dusk.webp").read_bytes() == example.files[PurePosixPath("images/dusk.webp")]
+    assert (tmp_path / "out" / "downloads" / "checklist.txt").is_file()
 
 
 def test_the_mode_button(example: build.Site) -> None:

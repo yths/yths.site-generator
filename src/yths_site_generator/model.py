@@ -18,7 +18,7 @@ class Page:
 
 @dataclass(frozen=True)
 class Asset:
-    """A file that is not Markdown. The site contains it as it is."""
+    """A file that is not Markdown. The site contains it as it is, or an image in a smaller format."""
 
     source: PurePosixPath
     output: PurePosixPath

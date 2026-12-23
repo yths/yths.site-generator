@@ -30,12 +30,17 @@ def test_init_proposed(tmp_path: Path) -> None:
 
 def test_init_asks(tmp_path: Path) -> None:
     config = tmp_path / "site.toml"
-    answers = "My site\nde\n\n\nserif\nlist\nn\nn\nStöbern\nZurück\nWeiter\nplain\n" + "\n" * 7 + "n\nDunkel\nHell\n"
+    answers = (
+        "My site\nde\n\n\nserif\noriginal\n80\nlist\nn\nn\nStöbern\nZurück\nWeiter\nplain\n"
+        + "\n" * 7
+        + "n\nDunkel\nHell\n"
+    )
     result = CliRunner().invoke(main, ["init", "--config", str(config)], input=answers)
     assert result.exit_code == 0, result.output
     loaded = load(config)
     assert (loaded.title, loaded.language, loaded.font_fallback) == ("My site", "de", "serif")
     assert (loaded.navigation, loaded.label_browse, loaded.label_next) == ("list", "Stöbern", "Weiter")
+    assert (loaded.image_format, loaded.image_quality) == ("original", 80)
     assert loaded.navigation_sticky is False and loaded.navigation_title_case is False
     assert loaded.layout == "plain"
     assert (loaded.mode_toggle, loaded.mode_toggle_label, loaded.mode_toggle_label_light) == (False, "Dunkel", "Hell")
@@ -45,7 +50,8 @@ def test_build(site: Path) -> None:
     out = site.parent / "out"
     result = CliRunner().invoke(main, ["build", "--config", str(site / "site.toml"), "--out", str(out)])
     assert result.exit_code == 0, result.output
-    assert (out / "notes" / "second.html").is_file() and (out / "images" / "square.png").is_file()
+    assert (out / "notes" / "second.html").is_file() and (out / "images" / "square.webp").is_file()
+    assert "16 images are WebP now:" in result.output
     again = CliRunner().invoke(main, ["build", "--config", str(site / "site.toml"), "--out", str(out)])
     assert again.exit_code != 0 and "is not empty" in again.output
     forced = CliRunner().invoke(main, ["build", "--config", str(site / "site.toml"), "--out", str(out), "--force"])
