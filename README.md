@@ -18,23 +18,113 @@ yths-site-generator needs Python 3.14 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv tool install git+https://github.com/yths/yths.site-generator.git
+yths-site-generator --version
 ```
+
+The first command installs the command `yths-site-generator`. The second command shows that it works.
+
+Also get the repository. It has the example site and the theme of the example, which you need for a
+first site:
+
+```bash
+git clone https://github.com/yths/yths.site-generator.git
+```
+
+## Build the example
+
+Build the example site first. It shows each part of the design.
+
+```bash
+yths-site-generator build --config yths.site-generator/example/site.toml --out example-site
+python -m http.server -d example-site    # Show the site on http://localhost:8000
+```
+
+`build` shows each file that it writes. You can also open `example-site/index.html` in a browser without a
+server.
 
 ## Make a site
 
+A site is a folder with three parts: the settings (`site.toml`), a theme (`theme/`) and the content
+(`content/`). `build` makes the site from them and writes it to `out/`.
+
+```
+my-site/
+  site.toml         the settings          step 1
+  theme/            the colours and font  step 2
+    config.json
+    palette.json
+  content/          the Markdown files    step 3
+    index.md
+  out/              the site              step 4
+```
+
+**1. Make the folder and the settings.**
+
 ```bash
 mkdir my-site && cd my-site
-yths-site-generator init                 # Ask for each setting, write site.toml and content/index.md
-yths-site-generator build                # Build the site and write it to out/
+yths-site-generator init
+```
+
+`init` asks one question for each setting and proposes a value. Press Enter to accept the value. It writes
+`site.toml` and the home page, `content/index.md`. To write the proposed values without questions, use
+`yths-site-generator init --proposed`.
+
+**2. Add a theme.** The generator has no theme of its own: it does not select a colour or a font. Without a
+theme, `build` stops with the message `the theme folder does not exist`. For a first site, copy the theme
+of the example:
+
+```bash
+cp -r ../yths.site-generator/example/theme theme
+```
+
+To make a theme of your own, see [Theme](#theme).
+
+**3. Write the content.** `content/index.md` is the home page. Each other Markdown file is a page, and
+each folder is a section (see [Write the content](#write-the-content)). For example, add a page:
+
+```bash
+printf '# About\n\nThe first page of the site.\n' > content/01-about.md
+```
+
+**4. Build the site.**
+
+```bash
+yths-site-generator build
+```
+
+`build` writes the site to `out/` and shows each file. If the content or the theme has a problem, `build`
+writes nothing and gives each problem with its file (see [If a build stops](#if-a-build-stops)).
+
+**5. Look at the site.**
+
+```bash
 python -m http.server -d out             # Show the site on http://localhost:8000
 ```
 
-Put a theme in `theme/` before you build (see [Theme](#theme)). To publish the site, copy the contents of
-`out/` to a web server.
+You can also open `out/index.html` in a browser without a server.
 
-`build` does not replace a folder that is not empty. To build again into the same folder, use
-`yths-site-generator build --force`. To use other paths, use `--config path/to/site.toml` and
-`--out path/to/folder`.
+**6. Change the site and build again.** Edit the content, the theme or `site.toml`. `build` does not replace
+a folder that is not empty, thus build again with `--force`:
+
+```bash
+yths-site-generator build --force
+```
+
+To publish the site, copy the contents of `out/` to a web server.
+
+### The options of the commands
+
+| Command | Effect |
+|---|---|
+| `yths-site-generator init` | Ask for each setting. Write `site.toml` and, if the content folder does not exist, `content/index.md`. |
+| `yths-site-generator init --proposed` | Write the proposed value of each setting, without questions. |
+| `yths-site-generator init --force` | Replace a `site.toml` that exists. |
+| `yths-site-generator build` | Build the site and write it to `out/`. |
+| `yths-site-generator build --force` | Delete the folder for the site if it is not empty, then write the site. |
+| `--config path/to/site.toml` | With `init` and `build`: use this file. Its folder is the folder of the site. |
+| `--out path/to/folder` | With `build`: write the site to this folder. The path is relative to the current folder. |
+| `yths-site-generator --help` | Show the commands. `yths-site-generator build --help` shows the options of a command. |
+| `yths-site-generator --version` | Show the version. |
 
 ## Write the content
 
@@ -285,8 +375,42 @@ then look almost the same. Set the browser to prefer a dark colour scheme.
 
 ## Theme
 
-The theme is a folder with two files in the format of yths.dot-files.
-[chromalytica](https://github.com/yths/chromalytica) makes the palette.
+The theme sets the colours and the font of the site. It is a folder with two files, `config.json` and
+`palette.json`. The setting `theme` gives the path of the folder, relative to `site.toml`.
+
+The generator has no theme of its own and no proposed theme. There are two ways to get one.
+
+### Use the theme of the example
+
+The folder `example/theme` of the repository is a complete theme: the font Atkinson Mono NF at size 12, and
+a palette for the light mode and for the dark mode. Copy it into the folder of the site:
+
+```bash
+cp -r yths.site-generator/example/theme my-site/theme
+```
+
+A visitor sees the font of the theme only if they have it installed, or if the site has its font files
+(see [Font files](#font-files)). To use another font, change `family` and `size` in `theme/config.json`.
+
+### Make a theme
+
+A theme of your own needs the two files.
+
+1. **The palette.** Write `theme/palette.json`. The easiest start is a copy of `example/theme/palette.json`:
+   keep each name and change its colour. The format and the meaning of each name are below. Make sure that
+   the text is easy to read in each of the two modes: `foreground` and `foreground_muted` on `background`,
+   and `background` on `highlight`. The generator checks the format of the palette, not its contrast.
+
+2. **The font.** Write `theme/config.json` with the family and the size of the font:
+
+   ```json
+   { "font": { "family": "Georgia", "size": 16 } }
+   ```
+
+Then build the site. If a file of the theme has a problem, `build` stops and names it (see
+[The theme and the font files](#the-theme-and-the-font-files)).
+
+### The two files
 
 `config.json` sets the font. Other keys in the file have no effect:
 
@@ -370,21 +494,87 @@ necessary: if one is missing, `build` stops and names it.
 ## If a build stops
 
 yths-site-generator does not write a site with a problem. It gives each problem with its file, and it
-writes nothing. Correct the problems and build again.
+writes nothing. Correct the problems and build again. In the messages below, `...` is a name, a path or a
+value.
+
+### The settings
+
+Each message starts with the path of `site.toml`.
 
 | Message | Correction |
 |---|---|
+| ``... does not exist. Run `yths-site-generator init` first.`` | Run `init`, or give the path of the file with `--config`. |
+| `... is not valid TOML: ...` | Correct the syntax at the line that the message gives. Put each text in double quotes. |
+| `the configuration does not set: ...` | Add each named setting. The table in [Settings](#settings) gives a value for each. |
+| `the configuration has unknown parameters: ...` | Remove each named setting, or correct its name. |
+| `... must be true or false` | Write `true` or `false`, without quotes. |
+| `... must be a string` | Put the value in double quotes. |
+| `... must not be empty` | Give the setting a text. |
+| `... must be one of ...` | Use one of the values in the message. |
+| `language is not valid: ...` | Use a BCP 47 tag, for example `"en"` or `"de-CH"`. |
+| `... must contain {...}` | Put each name in braces into the label, for example `{index}`. |
+| `... can contain only {...}` | Remove each other brace from the label. |
+| `font_files must be a list of tables` | Write the list as in [Font files](#font-files). |
+| `each entry of font_files must have exactly path, weight and style` | Give each entry these three keys, and no other key. |
+| `font_files: path and style must be strings` | Put the path and the style in double quotes. |
+| `font_files: ... is not a .woff2 file` | Use the WOFF2 file of the font. |
+| `font_files: the weight of ... must be an integer from 1 to 1000` | Write the weight as a number without quotes, for example `400`. |
+| `font_files: the style of ... must be one of normal, italic, oblique` | Use one of these styles. |
+
+### The theme and the font files
+
+| Message | Correction |
+|---|---|
+| `the theme folder does not exist` | Make the folder of the setting `theme`, and put the two files into it. |
+| `the theme does not have this file` | Add the named file: `config.json` or `palette.json`. |
+| `not valid JSON: ...` | Correct the syntax at the position that the message gives. |
+| `the key "font" must be an object with "family" and "size"` | Write the font as in [Theme](#theme). |
+| `"font.family" must be a string that is not empty` | Give the name of the font family. |
+| `"font.family" must not contain quotes, backslashes, < or >` | Remove these characters from the name. |
+| `"font.size" must be a number more than 0` | Write the size as a number without quotes, for example `12`. |
+| `the palette must have exactly the keys light, dark` | Give `palette.json` these two keys, and no other key. |
+| `... must be an object of token names and colours` | Write the mode as in [Theme](#theme). |
+| `... does not set: ...` | Add each named token to the mode. |
+| `... has unknown tokens: ...` | Remove each named token from the mode, or correct its name. |
+| `... must be a colour #rrggbb` | Write the colour as `#` and six hexadecimal digits. |
+| `the font file does not exist` | Correct the path in `font_files`. It is relative to `site.toml`. |
+| `... has the same file name as ...` | Two font files have the same name. The site puts all font files into `fonts/`. Rename one. |
+| `the font files use fonts/...` | A file in the content folder has the path of a font file in the site. Rename it or move it. |
+
+### The content
+
+| Message | Correction |
+|---|---|
+| `the content folder does not exist` | Make the folder of the setting `content`, or correct the setting. |
+| `the content folder has no Markdown file` | Add `index.md` to the folder. |
 | `the page must have exactly one '# ' heading` | Give the page one `# ` heading. Make the other headings `##` or lower. |
+| `the '# ' heading has no text` | Write the title after `# `. |
 | `the first heading must be the '# ' heading` | Move the `# ` heading to the start of the page. |
 | `... follows a heading of level 1. Do not skip a level.` | Use the next level: `##` after `#`, `###` after `##`. |
 | `the link '...' has no target in the content folder` | Correct the path of the link or of the image, or add the file. |
 | `the site has ... already from ...` | Two files get the same name, for example `01-a.md` and `a.md`. Rename one. |
-| `... does not set: ...` | Add the named setting or palette token. |
+| `a margin note (<aside>) cannot contain a heading` | Remove the heading from the margin note. |
+
+### The front matter
+
+| Message | Correction |
+|---|---|
+| `the front matter has no closing line ---` | End the front matter with a line that contains only `---`. |
+| `the front matter line '...' is not 'key: value'` | Write each line as a key, a colon and a value. |
 | `the front matter key '...' is not known` | Use only the keys of the layout. Write the title as the `# ` heading. |
+| `the front matter key '...' has no value` | Give the key a value, or remove the line. |
+| `the layout '...' is not known` | Use `essay`, `project` or `plain`. |
 | `the front matter key '...' is not for the ... layout` | Use the keys of the layout of the page, or select another layout with `layout`. |
 | `the front matter key '...' needs '...'` | Add the named key, for example `image_alt` for `image`. |
-| `a margin note (<aside>) cannot contain a heading` | Remove the heading from the margin note. |
-| `... is not empty. Use --force to replace it.` | Use `--force`, or another `--out` folder. |
+| `the front matter key '...' must be a path, an http(s) or a mailto URL` | Give a path in the content folder, or a URL that starts with `http://`, `https://` or `mailto:`. |
+
+### The files that the commands write
+
+| Message | Correction |
+|---|---|
+| `... is not empty. Use --force to replace it.` | Use `build --force`, or another `--out` folder. |
+| `... contains the site sources. Use another folder.` | The `--out` folder is the folder of `site.toml`, a folder above it, or in the content folder or the theme folder. Use another folder. |
+| `... exists. Use --force to replace it.` | `init` found a `site.toml`. Use `init --force`, or another `--config` path. |
 
 ## License
 
