@@ -150,7 +150,7 @@ def test_the_plain_layout(make_site: MakeSite) -> None:
     assert "<h2>First part</h2>" in html and "<mark>key sentence</mark>" in html
     assert "<aside>\n<p><strong>Term.</strong>" in html
     assert "\x00" not in html and check(site.pages[P("a.html")]).problems == []
-    # Below the spanner navigation, the content starts on the edges of the navigation.
+    # Below the map navigation, the content starts on the edges of the navigation.
     style = site.pages[P("a.html")].split("</style>")[0]
     assert "body{margin:0}" in style and "padding:var(--gap-2) var(--pad-x) 0" in style
     assert "main>article{padding:var(--gap-block) var(--pad-x) var(--gap-part)}" in style

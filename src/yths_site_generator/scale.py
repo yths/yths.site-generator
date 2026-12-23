@@ -1,4 +1,4 @@
-"""The measures that the spanner navigation and the layouts share.
+"""The measures that the map navigation and the layouts share.
 
 The navigation, the essay layout and the project layout are fixed designs.
 They take each space and each rule from this one scale, thus the same
@@ -19,7 +19,7 @@ element has the same measure in each of them:
 - ``--small``: the size of labels, captions, notes and of the navigation.
 
 The list navigation does not use the scale, and the content of the plain
-layout does not: they have no design. Below the spanner navigation, the plain
+layout does not: they have no design. Below the map navigation, the plain
 layout takes only its frame from the scale: the edges of the page, and the
 space above and below the content.
 """

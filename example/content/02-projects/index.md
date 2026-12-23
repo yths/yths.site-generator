@@ -28,7 +28,7 @@ the full text) and adds what persuades: a main image, the proof, and the link.
 | End | The next page | A closing block with one main link, a second link, and an arrow on each link that leaves the site |
 | Front matter | `thesis`, `author`, `date` | `promise`, `kind`, `date`, `image`, `cta_label`, `cta_url` and more |
 
-<aside>**Same idea, two pages.** The essay [A rule is the smallest map](../01-notes/03-series/03-part-3.md) and the project page [Spanner](01-tools/02-spanner-navigation.md) are about the same navigation.</aside>
+<aside>**Same idea, two pages.** The essay [A rule is the smallest map](../01-notes/03-series/03-part-3.md) and the project page [Map](01-tools/02-map-navigation.md) are about the same navigation.</aside>
 
 ## How to write a project page
 

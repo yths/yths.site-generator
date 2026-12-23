@@ -3,7 +3,7 @@ layout: project
 promise: Show the full site on each page, without noise.
 kind: Component
 date: 2026-11-20
-image: /images/projects/spanner-hero.jpg
+image: /images/projects/map-hero.jpg
 image_alt: A phone with the map of this site open below the site name
 cta_label: Read the source
 cta_url: https://github.com/yths/yths.site-generator/blob/main/src/yths_site_generator/navigation.py
@@ -13,7 +13,7 @@ secondary_url: ../../01-notes/03-series/03-part-3.md
 closing: The navigation is part of the generator, and each site gets it.
 ---
 
-# Spanner: a menu that hides nothing
+# Map: a menu that hides nothing
 
 ## The problem | Why it exists
 
@@ -26,13 +26,13 @@ animation. All of these tell what a visible map tells without cost.
 ## The idea | How it answers that
 
 Tables solved this a long time ago: put the heading on a rule, and let the rule span what belongs to the
-heading. ==Spanner uses that one tool for a full site.== The site name spans the sections, each section
+heading. ==The map uses that one tool for a full site.== The site name spans the sections, each section
 spans its subsections, and the pages of a subsection become a row of ticks.
 
-![Before. A header with a menu button and nothing else](/images/projects/spanner-before.png)
-![After. The same page with the full map above the title](/images/projects/spanner-after.jpg)
+![Before. A header with a menu button and nothing else](/images/projects/map-before.png)
+![After. The same page with the full map above the title](/images/projects/map-after.jpg)
 
-<aside>**Spanner.** In a table, a heading that spans two or more columns. It is on a rule that spans them.</aside>
+<aside>**Spanner.** In a table, a heading that spans two or more columns. It is on a rule that spans them. The map is made of spanners.</aside>
 
 ## The proof | What you can examine
 

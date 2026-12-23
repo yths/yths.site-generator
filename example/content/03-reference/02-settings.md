@@ -33,7 +33,7 @@ defaults: if a setting is missing, the build stops and names it.
 
 | Setting | This site | Meaning |
 |---|---|---|
-| `navigation` | `"spanner"` | The map at the top of each page. |
+| `navigation` | `"map"` | The map at the top of each page. |
 | `navigation_sticky` | `true` | The map stays at the top of the window while the page scrolls. |
 | `navigation_title_case` | `true` | Each word of the map shows with a capital first letter. |
 | `layout` | `"essay"` | The layout of each page. |

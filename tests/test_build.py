@@ -53,8 +53,8 @@ def test_the_structure_of_the_example(example: build.Site) -> None:
         "notes/series/sources/notes-on-the-images.html",
         "projects/index.html",
         "projects/tools/index.html",
+        "projects/tools/map-navigation.html",
         "projects/tools/site-generator.html",
-        "projects/tools/spanner-navigation.html",
         "projects/tools/theme-format.html",
         "reference/index.html",
         "reference/settings.html",
@@ -74,14 +74,14 @@ def test_the_structure_of_the_example(example: build.Site) -> None:
         "images/measure.webp",
         "images/paper.webp",
         "images/projects/generator-hero.webp",
+        "images/projects/map-after.webp",
+        "images/projects/map-before.webp",
+        "images/projects/map-hero.webp",
         "images/projects/palette-dark.webp",
         "images/projects/palette-light.webp",
         "images/projects/phone-dark.webp",
         "images/projects/phone-essay.webp",
         "images/projects/phone-map.webp",
-        "images/projects/spanner-after.webp",
-        "images/projects/spanner-before.webp",
-        "images/projects/spanner-hero.webp",
         "images/site-map.webp",
         "images/square.webp",
         "sitemap.xml",
@@ -149,9 +149,9 @@ def test_no_page_loads_from_another_location(example: build.Site) -> None:
 
 def test_navigation_and_current_page(example: build.Site) -> None:
     page = example.pages[PurePosixPath("notes/first.html")]
-    assert '<div class="sn-col is-open">\n<a class="sn-sec sn-trunc" href="index.html" title="Notes">Notes</a>' in page
-    assert '<a class="sn-sub is-on" href="first.html" title="First note" aria-current="page">' in page
-    assert '<a class="sn-root" href="../index.html" title="Example">' in page
+    assert '<div class="mp-col is-open">\n<a class="mp-sec mp-trunc" href="index.html" title="Notes">Notes</a>' in page
+    assert '<a class="mp-sub is-on" href="first.html" title="First note" aria-current="page">' in page
+    assert '<a class="mp-root" href="../index.html" title="Example">' in page
     assert '<a href="second.html#lists">' in page
     section = example.pages[PurePosixPath("notes/index.html")]
     # The folder "notes" has no index.md: its title is the folder name with a capital first letter.
@@ -279,7 +279,7 @@ def test_the_mode_button(example: build.Site) -> None:
     # Without JavaScript the button stays hidden, and the page follows the system mode.
     # The button shows the mode that it selects. The script changes its text to the other label.
     assert (
-        '<button type="button" id="mode-toggle" class="sn-mode" data-light="Light mode" hidden>Dark mode</button>'
+        '<button type="button" id="mode-toggle" class="mp-mode" data-light="Light mode" hidden>Dark mode</button>'
         in page
     )
     assert "t=[b.textContent,b.dataset.light]" in page and "b.textContent=t[+dark()]" in page
@@ -298,7 +298,7 @@ def test_no_mode_button(make_site: MakeSite) -> None:
 def test_no_script_with_the_list_navigation_and_no_mode_button(make_site: MakeSite) -> None:
     site = run(make_site({"index.md": "# Home\n", "a.md": "# A\n"}), mode_toggle=False, navigation="list")
     page = site.pages[PurePosixPath("a.html")]
-    assert "<script" not in page and "<button" not in page and "sn-" not in page
+    assert "<script" not in page and "<button" not in page and "mp-" not in page
     # The list navigation has no design, but the essay layout has: the page has the scale.
     assert "--pad-x:" in page
     assert '<nav aria-label="Site">\n<ul>\n<li><a href="a.html" aria-current="page">A</a></li>' in page

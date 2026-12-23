@@ -21,9 +21,9 @@ CONFIG_NAME = "site.toml"
 #: The CSS generic families that can follow the theme family.
 GENERIC_FAMILIES = ("serif", "sans-serif", "monospace", "system-ui", "ui-serif", "ui-sans-serif", "ui-monospace")
 
-#: The kinds of site navigation. ``spanner`` shows the full map of the site, with the pages of the current
+#: The kinds of site navigation. ``map`` shows each section and subsection of the site, with the pages of the current
 #: subsection as a row of ticks. ``list`` is a plain list of the top-level pages and sections.
-NAVIGATIONS = ("spanner", "list")
+NAVIGATIONS = ("map", "list")
 
 #: The layouts of a page. ``essay`` shows the thesis, a map of the parts, numbered
 #: parts with margin notes, and the next page. ``project`` presents a project at a different location: the
@@ -242,23 +242,23 @@ PARAMETERS: tuple[Parameter, ...] = (
     ),
     Parameter(
         "navigation",
-        "spanner",
+        "map",
         "Kind of site navigation",
-        "spanner shows each section and subsection, and the pages of the current subsection as a row of ticks. "
+        "map shows each section and subsection, and the pages of the current subsection as a row of ticks. "
         "On a phone, the map opens from the current path. list is a plain list of the top-level pages.",
         choices=NAVIGATIONS,
     ),
     Parameter(
         "navigation_sticky",
         True,
-        "Keep the spanner navigation at the top of the window while the page scrolls",
+        "Keep the map navigation at the top of the window while the page scrolls",
         "The navigation then always uses a part of the height of the window. It does not stay at the top in a "
         "window lower than 560 px or without JavaScript. The list navigation does not use this setting.",
     ),
     Parameter(
         "navigation_title_case",
         True,
-        "Show each word of the spanner navigation with a capital first letter",
+        "Show each word of the map navigation with a capital first letter",
         "The titles in the content do not change: 'About this site' shows as 'About This Site' in the navigation "
         "only. The name of the site stays as you write it. Select no for a language that does not write titles "
         "in this manner, for example German. The list navigation does not use this setting.",
@@ -267,19 +267,19 @@ PARAMETERS: tuple[Parameter, ...] = (
         "label_browse",
         "Browse",
         "Text of the map button on a phone when the page is not in a section, in the language of the content",
-        "Only the spanner navigation uses this text.",
+        "Only the map navigation uses this text.",
     ),
     Parameter(
         "label_previous",
         "Previous",
         "Word for the previous page, in the language of the content",
-        "Only the spanner navigation uses this word.",
+        "Only the map navigation uses this word.",
     ),
     Parameter(
         "label_next",
         "Next",
         "Word for the next page, in the language of the content",
-        "Only the spanner navigation uses this word.",
+        "Only the map navigation uses this word.",
     ),
     Parameter(
         "layout",

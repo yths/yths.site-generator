@@ -77,7 +77,7 @@ def _toggle(config: SiteConfig) -> str:
     if not config.mode_toggle:
         return ""
     dark, light = escape(config.mode_toggle_label), escape(config.mode_toggle_label_light)
-    css_class = ' class="sn-mode"' if config.navigation == "spanner" else ""
+    css_class = ' class="mp-mode"' if config.navigation == "map" else ""
     return f'<button type="button" id="mode-toggle"{css_class} data-light="{light}" hidden>{dark}</button>\n'
 
 

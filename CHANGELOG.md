@@ -37,13 +37,13 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 - In each page: the thesis or the promise as its description, and the icon of the site (the first
   letter of the title on the highlight colour). The icon is in the page, thus the browser sends no request
   for it.
-- The spanner navigation, the default: a map of the sections and subsections, with the pages of the
+- The map navigation, the default: a map of the sections and subsections, with the pages of the
   current subsection as a row of ticks. On a phone, the map opens from the current path and the ticks
   become a slider. The parameters `navigation`, `label_browse`, `label_previous` and `label_next` are new.
-- The parameter `navigation_sticky`: the spanner navigation stays at the top of the window while the page
+- The parameter `navigation_sticky`: the map navigation stays at the top of the window while the page
   scrolls. A link to a part of the page stops below the navigation. In a window lower than 560 px and
   without JavaScript, the navigation moves with the page.
-- The parameter `navigation_title_case`: each word of the spanner navigation shows with a capital first
+- The parameter `navigation_title_case`: each word of the map navigation shows with a capital first
   letter, thus all entries have the same capitalization. The titles in the content do not change, and
   the name of the site stays as you write it.
 - The essay layout, the default: the thesis, a map of the parts and numbered parts with margin notes. It
@@ -64,26 +64,26 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 - The `date` of the front matter must be year-month-day, for example `2027-03-01`. Before, it was a text
   that the page showed as it was. A date that a program can read is necessary for the feed and the sitemap. The page
   shows the date in a `time` element.
-- The spanner navigation, the essay layout and the project layout use one scale of spaces and rules. The
+- The map navigation, the essay layout and the project layout use one scale of spaces and rules. The
   navigation and the content start on the same line. The two layouts have the same spaces, the same rules
   and the same caption of a figure (below a rule) for each element that they have in common.
-- The spanner navigation uses approximately half of its height: each row has one height and each text has one
+- The map navigation uses approximately half of its height: each row has one height and each text has one
   size, and a section with a long row of subsections gets more of the width. On a touch screen, each row
   stays 44 px high. Each rule of the navigation stays between the edges of the content.
-- In the spanner navigation, a subsection with more than 60 pages shows a row of ticks, as each other
+- In the map navigation, a subsection with more than 60 pages shows a row of ticks, as each other
   subsection. Before, it showed a slider. On a phone, each subsection keeps the slider.
-- In the spanner navigation, the site name is on a block of the highlight colour, as the thesis and the
+- In the map navigation, the site name is on a block of the highlight colour, as the thesis and the
   highlighted sentences of a page. Before, a dot of that colour was before the name.
-- In the spanner navigation, the mode button is in a box and starts with a half disc. Thus it does not
+- In the map navigation, the mode button is in a box and starts with a half disc. Thus it does not
   have the appearance of an entry of the map. On a phone, the current path gets shorter before the site name does.
 - The title of a folder without `index.md` is the folder name with a capital first letter. Before, it was
   the folder name as it is, thus the navigation showed `notes` adjacent to `Projects`.
-- Below the spanner navigation, a page with the plain layout starts on the edges of the navigation. The
+- Below the map navigation, a page with the plain layout starts on the edges of the navigation. The
   navigation has the same position as on each other page.
 
 ### Fixed
 
-- In the spanner navigation, three texts have the muted colour, as the two buttons: the subsections
+- In the map navigation, three texts have the muted colour, as the two buttons: the subsections
   where the reader is not, the previous page and the next page. Before, they had the colour of the text.
 - Some browsers make each page dark by force. In such a browser that prefers a dark colour scheme, the
   light mode that the visitor selects with the mode button stays light. Before, the browser made it dark again.

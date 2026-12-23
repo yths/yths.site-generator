@@ -17,7 +17,7 @@ uv run pytest
    a spacing for the content. A colour or a font comes from the theme. A rule in `css.py` uses a token only
    for its meaning in `vocabulary.py`.
 
-   The spanner navigation is a fixed design: its sizes are part of it, but its colours are theme tokens and its font is the theme font. The
+   The map navigation is a fixed design: its sizes are part of it, but its colours are theme tokens and its font is the theme font. The
    same is true of the essay and the project layout. These three take each space and each rule from the
    scale in `scale.py`: do not write a length for a margin, a padding, a gap or a border into their styles.
    A rule that the two layouts have in common is in `SHARED_CSS` of `layout.py`, and only there.
@@ -29,7 +29,7 @@ uv run pytest
 4. **Nothing from other locations.** A page loads only files of the site, with relative links. Do not add
    a CDN or a remote font.
 5. **JavaScript is an addition.** Each page operates without JavaScript. A script is inline and small. The
-   scripts are the mode button and the phone behaviour of the spanner navigation.
+   scripts are the mode button and the phone behaviour of the map navigation.
 6. **One request for a page.** The style sheet is in the page. Images have a width and a height.
 7. **No dependency on a theme.** The generator has no theme of its own. `vocabulary.py` gives the names of
    the tokens and the meaning of each, and `theme.py` does a check of a theme against them. The format is one fixed
@@ -63,8 +63,8 @@ src/yths_site_generator/
   feed.py         the feed and the sitemap of a site with an address
   card.py         the preview image of a page
   links.py        relative links between the files of the site, and the address of a page on the web
-  scale.py        the spaces and the rules that the spanner navigation and the layouts share
-  navigation.py   the tree of the site, and the two navigations: spanner and list
+  scale.py        the spaces and the rules that the map navigation and the layouts share
+  navigation.py   the tree of the site, and the two navigations: map and list
   layout.py       the layout of the content: essay, project and plain
   html.py         the frame of a page: head, icon, scripts, style sheet, header, the text at the end
   build.py        the sequence of the steps, and the step that writes the files

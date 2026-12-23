@@ -373,7 +373,7 @@ starts with `_` is not a page of the site. Each page then ends with this text:
 
 A link is relative to the file, as in a page, and each page gets the correct path. The text cannot have a
 heading. With the
-spanner navigation or with the essay or project layout, the text is small, in the muted colour, below a
+map navigation or with the essay or project layout, the text is small, in the muted colour, below a
 rule. With `footer = ""`, a page has no such text.
 
 ## Page layout
@@ -381,7 +381,7 @@ rule. With `footer = ""`, a page has no such text.
 You select the layout of the pages with the setting `layout`. A page can select a different layout with the
 key `layout` in its front matter.
 
-The essay layout, the project layout and the spanner navigation use one scale of spaces and rules. Thus
+The essay layout, the project layout and the map navigation use one scale of spaces and rules. Thus
 the navigation and the content start on the same line. An element that two layouts have (a part, a
 list, a table, a caption, a margin note) has the same spaces and the same rules in each of them.
 
@@ -434,7 +434,7 @@ secondary_url: https://example.org/demo
 closing: The project itself lives outside this site.
 ---
 
-# Spanner: a menu that hides nothing
+# Map: a menu that hides nothing
 
 ## The problem | Why it exists
 
@@ -488,7 +488,7 @@ The project layout uses the words of the settings `label_promise`, `label_get`, 
 
 ### plain
 
-The content as it is, without the additions of the essay layout. Below the spanner navigation, the content
+The content as it is, without the additions of the essay layout. Below the map navigation, the content
 starts on the edges of the navigation, with the space of the other layouts above and below it. With the
 list navigation, the page has no spaces of its own.
 
@@ -496,7 +496,7 @@ list navigation, the page has no spaces of its own.
 
 The header of each page has the navigation of the site. You select it with the setting `navigation`.
 
-### spanner
+### map
 
 
 The default. It shows the map of the full site, the same on each page:
@@ -554,7 +554,7 @@ A plain list of the sections, after the site name.
 ## Mode button
 
 With `mode_toggle = true`, the header has a button that switches between the light mode and the dark mode.
-In the spanner navigation, the button is in a box and starts with a half disc. Thus it has the appearance of
+In the map navigation, the button is in a box and starts with a half disc. Thus it has the appearance of
 a control, not of an entry of the map.
 
 The button shows the mode that it selects: `mode_toggle_label` while the page shows the light mode, and
@@ -693,9 +693,9 @@ necessary: if one is missing, `build` stops and names it.
 | `image_format` | `"webp"` | The format of the images in the site: `webp` or `original`. See [Images](#images). |
 | `image_quality` | `90` | The quality of a WebP image that comes from a JPEG image, from 1 to 100. |
 | `preview_cards` | `true` | Make a preview image for each page. Only a site with `url` has them. |
-| `navigation` | `"spanner"` | The navigation: `spanner` or `list`. |
-| `navigation_sticky` | `true` | Keep the spanner navigation at the top of the window while the page scrolls. |
-| `navigation_title_case` | `true` | Show each word of the spanner navigation with a capital first letter. |
+| `navigation` | `"map"` | The navigation: `map` or `list`. |
+| `navigation_sticky` | `true` | Keep the map navigation at the top of the window while the page scrolls. |
+| `navigation_title_case` | `true` | Show each word of the map navigation with a capital first letter. |
 | `label_browse` | `"Browse"` | The text of the map button on a phone, on a page that is not in a section. |
 | `label_previous` | `"Previous"` | The word for the previous page. |
 | `label_next` | `"Next"` | The word for the next page. |
