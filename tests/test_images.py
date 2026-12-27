@@ -119,7 +119,7 @@ def test_an_image_that_webp_cannot_keep_stays_as_it_is(tmp_path: Path) -> None:
     plain = buffer.getvalue()
     gamma.write_bytes(plain[:33] + chunk(b"gAMA", struct.pack(">I", 100000)) + plain[33:])
     text = tmp_path / "text.png"
-    text.write_text("not an image")
+    text.write_text("not an image", encoding="utf-8")
     for path in (moving, print_colours, turned, deep, gamma, text):
         assert images.webp(path, 90) is None, path.name
     # The same PNG without the gamma becomes WebP.

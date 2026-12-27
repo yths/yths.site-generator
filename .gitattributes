@@ -1,0 +1,9 @@
+# A text file has the same line ends on each system: the tests compare the files that the tool writes
+# with the files of the example.
+* text=auto eol=lf
+*.gif binary
+*.ico binary
+*.jpg binary
+*.png binary
+*.webp binary
+*.woff2 binary

@@ -13,7 +13,7 @@ from yths_site_generator import build, icon
 from yths_site_generator.config import FontFile, SiteConfig, load
 from yths_site_generator.errors import BuildError
 
-from conftest import EXAMPLE
+from conftest import EXAMPLE, keeps_case, link
 from htmlcheck import check
 
 type MakeSite = Callable[[dict[str, str]], Path]
@@ -306,9 +306,11 @@ def test_a_date_is_one_prefix(make_site: MakeSite) -> None:
     ],
 )
 def test_two_names_cannot_differ_only_in_capital_and_small_letters(
-    make_site: MakeSite, files: dict[str, str], message: str
+    make_site: MakeSite, tmp_path: Path, files: dict[str, str], message: str
 ) -> None:
     # Some disks and some servers do not see the difference. On them, one file replaced the other.
+    if len(files) > 1 and not keeps_case(tmp_path):
+        pytest.skip("this disk cannot have two names that differ only in capital and small letters")
     found = _problems(make_site({"index.md": "# Home\n", **files}))
     assert len(found) == 1 and message in found[0], found
 
@@ -352,13 +354,13 @@ def test_the_number_of_a_prefix_sets_the_sequence(make_site: MakeSite) -> None:
 def test_a_link_to_a_folder_above_stops_the_build(make_site: MakeSite) -> None:
     config = make_site({"index.md": "# Home\n", "sec/a.md": "# A\n", "other/b.md": "# B\n"})
     content = config.parent / "content"
-    (content / "sec" / "loop").symlink_to("..", target_is_directory=True)
+    link(content / "sec" / "loop", "..")
     assert _problems(config) == [
         f"{content / 'sec' / 'loop'}: this link goes to a folder that contains it. Remove the link"
     ]
     # A link to a folder that does not contain it is a folder of the site.
     (content / "sec" / "loop").unlink()
-    (content / "sec" / "more").symlink_to("../other", target_is_directory=True)
+    link(content / "sec" / "more", "../other")
     assert PurePosixPath("sec/more/b.html") in run(config).pages
 
 

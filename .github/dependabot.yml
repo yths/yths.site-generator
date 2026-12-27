@@ -1,0 +1,9 @@
+# Each month, propose the new versions of the actions that the workflows use.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
