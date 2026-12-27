@@ -28,6 +28,16 @@ yths-site-generator --version
 
 The first command installs the command `yths-site-generator`. The second command shows that it operates.
 
+The command above installs the newest state of the repository. A version has a tag and does not change.
+To install one version, put its tag at the end of the address:
+
+```bash
+uv tool install git+https://github.com/yths/yths.site-generator.git@v0.1.0
+```
+
+[CHANGELOG.md](CHANGELOG.md) lists the versions and the changes of each. See also
+[Get a newer version](#get-a-newer-version).
+
 Also get the repository. It has the example site and the theme of the example. They are necessary for
 a first site:
 
@@ -73,8 +83,9 @@ mkdir my-site && cd my-site
 yths-site-generator init
 ```
 
-`init` asks one question for each setting and proposes a value. Press Enter to accept the value. It writes
-`site.toml` and the home page, `content/index.md`. To write the proposed values without questions, use
+`init` asks one question for each setting and proposes a value. Press Enter to accept the value. The
+setting `font_files` is a list and has no question: it starts empty, and you write it in `site.toml`. `init`
+writes `site.toml` and the home page, `content/index.md`. To write the proposed values without questions, use
 `yths-site-generator init --proposed`.
 
 **2. Add a theme.** The generator has no theme of its own: it does not select a colour or a font. Without a
@@ -124,8 +135,29 @@ made: each build writes the file `.yths-site-generator` into the folder, and thi
 folder with other files and without this file stays as it is, for example a folder with your documents
 or a repository. Empty such a folder before the first build, or use a different folder.
 
+The old site stays until the new site is complete. The build writes the new site into a temporary folder
+adjacent to the folder for the site. Then it replaces the old files with the new files. If the build
+stops before that, for example because the disk is full, the folder for the site has the old site.
+
 To publish the site, copy the contents of `out/` to a web server. To publish it with GitHub Pages, see
 [GitHub Pages](#github-pages).
+
+### Get a newer version
+
+A new version can add a setting, remove one or change the values that one permits. `build` does not
+guess a value: it stops and names each such setting. To change a site to a newer version:
+
+1. Read the section of each newer version in [CHANGELOG.md](CHANGELOG.md). A line below **Changed** can
+   make a change of your content or your theme necessary.
+2. Install the version. Use the command of [Install](#install) with the tag of the version.
+3. In the folder of the site, run `yths-site-generator init --update`. The command keeps each valid
+   value of `site.toml`. It asks for each setting that is new or has a value that is not valid now. It
+   removes each setting that the version does not have. The comments in the new file are those of the
+   version: a comment that you wrote goes away.
+4. Build the site: `yths-site-generator build --force`.
+
+The first number of the version is 0 at this time. A change that makes a step of this list necessary
+increases the second number, for example from 0.1.0 to 0.2.0. Each other change increases the third number.
 
 ### The options of the commands
 
@@ -133,7 +165,8 @@ To publish the site, copy the contents of `out/` to a web server. To publish it 
 |---|---|
 | `yths-site-generator init` | Ask for each setting. Write `site.toml` and, if the content folder does not exist, `content/index.md`. |
 | `yths-site-generator init --proposed` | Write the proposed value of each setting, without questions. |
-| `yths-site-generator init --force` | Replace a `site.toml` that exists. |
+| `yths-site-generator init --force` | Replace a `site.toml` that exists. Its values go away. |
+| `yths-site-generator init --update` | Make a `site.toml` that exists correct for this version of the tool. Keep each valid value, ask for each setting that is new or not valid, and remove each setting that the version does not have. With `--proposed`: use the proposed values and ask nothing. |
 | `yths-site-generator build` | Build the site and write it to the folder of the setting `output`. |
 | `yths-site-generator build --force` | Delete each file in the folder for the site, then write the site. A site with a problem deletes nothing. The folder must have the file `.yths-site-generator`: only a build writes it. |
 | `--config path/to/site.toml` | With `init` and `build`: use this file. Its folder is the folder of the site. |
@@ -718,7 +751,8 @@ The site gets the files in `fonts/`. Each page loads the regular face (weight 40
 ## Settings
 
 `site.toml` contains all settings. `init` writes a comment that explains each setting. Each setting is
-necessary: if one is missing, `build` stops and names it.
+necessary: if one is missing, `build` stops and names it. `init --update` then asks for it and keeps each
+other value.
 
 | Setting | Proposed | Meaning |
 |---|---|---|
@@ -765,14 +799,16 @@ value.
 ### The settings
 
 Each message starts with the path of `site.toml`. The command shows each problem of the file at one time.
+The last line gives the command that corrects the file: `yths-site-generator init --update`. It keeps
+each valid value and asks for the others. You can also correct the file in an editor.
 
 | Message | Correction |
 |---|---|
 | ``... does not exist. Run `yths-site-generator init` first.`` | Run `init`, or give the path of the file with `--config`. |
 | `the file is not valid TOML: ...` | Correct the syntax at the line that the message gives. Put each text in double quotes. |
 | `the file is not UTF-8 text` | Save the file with the encoding UTF-8. The same message can name a Markdown file or a file of the theme. |
-| `the configuration does not set: ...` | Add each named setting. The table in [Settings](#settings) gives a value for each. |
-| `the configuration has unknown parameters: ...` | Remove each named setting, or correct its name. |
+| `the configuration does not set: ...` | Run `init --update`, or add each named setting: the table in [Settings](#settings) gives a value for each. The version of the tool is possibly newer than the file. |
+| `the configuration has unknown parameters: ...` | Run `init --update`, or remove each named setting, or correct its name. |
 | `... must be true or false` | Write `true` or `false`, without quotes. |
 | `... must be a string` | Put the value in double quotes. |
 | `... must not be empty` | Give the setting a text. |
@@ -860,7 +896,9 @@ Each message starts with the path of `site.toml`. The command shows each problem
 | `... is not empty, and this tool did not make it` | The folder has files, but not the file `.yths-site-generator` that each build writes. The tool does not delete files that it did not make. Empty the folder, or use a different folder: change the setting `output` or use `--out`. |
 | `... contains the site sources. Use a different folder.` | The folder for the site contains `site.toml`, the content folder, the theme folder or a font file. Or it is in the content folder or the theme folder. `--force` deletes each file in the folder for the site, thus the tool does not use such a folder. Change the setting `output` or use `--out`. |
 | `... is a file. The folder for the site cannot have the name of a file.` | Change the setting `output`, or delete the file. |
-| `... exists. Use --force to replace it.` | `init` found a `site.toml`. Use `init --force`, or a different `--config` path. |
+| `... exists. Use --update to keep its values, or --force to replace it.` | `init` found a `site.toml`. Use `init --update` to make it correct for this version, `init --force` to start again, or a different `--config` path. |
+| ``... does not exist. Run `yths-site-generator init` without --update.`` | `init --update` changes a file that exists. Without a file, use `init`. |
+| `Use --update or --force, not the two` | `--update` keeps the values of the file, and `--force` does not. Use one of them. |
 
 ## License
 
