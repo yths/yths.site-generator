@@ -5,10 +5,12 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
+from yths_site_generator import build as builder
 from yths_site_generator.cli import MARKER, main
-from yths_site_generator.config import SiteConfig, load
+from yths_site_generator.config import FontFile, SiteConfig, load
 
 from conftest import EXAMPLE
+from conftest import link as make_link
 
 
 @pytest.fixture
@@ -160,7 +162,7 @@ def test_build_into_a_link_to_a_folder(site: Path, tmp_path: Path) -> None:
     (real / "old").mkdir()
     (real / MARKER).write_text("", encoding="utf-8")
     link = tmp_path / "link"
-    link.symlink_to(real, target_is_directory=True)
+    make_link(link, real)
     args = ["build", "--config", str(site / "site.toml"), "--out", str(link), "--force"]
     result = CliRunner().invoke(main, args)
     assert result.exit_code == 0, result.output
@@ -177,8 +179,10 @@ def test_the_problems_of_the_settings_name_the_file(site: Path) -> None:
     )
     result = CliRunner().invoke(main, ["build", "--config", str(config)])
     lines = [line.removeprefix("Error: ") for line in result.output.splitlines()]
-    assert result.exit_code != 0 and len(lines) == 2 and all(line.startswith(f"{config}: ") for line in lines)
+    assert result.exit_code != 0 and len(lines) == 3 and all(line.startswith(f"{config}: ") for line in lines[:2])
     assert "unknown parameters: colour" in lines[0] and "language is not valid" in lines[1]
+    # The last line tells the command that corrects the file.
+    assert f"init --update --config {config}" in lines[2]
     config.write_text("title = = 1", encoding="utf-8")
     result = CliRunner().invoke(main, ["build", "--config", str(config)])
     assert result.output.count(str(config)) == 1 and "the file is not valid TOML" in result.output
@@ -234,7 +238,9 @@ def test_build_for_github_pages(site: Path, tmp_path: Path) -> None:
         # The second build deletes the folder and writes the two files again.
         result = CliRunner().invoke(main, ["build", "--config", str(site / "site.toml"), "--force"])
         assert result.exit_code == 0, result.output
-        assert (docs / ".nojekyll").read_bytes() == b"" and (docs / "CNAME").read_text() == "example.org\n"
+        assert (docs / ".nojekyll").read_bytes() == b"" and (docs / "CNAME").read_text(
+            encoding="utf-8"
+        ) == "example.org\n"
         assert (docs / "404.html").is_file() and (docs / "index.html").is_file()
 
 
@@ -250,3 +256,108 @@ def test_init_takes_each_proposed_value(tmp_path: Path) -> None:
     # A site without an address and without a text at the end of each page: the two proposed values are empty.
     assert load(config) == SiteConfig.proposed(tmp_path.name)
     assert (load(config).url, load(config).footer) == ("", "")
+
+
+def _old_file(site: Path) -> Path:
+    """Change the configuration file of ``site`` into a file from a different version of the tool."""
+    config = site / "site.toml"
+    lines = config.read_text(encoding="utf-8").splitlines(keepends=True)
+    # The file does not have one setting, has a value that is not valid now, and has a setting that is not known.
+    lines = [line for line in lines if not line.startswith("label_navigation = ")]
+    text = "".join(lines).replace('navigation = "map"', 'navigation = "spanner"')
+    assert text.count('navigation = "spanner"') == 1 and text.count('\ntitle = "') == 1
+    assert text.count("font_files = []") == 1
+    text = text.replace("font_files = []", 'font_files = [{ path = "a.woff2", weight = 400, style = "normal" }]')
+    config.write_text(text.replace('\ntitle = "', '\ntitle = "My ') + 'colour = "blue"\n', encoding="utf-8")
+    return config
+
+
+def test_init_update_keeps_the_values_and_asks_for_the_other_settings(site: Path) -> None:
+    before = load(site / "site.toml")
+    assert before.navigation == "map"
+    config = _old_file(site)
+    assert CliRunner().invoke(main, ["build", "--config", str(config)]).exit_code != 0
+    # The two questions are in the sequence of the settings: the navigation, then its name.
+    result = CliRunner().invoke(main, ["init", "--config", str(config), "--update"], input="list\nSeite\n")
+    assert result.exit_code == 0, result.output
+    after = load(config)
+    assert (after.navigation, after.label_navigation, after.title) == ("list", "Seite", f"My {before.title}")
+    # A list setting has no question. Its value stays also.
+    assert after.font_files == (FontFile("a.woff2", 400, "normal"),)
+    changed = {"navigation", "label_navigation", "title", "font_files"}
+    assert all(value == after.to_dict()[name] for name, value in before.to_dict().items() if name not in changed)
+    assert "navigation must be one of map, list" in result.output
+    assert "does not have the setting label_navigation" in result.output
+    assert "does not have the setting colour" in result.output
+    # The command asks nothing about a setting that has a valid value.
+    assert result.output.count("\nThe file ") == 2 and "Site title" not in result.output
+    # The content stays as it is.
+    assert not (site / "content" / "index.md").read_text(encoding="utf-8").startswith(f"# {after.title}\n")
+    # The file is complete now: the build reads it, and stops only because the font file is not there.
+    result = CliRunner().invoke(main, ["build", "--config", str(config)])
+    assert "init --update" not in result.output and "a.woff2" in result.output
+
+
+def test_init_update_with_the_proposed_values_asks_nothing(site: Path) -> None:
+    config = _old_file(site)
+    result = CliRunner().invoke(main, ["init", "--config", str(config), "--update", "--proposed"])
+    assert result.exit_code == 0, result.output
+    proposed = SiteConfig.proposed()
+    assert (load(config).navigation, load(config).label_navigation) == (proposed.navigation, proposed.label_navigation)
+    assert 'navigation = "map"' in result.output and load(config).title.startswith("My ")
+    # A complete file stays as it is, and the command asks nothing.
+    text = config.read_text(encoding="utf-8")
+    result = CliRunner().invoke(main, ["init", "--config", str(config), "--update"])
+    assert result.exit_code == 0 and config.read_text(encoding="utf-8") == text
+
+
+def test_init_update_needs_a_file_that_it_can_read(tmp_path: Path) -> None:
+    config = tmp_path / "site.toml"
+    result = CliRunner().invoke(main, ["init", "--config", str(config), "--update"])
+    assert result.exit_code != 0 and "does not exist" in result.output and not config.exists()
+    config.write_text("title = = 1", encoding="utf-8")
+    result = CliRunner().invoke(main, ["init", "--config", str(config), "--update"])
+    assert result.exit_code != 0 and "the file is not valid TOML" in result.output
+    assert config.read_text(encoding="utf-8") == "title = = 1"
+    result = CliRunner().invoke(main, ["init", "--config", str(config), "--update", "--force"])
+    assert result.exit_code != 0 and "not the two" in result.output
+    # Without an option, the message names the two options.
+    result = CliRunner().invoke(main, ["init", "--config", str(config)])
+    assert result.exit_code != 0 and "--update" in result.output and "--force" in result.output
+
+
+def test_build_keeps_the_old_site_if_it_cannot_write_the_new_site(
+    site: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out = tmp_path / "out"
+    args = ["build", "--config", str(site / "site.toml"), "--out", str(out), "--force"]
+    assert CliRunner().invoke(main, args).exit_code == 0
+    before = {path.relative_to(out): path.read_bytes() for path in out.rglob("*") if path.is_file()}
+    write = builder.write
+
+    def fail(built: builder.Site, folder: Path) -> list[Path]:
+        # The disk is full after the tool wrote the files.
+        write(built, folder)
+        raise OSError(28, "No space left on device", str(folder / "index.html"))
+
+    monkeypatch.setattr(builder, "write", fail)
+    result = CliRunner().invoke(main, args)
+    assert result.exit_code != 0 and "No space left on device" in result.output
+    assert {path.relative_to(out): path.read_bytes() for path in out.rglob("*") if path.is_file()} == before
+    # The tool removes the folder in which it wrote the new site.
+    assert [path.name for path in tmp_path.iterdir() if path.name not in ("site", "out")] == []
+    monkeypatch.undo()
+    result = CliRunner().invoke(main, args)
+    assert result.exit_code == 0 and sorted(path.name for path in tmp_path.iterdir()) == ["out", "site"]
+    # Each path in the output is a path of the site, not of the folder in which the tool wrote it.
+    assert str(out / "index.html") in result.output.splitlines() and str(out / MARKER) in result.output.splitlines()
+
+
+def test_init_update_changes_only_the_configuration_file(tmp_path: Path) -> None:
+    config = tmp_path / "site.toml"
+    config.write_text('title = "Mine"\n', encoding="utf-8")
+    result = CliRunner().invoke(main, ["init", "--config", str(config), "--update", "--proposed"])
+    assert result.exit_code == 0, result.output
+    assert load(config) == SiteConfig.proposed("Mine")
+    # The command makes no first page and tells nothing about the theme: the site exists.
+    assert [path.name for path in tmp_path.iterdir()] == ["site.toml"] and "Put a theme" not in result.output

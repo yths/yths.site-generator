@@ -6,13 +6,24 @@ site from a :class:`~yths_site_generator.config.SiteConfig`.
 """
 
 import shutil
+import tempfile
 from dataclasses import replace
 from pathlib import Path
 
 import click
 
 from yths_site_generator import __version__
-from yths_site_generator.config import CONFIG_NAME, PARAMETERS, ConfigError, Parameter, SiteConfig, load, render_toml
+from yths_site_generator.config import (
+    BY_NAME,
+    CONFIG_NAME,
+    PARAMETERS,
+    ConfigError,
+    Parameter,
+    SiteConfig,
+    read,
+    render_toml,
+    toml_value,
+)
 
 
 def _ask(parameter: Parameter) -> object:
@@ -44,6 +55,41 @@ def _interview(title: str) -> SiteConfig:
     return SiteConfig.from_mapping(answers)
 
 
+def _update(config_path: Path, proposed: bool) -> SiteConfig:
+    """The configuration of a file that a different version of the tool wrote.
+
+    Each valid value of the file stays. Each setting that the file does not have, or that has a value
+    that is not valid now, gets a new value: the answer to a question, or the proposed value with
+    ``proposed``. A list setting gets its proposed value. A setting that this version does not have
+    goes away.
+    """
+    try:
+        stored = read(config_path)
+    except ConfigError as error:
+        raise click.ClickException(f"{config_path}: {error}") from error
+    start = SiteConfig.proposed(config_path.resolve().parent.name).to_dict()
+    values: dict[str, object] = {}
+    for parameter in PARAMETERS:
+        name = parameter.name
+        if name in stored:
+            try:
+                values[name] = parameter.check(stored[name])
+                continue
+            except ConfigError as error:
+                click.echo(f"\nThe file has a value that is not valid: {error}")
+        else:
+            click.echo(f"\nThe file does not have the setting {name}.")
+        if proposed or isinstance(parameter.proposed, tuple):
+            values[name] = parameter.check(start[name])
+            click.echo(f"The setting gets the proposed value: {name} = {toml_value(values[name])}")
+        else:
+            values[name] = _ask(replace(parameter, proposed=start[name]))
+    for name in stored:
+        if name not in BY_NAME:
+            click.echo(f"\nThis version does not have the setting {name}. The new file does not contain it.")
+    return SiteConfig.from_mapping(values)
+
+
 @click.group(context_settings={"help_option_names": ["-h", "--help"]})
 @click.version_option(__version__, prog_name="yths-site-generator")
 def main() -> None:
@@ -63,16 +109,35 @@ config_option = click.option(
 @main.command()
 @config_option
 @click.option("--proposed", is_flag=True, help="Write the proposed values and ask no questions.")
-@click.option("--force", is_flag=True, help="Replace the configuration file if it exists.")
-def init(config_path: Path, proposed: bool, force: bool) -> None:
-    """Ask for each parameter, write the configuration file and a first page."""
-    if config_path.exists() and not force:
-        raise click.ClickException(f"{config_path} exists. Use --force to replace it.")
+@click.option("--force", is_flag=True, help="Replace the configuration file if it exists. Its values go away.")
+@click.option(
+    "--update",
+    is_flag=True,
+    help="Keep each valid value of the configuration file. Ask only for the settings that are new or not valid.",
+)
+def init(config_path: Path, proposed: bool, force: bool, update: bool) -> None:
+    """Ask for each setting, write the configuration file and a first page.
+
+    With --update, the command changes a configuration file from a different version of the tool into a
+    file for this version. The comments in the new file are those of this version.
+    """
+    if update and force:
+        raise click.ClickException("Use --update or --force, not the two: --force does not keep the values.")
+    if update and not config_path.exists():
+        raise click.ClickException(f"{config_path} does not exist. Run `yths-site-generator init` without --update.")
+    if config_path.exists() and not (force or update):
+        raise click.ClickException(f"{config_path} exists. Use --update to keep its values, or --force to replace it.")
     base = config_path.resolve().parent
-    config = SiteConfig.proposed(base.name) if proposed else _interview(base.name)
+    if update:
+        config = _update(config_path, proposed)
+    else:
+        config = SiteConfig.proposed(base.name) if proposed else _interview(base.name)
     base.mkdir(parents=True, exist_ok=True)
     config_path.write_text(render_toml(config), encoding="utf-8")
     click.echo(config_path)
+    if update:
+        # The site exists: the command changes only the configuration file.
+        return
     content = base / config.content
     if not content.exists():
         content.mkdir(parents=True)
@@ -135,6 +200,29 @@ def _empty(folder: Path) -> None:
             entry.unlink()
 
 
+def _stage(out_dir: Path) -> Path:
+    """A new, empty folder in which the build writes the site before it replaces the old site.
+
+    The folder is adjacent to the folder for the site. Thus it is on the same disk, and the files move
+    to the site without a copy. If the tool cannot make a folder there, the folder is in the folder of
+    the system for temporary files.
+    """
+    out = out_dir.resolve()
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        return Path(tempfile.mkdtemp(prefix=f".{out.name}-", dir=out.parent))
+    except OSError:
+        return Path(tempfile.mkdtemp(prefix="yths-site-generator-"))
+
+
+def _replace(out_dir: Path, stage: Path) -> None:
+    """Make the content of ``stage`` the content of ``out_dir``. The old content of ``out_dir`` goes away."""
+    _empty(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for entry in sorted(stage.iterdir()):
+        shutil.move(entry, out_dir / entry.name)
+
+
 def _system_problem(error: OSError) -> str:
     """The message for a file that the system cannot read or write."""
     name = f"{error.filename}: " if error.filename else ""
@@ -156,11 +244,18 @@ def build(config_path: Path, out_dir: Path | None, force: bool) -> None:
     if not config_path.exists():
         raise click.ClickException(f"{config_path} does not exist. Run `yths-site-generator init` first.")
     try:
-        config = load(config_path)
+        values = read(config_path)
+    except ConfigError as error:
+        raise click.ClickException(f"{config_path}: {error}") from error
+    try:
+        config = SiteConfig.from_mapping(values)
     except ConfigError as error:
         # Each problem is one line, and each line names the file.
         lines = "\n".join(f"{config_path}: {line}" for line in str(error).splitlines())
-        raise click.ClickException(lines) from error
+        update = f"yths-site-generator init --update --config {config_path}"
+        raise click.ClickException(
+            f"{lines}\nTo correct the file, run `{update}`: the command keeps each valid value and asks for the others."
+        ) from error
 
     base = config_path.resolve().parent
     if out_dir is None:
@@ -181,16 +276,22 @@ def build(config_path: Path, out_dir: Path | None, force: bool) -> None:
     except OSError as error:
         raise click.ClickException(_system_problem(error)) from error
 
+    # The old site stays until the new site is complete: a disk that is full, or a command that the
+    # user stops, does not leave a folder with one half of a site.
     try:
-        _empty(out_dir)
-        written = builder.write(site, out_dir)
-        marker = out_dir / MARKER
-        marker.write_text(_MARKER_TEXT, encoding="utf-8", newline="\n")
-        written.append(marker)
+        stage = _stage(out_dir)
+        try:
+            written = builder.write(site, stage)
+            marker = stage / MARKER
+            marker.write_text(_MARKER_TEXT, encoding="utf-8", newline="\n")
+            written.append(marker)
+            _replace(out_dir, stage)
+        finally:
+            shutil.rmtree(stage, ignore_errors=True)
     except OSError as error:
         raise click.ClickException(_system_problem(error)) from error
     for path in written:
-        click.echo(path)
+        click.echo(out_dir / path.relative_to(stage))
     if site.converted:
         before = sum(source.stat().st_size for source in site.converted.values())
         after = sum((out_dir / output).stat().st_size for output in site.converted)

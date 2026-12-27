@@ -138,3 +138,10 @@ def test_each_problem_of_the_file_shows_at_one_time() -> None:
         "for example https://example.org/.",
         "image_quality must be an integer from 1 to 100, got 500",
     ]
+
+
+def test_a_text_with_a_control_character_stays_valid_toml(tmp_path: Path) -> None:
+    text = 'A "name"\\ with\ttab,\nline and \x1f\x7f.'
+    path = tmp_path / "site.toml"
+    path.write_text(render_toml(SiteConfig.from_mapping(PROPOSED.to_dict() | {"title": text})), encoding="utf-8")
+    assert load(path).title == text

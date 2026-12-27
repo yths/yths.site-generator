@@ -467,32 +467,48 @@ class SiteConfig:
 assert [field.name for field in fields(SiteConfig)] == [parameter.name for parameter in PARAMETERS]
 
 
-def load(path: Path) -> SiteConfig:
-    """Read a configuration file. A :class:`ConfigError` has one line for each problem, without the path."""
+def read(path: Path) -> dict[str, Any]:
+    """The values of a configuration file as they are, without a check.
+
+    The message of a :class:`ConfigError` does not have the path.
+    """
     try:
         # A byte order mark at the start of the file is not part of the text.
-        values = tomllib.loads(path.read_text(encoding="utf-8-sig"))
+        return tomllib.loads(path.read_text(encoding="utf-8-sig"))
     except UnicodeDecodeError as error:
         raise ConfigError("the file is not UTF-8 text. Save it with the encoding UTF-8") from error
     except tomllib.TOMLDecodeError as error:
         raise ConfigError(f"the file is not valid TOML: {error}") from error
-    return SiteConfig.from_mapping(values)
 
 
-def _toml(value: object) -> str:
+def load(path: Path) -> SiteConfig:
+    """Read a configuration file. A :class:`ConfigError` has one line for each problem, without the path."""
+    return SiteConfig.from_mapping(read(path))
+
+
+# The short forms of TOML for the characters that a text between quotation marks cannot contain as they are.
+_ESCAPES = {"\\": "\\\\", '"': '\\"', "\b": "\\b", "\t": "\\t", "\n": "\\n", "\f": "\\f", "\r": "\\r"}
+
+
+def toml_value(value: object) -> str:
+    """One value as TOML."""
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, int):
         return str(value)
     if isinstance(value, str):
-        escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+        # TOML does not permit a control character in a text: each one gets its escape sequence.
+        escaped = "".join(
+            _ESCAPES.get(char) or (f"\\u{ord(char):04X}" if ord(char) < 0x20 or ord(char) == 0x7F else char)
+            for char in value
+        )
         return f'"{escaped}"'
     if isinstance(value, FontFile):
-        return f"{{ path = {_toml(value.path)}, weight = {value.weight}, style = {_toml(value.style)} }}"
+        return f"{{ path = {toml_value(value.path)}, weight = {value.weight}, style = {toml_value(value.style)} }}"
     if isinstance(value, tuple):
         if not value:
             return "[]"
-        return "[\n" + "".join(f"    {_toml(item)},\n" for item in value) + "]"
+        return "[\n" + "".join(f"    {toml_value(item)},\n" for item in value) + "]"
     raise TypeError(value)
 
 
@@ -510,7 +526,7 @@ def render_toml(config: SiteConfig) -> str:
             lines.append(f"# Permitted values: {', '.join(parameter.choices)}.")
         if parameter.limits is not None:
             lines.append(f"# Permitted values: {parameter.limits[0]} to {parameter.limits[1]}.")
-        lines.append(f"# Proposed value: {_toml(parameter.proposed)}")
-        lines.append(f"{parameter.name} = {_toml(getattr(config, parameter.name))}")
+        lines.append(f"# Proposed value: {toml_value(parameter.proposed)}")
+        lines.append(f"{parameter.name} = {toml_value(getattr(config, parameter.name))}")
         lines.append("")
     return "\n".join(lines)
