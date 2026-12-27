@@ -5,10 +5,29 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
+The first version.
+
 ### Added
 
 - The `build` command: a folder of Markdown files becomes a static site with the same structure.
-- The `init` command: it asks for each parameter and writes `site.toml` and `content/index.md`.
+- The `init` command: it asks for each parameter and writes `site.toml` and `content/index.md`. A list
+  parameter has no question and gets its proposed value.
+- `init --update`: it makes a `site.toml` from a different version of the tool correct for this version.
+  It keeps each valid value, asks for each setting that is new or not valid, and removes each setting that
+  the version does not have. If `build` stops because of the settings, its last line gives this command.
+- `build` keeps the old site until the new site is complete. It writes the new site into a temporary
+  folder adjacent to the folder for the site, then replaces the old files. Before, a build that stopped
+  while it wrote the files left a folder with one part of a site.
+- Each version has a tag, `v` and the version, and a release with the files of the package. The README
+  tells how to install one version and how to change a site to a newer version.
+- The styles and the scripts of the tool are files in the package that a person can read, in the folder
+  `assets`. The tool removes their comments and the spaces without meaning when it makes a page. The names
+  in the scripts are words now. Thus a page with the map navigation and the mode button is 0.4 kB larger,
+  or 0.1 kB after compression.
+- A text in `site.toml` with a line end or a different control character stays valid TOML when `init`
+  writes the file.
 - A configuration file, `site.toml`, with all parameters and no hidden defaults.
 - The colours and the font from a theme: a folder with `config.json` (the font) and `palette.json` (24
   colour tokens for the light mode and for the dark mode).
@@ -133,3 +152,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
   where the reader is not, the previous page and the next page. Before, they had the colour of the text.
 - Some browsers make each page dark by force. In such a browser that prefers a dark colour scheme, the
   light mode that the visitor selects with the mode button stays light. Before, the browser made it dark again.
+
+[Unreleased]: https://github.com/yths/yths.site-generator/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/yths/yths.site-generator/releases/tag/v0.1.0
