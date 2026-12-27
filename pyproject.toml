@@ -19,9 +19,15 @@ classifiers = [
 ]
 dependencies = [
     "click>=8.5.1",
-    "mistune>=3.4.0",
+    # The Markdown step uses parts of mistune that a new major version can change.
+    "mistune>=3.4.0,<4",
     "pillow>=13.0.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/yths/yths.site-generator"
+Changelog = "https://github.com/yths/yths.site-generator/blob/main/CHANGELOG.md"
+Issues = "https://github.com/yths/yths.site-generator/issues"
 
 [project.scripts]
 yths-site-generator = "yths_site_generator.cli:main"
