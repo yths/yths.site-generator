@@ -19,7 +19,7 @@ from html import escape
 from pathlib import PurePosixPath
 from urllib.parse import quote
 
-from yths_site_generator import card, feed, icon, layout, navigation, scale
+from yths_site_generator import assets, card, feed, icon, layout, navigation, scale
 from yths_site_generator.config import FontFile, SiteConfig
 from yths_site_generator.css import font_url, stylesheet
 from yths_site_generator.links import address, root
@@ -33,41 +33,15 @@ NOT_FOUND = PurePosixPath("404.html")
 FEED = PurePosixPath("feed.xml")
 CARDS = PurePosixPath("cards")
 
-#: The style of the text at the end of each page, on a page that has the scale: the text is between the
-#: edges of the content, below a rule, small and in the muted colour.
-FOOTER_CSS = """\
-body>footer{margin:0 var(--pad-x);padding:var(--gap-5) 0 var(--gap-6);\
-border-top:var(--line) solid var(--surface_variant);font-size:var(--small);line-height:1.5;\
-color:var(--foreground_muted)}
-body>footer p{margin:0}
-body>footer p+p{margin-top:var(--gap-2)}
-"""
+#: The style of the text at the end of each page, on a page that has the scale.
+FOOTER_CSS = assets.css("footer") + "\n"
 
-#: The key in ``localStorage`` for the mode that the visitor selects.
-MODE_KEY = "mode"
 
-#: In the head, before the browser draws the page: apply the stored mode, thus the page does not flash.
-MODE_HEAD = (
-    f'try{{const m=localStorage.getItem("{MODE_KEY}");'
-    'if(m==="light"||m==="dark")document.documentElement.dataset.mode=m}catch{}'
-)
+#: The script of the mode button for the head: it applies the stored mode before the browser draws the page.
+MODE_HEAD = assets.js("mode-head")
 
-#: At the end of the body: show the button and connect it. The button shows the mode that it selects:
-#: its text in the page names the dark mode, and its attribute ``data-light`` names the light mode. A
-#: selection equal to the system mode removes the stored mode, thus the page follows the system again. The
-#: theme colour of the browser follows.
-MODE_BODY = (
-    '(()=>{const r=document.documentElement,b=document.getElementById("mode-toggle"),'
-    'q=matchMedia("(prefers-color-scheme: dark)"),t=[b.textContent,b.dataset.light],'
-    'dark=()=>r.dataset.mode?r.dataset.mode==="dark":q.matches,'
-    "show=()=>{b.textContent=t[+dark()];"
-    'const c=getComputedStyle(r).getPropertyValue("--background").trim();'
-    'for(const t of document.querySelectorAll("meta[name=theme-color]"))t.content=c};'
-    'b.addEventListener("click",()=>{const m=dark()?"light":"dark";'
-    'if((m==="dark")===q.matches)delete r.dataset.mode;else r.dataset.mode=m;'
-    f'try{{r.dataset.mode?localStorage.setItem("{MODE_KEY}",m):localStorage.removeItem("{MODE_KEY}")}}catch{{}}'
-    'show()});q.addEventListener("change",show);show();b.hidden=false})()'
-)
+#: The script of the mode button for the end of the body: it shows the button and connects it.
+MODE_BODY = assets.js("mode")
 
 #: The font files that each page preloads: the regular face. The other faces load when a page uses them.
 PRELOAD = (400, "normal")

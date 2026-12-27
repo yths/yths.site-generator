@@ -35,11 +35,9 @@ from dataclasses import dataclass
 from html import escape
 from pathlib import PurePosixPath
 
+from yths_site_generator import assets
 from yths_site_generator.config import SiteConfig
 from yths_site_generator.links import href
-
-#: The width below which the map closes behind the path button.
-PHONE_WIDTH = 720
 
 
 @dataclass(frozen=True)
@@ -214,158 +212,26 @@ def full_map(page: PurePosixPath, tree: Tree, config: SiteConfig, mode_button: s
     return f"<header>\n{html}</nav>\n</header>\n"
 
 
-#: Before the browser draws the page: mark that JavaScript runs, thus the phone layout does not change after
-#: the first paint.
-MAP_HEAD = 'document.documentElement.classList.add("mp-js")'
+#: The script of the map navigation for the head: it marks that JavaScript runs.
+MAP_HEAD = assets.js("map-head")
 
-#: At the end of the body: the path button, and the slider of the phone layout. The slider shows the title
-#: of a page while it moves, and opens the page when it stops.
-MAP_BODY = (
-    '(()=>{const n=document.querySelector(".mp");if(!n)return;'
-    'const t=n.querySelector(".mp-toggle");'
-    't&&t.addEventListener("click",()=>t.setAttribute("aria-expanded",String(n.classList.toggle("is-open"))));'
-    'const r=n.querySelector(".mp-range"),s=n.querySelector(".mp-items"),h=n.querySelector(".mp-head");'
-    "if(!r||!s)return;const i=JSON.parse(s.textContent);"
-    'r.addEventListener("input",()=>{const e=i[r.value-1];if(!e)return;r.setAttribute("aria-valuetext",e[0]);'
-    'if(h)h.textContent=h.dataset.name+" · "+r.value+" / "+i.length+" · "+e[0]});'
-    'r.addEventListener("change",()=>{const e=i[r.value-1];if(e)location.href=e[1]})})()'
-)
+#: The script of the map navigation for the end of the body: the path button, and the slider of the phone
+#: layout.
+MAP_BODY = assets.js("map")
 
-#: The style of the map navigation. Theme tokens:
-#:
-#: - ``foreground``: the ink of the text, of the open rules and of the ticks.
-#: - ``foreground_muted``: the text of the inactive subsections and of previous and next.
-#: - ``neutral``: a disabled step.
-#: - ``surface_variant``: each other rule.
-#: - ``highlight``: the current location (the block of the site name, the underline, the current tick).
-#:   It is never the colour of text: the site name on its block has the colour ``background``, as a
-#:   highlighted sentence in the text of a page.
-#:
-#: The spaces and the rules are those of :mod:`yths_site_generator.scale`. Each row has one height. The row
-#: is higher for a finger than for a mouse.
-#:
-#: Each text has one size and one line height. The weight tells the level: bold for a name on a rule (the
-#: site, a section), regular for each other text. The colour tells the state: ``foreground`` for the place
-#: of the reader (the site, the sections, the current subsection, the position), ``foreground_muted`` for
-#: each other destination and each button, ``neutral`` for a step that is not there.
-#:
-#: The mode button is a control, not a destination. Thus it is in a box of the rule colour and starts with
-#: a half disc, the sign for the contrast. The box is lower than the row, but the button keeps the height
-#: of the row for a finger. The page has no margin, thus the
-#: navigation is in the same position on each page, with each layout.
-MAP_CSS = f"""\
-body{{margin:0}}
-.mp{{--mp-ink:var(--foreground);--mp-muted:var(--foreground_muted);--mp-off:var(--neutral);\
---mp-rule:var(--surface_variant);--mp-accent:var(--highlight);--mp-on-accent:var(--background);--mp-col-min:150px;--mp-row:max(28px,2.25rem);\
---mp-mark:7px;display:flex;flex-direction:column;padding:var(--gap-2) var(--pad-x) 0;\
-background:var(--background);color:var(--mp-ink);font-family:var(--font);font-size:var(--small);font-weight:400;line-height:1.2;\
-font-variant-numeric:tabular-nums}}
-@media (pointer:coarse){{.mp{{--mp-row:44px}}}}
-.mp *,.mp *::before,.mp *::after{{box-sizing:border-box}}
-.mp a{{color:inherit;text-decoration:none}}
-.mp-root,.mp-sec{{font-weight:600}}
-.mp .mp-sub,.mp .mp-step,.mp .mp-toggle,.mp .mp-mode{{color:var(--mp-muted);transition:color .25s}}
-.mp .mp-sub:hover,.mp .mp-sub.is-on,.mp .mp-step:hover,.mp .mp-toggle:hover,.mp .mp-mode:hover\
-{{color:var(--mp-ink)}}
-.mp .mp-step.is-off{{color:var(--mp-off);pointer-events:none}}
-.mp a:focus-visible,.mp button:focus-visible,.mp input:focus-visible{{outline:var(--outline) solid var(--highlight);\
-outline-offset:2px}}
-.mp-trunc{{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-.mp-top{{display:flex;align-items:center;gap:var(--gap-3);min-width:0}}
-.mp-root{{display:flex;align-items:center;min-width:0;min-height:var(--mp-row)}}
-.mp-root>span{{padding:var(--gap-1) var(--gap-2);background:var(--mp-accent);color:var(--mp-on-accent)}}
-.mp-line{{height:var(--line);background:var(--mp-rule);transition:background .3s}}
-.mp-line--root{{background:var(--mp-ink)}}
-.mp-toggle,.mp-mode{{min-width:0;min-height:var(--mp-row);padding:0;border:0;background:none;cursor:pointer;\
-font:inherit}}
-.mp-toggle{{display:none;margin-left:auto;align-items:center;gap:var(--gap-2);max-width:62%}}
-.mp-toggle svg{{flex:0 0 auto;transition:transform .2s}}
-.mp-toggle[aria-expanded="true"] svg{{transform:rotate(180deg)}}
-.mp-mode{{position:relative;flex:0 0 auto;margin-left:auto;padding:0 var(--gap-2);white-space:nowrap}}
-.mp-mode::before{{content:"";display:inline-block;width:.75em;height:.75em;margin-right:var(--gap-2);\
-border:var(--line) solid currentColor;border-radius:50%;\
-background:linear-gradient(90deg,currentColor 50%,transparent 0);vertical-align:-.08em}}
-.mp-mode::after{{content:"";position:absolute;inset:50% 0 auto;height:calc(1.2em + 2*var(--gap-1));\
-border:var(--line) solid var(--mp-rule);transform:translateY(-50%);transition:border-color .25s}}
-.mp-mode:hover::after{{border-color:var(--mp-ink)}}
-.mp-sections{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(var(--mp-col-min),100%),auto));\
-gap:0 var(--gap-5)}}
-.mp-col{{display:flex;flex-direction:column;min-width:0}}
-.mp-sec{{align-self:flex-start;max-width:100%;min-height:var(--mp-row);line-height:var(--mp-row)}}
-.mp-col.is-open>.mp-line{{background:var(--mp-ink)}}
-.mp-subs{{display:flex;flex-wrap:wrap;gap:0 var(--gap-4);min-width:0}}
-.mp-sub{{display:flex;align-items:center;max-width:100%;min-width:0;min-height:var(--mp-row)}}
-.mp-sub>span{{padding:var(--gap-1) 0;border-bottom:var(--line) solid transparent;transition:border-color .25s}}
-.mp-sub.is-on>span{{border-bottom-color:var(--mp-accent)}}
-.mp-scrub{{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--gap-3);min-height:var(--mp-row);\
-border-top:var(--line) solid var(--mp-rule);border-bottom:var(--line) solid var(--mp-rule)}}
-.mp-head{{flex:0 1 180px;min-width:0;max-width:100%}}
-.mp-step{{display:flex;align-items:center;gap:var(--gap-2);min-width:var(--mp-row);max-width:22%;\
-min-height:var(--mp-row)}}
-.mp-step svg{{flex:0 0 auto}}
-.mp-step--prev{{justify-content:flex-end}}
-.mp-ticks{{flex:1 1 0;min-width:0;height:var(--mp-row);display:flex;align-items:center}}
-.mp-tick{{flex:1 1 0;min-width:0;height:var(--mp-row);display:flex;align-items:center;justify-content:center}}
-.mp-tick::before{{content:"";flex:0 0 auto;width:var(--line);height:9px;background:var(--mp-ink);\
-transition:transform .15s}}
-.mp-tick:hover::before{{transform:scaleY(1.8)}}
-.mp-tick.is-on{{position:relative;z-index:1}}
-.mp-tick.is-on::before{{width:var(--mp-mark);height:var(--mp-mark);border-radius:50%;background:var(--mp-accent);\
-transform:none}}
-.mp-range{{display:none;flex:1 1 0;min-width:0;height:var(--mp-row);margin:0;accent-color:var(--mp-accent)}}
-@media (max-width:{PHONE_WIDTH - 1}px){{
-.mp-sections{{column-gap:var(--gap-4)}}
-.mp-scrub--empty{{display:none}}
-.mp-head{{flex-basis:100%;padding-top:var(--gap-2)}}
-.mp-step>span{{display:none}}
-.mp-js .mp-root{{flex:0 0 auto;max-width:45%}}
-.mp-js .mp-toggle{{display:flex}}
-.mp-js .mp-toggle+.mp-mode{{margin-left:0}}
-.mp-js .mp-sections{{display:none}}
-.mp-js .mp.is-open .mp-sections{{display:grid}}
-.mp-js .mp:not(.is-open) .mp-scrub{{border-top:0}}
-.mp-js .mp-ticks{{display:none}}
-.mp-js .mp-range{{display:block}}
-}}
-@media (prefers-reduced-motion:reduce){{.mp *,.mp *::before{{transition:none!important}}}}"""
+#: The style of the map navigation. The file tells the theme tokens that it uses.
+MAP_CSS = assets.css("map")
 
 
-#: The lowest window in which the navigation stays at the top. In a lower window, for example a phone that
-#: lies on its side, the navigation uses too much of the height there.
-STICKY_HEIGHT = 560
+#: The style of a navigation that stays at the top of the window while the page scrolls.
+STICKY_CSS = assets.css("map-sticky")
 
-#: The style of a navigation that stays at the top of the window while the page scrolls. JavaScript is
-#: necessary: the script below measures the navigation. Without that measure, the target of a link in the
-#: page stops below the navigation, where the reader cannot see it. ``scroll-padding-top`` keeps
-#: the target of such a link, and the element with the focus, below the navigation. On a phone, an open map
-#: that is higher than the window scrolls in itself. On paper, the navigation is at the start of the page.
-STICKY_CSS = f"""\
-@media (min-height:{STICKY_HEIGHT}px){{
-.mp-js body>header{{position:sticky;top:0;z-index:1}}
-.mp-js .mp.is-open{{max-height:100vh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain}}
-html{{scroll-padding-top:var(--mp-height,0px)}}
-}}
-@media print{{.mp-js body>header{{position:static}}}}"""
-
-#: At the end of the body: give the height of the navigation that stays at the top to the style. Keep
-#: it correct when the navigation or the window changes its size. A page that opens at a target shows the
-#: target below the navigation.
-STICKY_BODY = (
-    '(()=>{const h=document.querySelector("body>header"),r=document.documentElement;if(!h)return;'
-    'const u=()=>r.style.setProperty("--mp-height",'
-    '(getComputedStyle(h).position==="sticky"&&!h.querySelector(".mp.is-open")?h.offsetHeight:0)+"px");'
-    'u();if("ResizeObserver"in window)new ResizeObserver(u).observe(h);addEventListener("resize",u);'
-    "const e=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));"
-    "e&&e.scrollIntoView()})()"
-)
+#: The script of that navigation for the end of the body: it gives the height of the navigation to the style.
+STICKY_BODY = assets.js("map-sticky")
 
 
-#: The style of a navigation that shows each word with a capital first letter. Thus all entries have the
-#: same capitalization, for each manner in which the writer wrote the titles. The text in the page does not
-#: change: a search in the page and a screen reader get the titles of the writer. A button does not take
-#: this from its parent unless the style tells it to. The name of the site stays as the
-#: writer wrote it: it is a name, not a title, and a name such as ``example.org`` has no capital.
-TITLE_CASE_CSS = ".mp{text-transform:capitalize}\n.mp-root{text-transform:none}\n.mp button{text-transform:inherit}"
+#: The style of a navigation that shows each word with a capital first letter.
+TITLE_CASE_CSS = assets.css("map-title-case")
 
 
 def title_case(config: SiteConfig) -> bool:

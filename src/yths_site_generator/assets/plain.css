@@ -1,0 +1,8 @@
+/*
+ * The frame of the plain layout on a page that has the scale: the content starts on the edges of the
+ * navigation, with the spaces of the other layouts above and below it. The content itself has no style.
+ */
+
+main > article {
+  padding: var(--gap-block) var(--pad-x) var(--gap-part);
+}

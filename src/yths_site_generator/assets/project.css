@@ -1,0 +1,281 @@
+/*
+ * The style of the project layout only. It follows layout.css in the page.
+ *
+ * The two blocks (the promise and the closing block) have foreground as their background and background
+ * as their text: the pair of the page, inverted, thus with its contrast. The one main link is in
+ * highlight, with its text in background. surface is behind each image while it loads. A row of facts, a
+ * row of images and a quote can be wider than the text.
+ *
+ * A screen narrower than 720px is a phone. map.css and layout.css use the same width.
+ */
+
+.pj {
+  --pj-wide: 56.75rem;
+  --pj-fill: var(--surface);
+}
+
+.pj img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.pj-arrow {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin-left: var(--gap-2);
+}
+
+.pj-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--gap-5) var(--gap-6);
+}
+
+.pj-head-text {
+  flex: 1 1 460px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+}
+
+.pj-title {
+  max-width: 8em;
+}
+
+.pj-map-sub {
+  font-size: var(--small);
+  color: var(--pj-muted);
+}
+
+.pj-hero {
+  flex: 1 1 320px;
+  margin: 0;
+  min-height: 360px;
+  background: var(--pj-fill);
+}
+
+.pj .pj-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pj-promise,
+.pj-get {
+  padding: var(--gap-block);
+  background: var(--pj-ink);
+  color: var(--background);
+}
+
+.pj-promise {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+}
+
+.pj-promise h2,
+.pj-get h2 {
+  margin: 0;
+  font-size: var(--small);
+  font-weight: 600;
+}
+
+.pj-promise p,
+.pj-get-text p {
+  margin: 0;
+  max-width: 14em;
+  font-size: clamp(1.875rem, 4.4vw, 3.75rem);
+  line-height: 1.02;
+  font-style: italic;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.pj-body > :where(.pj-facts, .pj-shots, .pj-quote) {
+  margin: var(--gap-5) 0;
+}
+
+.pj-body > .pj-facts,
+.pj-body > .pj-shots {
+  max-width: var(--pj-wide);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: var(--gap-3);
+}
+
+.pj-facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2);
+  padding-top: var(--gap-3);
+  border-top: var(--line) solid var(--pj-ink);
+}
+
+.pj-facts dd {
+  order: -1;
+  margin: 0;
+  font-size: 4.5rem;
+  line-height: .9;
+  font-weight: 500;
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+
+.pj-facts dt {
+  font-size: .9375rem;
+  font-weight: 600;
+}
+
+.pj-body > .pj-shots-2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+}
+
+.pj-body > .pj-shots-3,
+.pj-body > .pj-shots-4 {
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+}
+
+.pj-shots figure {
+  margin: 0;
+}
+
+.pj-shots img {
+  width: 100%;
+  background: var(--pj-fill);
+}
+
+.pj-shots-2 img {
+  aspect-ratio: 4/3;
+  object-fit: cover;
+}
+
+.pj-shots-3 img,
+.pj-shots-4 img {
+  aspect-ratio: 1/1;
+  object-fit: cover;
+}
+
+.pj-body > .pj-quote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-3);
+  padding: var(--gap-4) 0;
+  border-top: var(--line) solid var(--pj-ink);
+  border-bottom: var(--line) solid var(--pj-ink);
+}
+
+.pj-quote blockquote {
+  margin: 0;
+  color: var(--pj-ink);
+  font-size: clamp(1.5rem, 2.8vw, 2.125rem);
+  line-height: 1.2;
+  font-style: italic;
+  letter-spacing: -.015em;
+}
+
+.pj-quote blockquote p {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.pj-quote blockquote p + p {
+  margin-top: .4em;
+}
+
+.pj-body > .pj-quote figcaption {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pj-get {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--gap-5) var(--gap-6);
+  margin-top: var(--gap-part);
+  scroll-margin-top: var(--gap-4);
+}
+
+.pj-get-text {
+  flex: 1 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+}
+
+.pj-get-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-3);
+}
+
+.pj .pj-cta {
+  display: flex;
+  align-items: center;
+  min-height: var(--gap-6);
+  padding: 0 var(--gap-5);
+  background: var(--pj-hi);
+  color: var(--pj-on-hi);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pj-cta:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pj-get a:focus-visible {
+  outline-color: var(--background);
+}
+
+.pj-cta-note {
+  font-size: var(--small);
+}
+
+.pj-second {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .9375rem;
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 719px) {
+  .pj-hero {
+    min-height: 0;
+    aspect-ratio: 4/3;
+  }
+  .pj-promise {
+    margin-top: 0;
+  }
+  .pj-facts dd {
+    font-size: 3.5rem;
+  }
+}
+
+@media print {
+  .pj-promise,
+  .pj-get {
+    background: none;
+    color: var(--pj-ink);
+    border: var(--outline) solid var(--pj-ink);
+  }
+  .pj .pj-cta {
+    background: none;
+    color: var(--pj-ink);
+    border: var(--outline) solid var(--pj-ink);
+  }
+}

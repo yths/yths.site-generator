@@ -24,9 +24,7 @@ layout takes only its frame from the scale: the edges of the page, and the
 space above and below the content.
 """
 
+from yths_site_generator import assets
+
 #: The scale as custom properties of the root element.
-CSS = """\
-:root{--pad-x:clamp(20px,4vw,56px);--gap-block:clamp(24px,3.4vw,44px);--gap-part:clamp(40px,6vw,80px);\
---gap-1:4px;--gap-2:8px;--gap-3:12px;--gap-4:16px;--gap-5:24px;--gap-6:48px;--line:1px;--line-thick:4px;\
---outline:2px;--small:.8125rem}
-"""
+CSS = assets.css("scale") + "\n"

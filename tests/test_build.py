@@ -451,7 +451,8 @@ def test_the_mode_button(example: build.Site) -> None:
         '<button type="button" id="mode-toggle" class="mp-mode" data-light="Light mode" hidden>Dark mode</button>'
         in page
     )
-    assert "t=[b.textContent,b.dataset.light]" in page and "b.textContent=t[+dark()]" in page
+    assert "labels=[button.textContent,button.dataset.light]" in page
+    assert "button.textContent=labels[+dark()]" in page
     assert "aria-pressed" not in page
     head, body = page.split("</head>")
     assert 'localStorage.getItem("mode")' in head and head.index("<script>") < head.index("<style>")

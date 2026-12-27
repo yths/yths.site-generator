@@ -1,0 +1,21 @@
+/*
+ * The style of the text at the end of each page, on a page that has the scale: the text is between the
+ * edges of the content, below a rule, small and in the muted colour.
+ */
+
+body > footer {
+  margin: 0 var(--pad-x);
+  padding: var(--gap-5) 0 var(--gap-6);
+  border-top: var(--line) solid var(--surface_variant);
+  font-size: var(--small);
+  line-height: 1.5;
+  color: var(--foreground_muted);
+}
+
+body > footer p {
+  margin: 0;
+}
+
+body > footer p + p {
+  margin-top: var(--gap-2);
+}

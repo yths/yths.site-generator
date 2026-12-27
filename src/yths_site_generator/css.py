@@ -16,36 +16,17 @@ rule uses them. The style sheet sets no width, no spacing and no layout: these a
 
 from collections.abc import Sequence
 
+from yths_site_generator import assets
 from yths_site_generator.config import FontFile
 from yths_site_generator.theme import Theme
 from yths_site_generator.vocabulary import TOKENS
 
 #: The rules that use the tokens. They are the same for each theme.
-BASE = """\
-html{color-scheme:light dark;background:var(--background);color:var(--foreground)}
-html{font-family:var(--font);font-size:var(--size)}
-:focus-visible{outline:2px solid var(--highlight)}
-hr{border:0;border-top:1px solid var(--neutral)}
-table{border-collapse:collapse}
-th,td{border:1px solid var(--neutral)}
-code{background:var(--surface)}
-pre{background:var(--surface);overflow-x:auto}
-pre code{background:none}
-blockquote,figcaption{color:var(--foreground_muted)}
-a{color:inherit}
-img{max-width:100%;height:auto}"""
+BASE = assets.css("content")
 
 
-#: The rules for a mode that the visitor selects. ``color-scheme`` also sets the
-#: colours of the controls and of the scroll bars of the browser.
-#:
-#: Some browsers can make each page dark by force. Such a browser changes the colours of a page that
-#: is ``light``, but not of a page that is ``only light``. Thus the light mode that the visitor selects
-#: is ``only light``: without it, the button changes the dark mode into a light mode that the browser
-#: makes dark again. A browser that does not know ``only`` uses the declaration before it.
-MODE_RULES = """\
-html[data-mode=light]{color-scheme:light;color-scheme:only light}
-html[data-mode=dark]{color-scheme:dark}"""
+#: The rules for a mode that the visitor selects.
+MODE_RULES = assets.css("modes")
 
 
 def _properties(colours: dict[str, str]) -> str:

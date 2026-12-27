@@ -1,0 +1,62 @@
+/*
+ * The rules of the content that use the theme tokens. They are the same for each theme.
+ *
+ * The generator makes no design decision here: no colour, no font, no width and no spacing of its own.
+ * A rule uses a token only for its meaning in vocabulary.py.
+ */
+
+html {
+  color-scheme: light dark;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+html {
+  font-family: var(--font);
+  font-size: var(--size);
+}
+
+:focus-visible {
+  outline: 2px solid var(--highlight);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--neutral);
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid var(--neutral);
+}
+
+code {
+  background: var(--surface);
+}
+
+pre {
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+pre code {
+  background: none;
+}
+
+blockquote,
+figcaption {
+  color: var(--foreground_muted);
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}

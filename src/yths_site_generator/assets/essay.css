@@ -1,0 +1,46 @@
+/*
+ * The style of the essay layout only. It follows layout.css in the page. The block of the thesis is in
+ * highlight, with its text in background.
+ */
+
+.es-title {
+  max-width: 11em;
+}
+
+.es-meta + .es-title {
+  margin-top: var(--gap-4);
+}
+
+.es-thesis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+  margin-top: var(--gap-block);
+  padding: var(--gap-block);
+  background: var(--es-hi);
+  color: var(--es-on-hi);
+}
+
+.es-thesis h2 {
+  margin: 0;
+  font-size: var(--small);
+  font-weight: 600;
+}
+
+.es-thesis p {
+  margin: 0;
+  max-width: 18em;
+  font-size: clamp(1.875rem, 4.4vw, 3.75rem);
+  line-height: 1.02;
+  font-style: italic;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+@media print {
+  .es-thesis {
+    background: none;
+    color: var(--es-ink);
+    border: var(--outline) solid var(--es-ink);
+  }
+}

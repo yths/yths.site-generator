@@ -1,0 +1,35 @@
+/*
+ * The style of a navigation that stays at the top of the window while the page scrolls.
+ *
+ * JavaScript is necessary: map-sticky.js measures the navigation. Without that measure, the target of a
+ * link in the page stops below the navigation, where the reader cannot see it. scroll-padding-top keeps
+ * the target of such a link, and the element with the focus, below the navigation. On a phone, an open
+ * map that is higher than the window scrolls in itself. On paper, the navigation is at the start of the
+ * page.
+ *
+ * 560px is the lowest window in which the navigation stays at the top. In a lower window, for example a
+ * phone that lies on its side, the navigation uses too much of the height.
+ */
+
+@media (min-height: 560px) {
+  .mp-js body > header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .mp-js .mp.is-open {
+    max-height: 100vh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  html {
+    scroll-padding-top: var(--mp-height, 0px);
+  }
+}
+
+@media print {
+  .mp-js body > header {
+    position: static;
+  }
+}
