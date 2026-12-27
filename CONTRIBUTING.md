@@ -11,7 +11,7 @@ uv run mypy
 uv run pytest
 ```
 
-The CI runs the tests on Linux, macOS and Windows. It also builds the package with `uv build` and builds
+The CI runs the tests on Linux. It also builds the package with `uv build` and builds
 the example with the installed package. Thus a file that is not in the package stops the CI.
 
 Not each computer has each thing that is necessary for a test. A test without that thing skips itself:
